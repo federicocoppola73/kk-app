@@ -16,6 +16,7 @@ import { translations } from '../i18n/translations';
 import { useQuizExitConfirmation } from '../hooks/useQuizExitConfirmation';
 import { auth } from '../services/firebase';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
+import { claimDailyReward, type DailyRewardResult } from '../services/dailyRewards';
 import { clubIdClubs, type ClubIdClub } from '../data/clubIdClubs';
 
 const ROUND_LENGTH = 10;
@@ -29,6 +30,7 @@ type QuizQuestion = {
 type Props = {
   locale: SupportedLocale;
   onBack: () => void;
+  onDailyReward: (reward: DailyRewardResult) => void;
 };
 
 type Clue = { icon: string; label: string; value: string };
@@ -68,7 +70,7 @@ function getClues(club: ClubIdClub, t: typeof translations.en, locale: Supported
   return clues;
 }
 
-export default function ClubQuizScreen({ locale, onBack }: Props) {
+export default function ClubQuizScreen({ locale, onBack, onDailyReward }: Props) {
   const t = translations[locale];
 
   const [questions, setQuestions] = useState<QuizQuestion[]>(createRound);
@@ -101,10 +103,13 @@ export default function ClubQuizScreen({ locale, onBack }: Props) {
       points: totalPoints,
       correctAnswers: correctCount,
       totalQuestions: ROUND_LENGTH,
+    }).then(async () => {
+      const reward = await claimDailyReward();
+      if (reward) onDailyReward(reward);
     }).catch((error) => {
-      console.warn('Unable to save completed quiz result:', error);
+      console.warn('Unable to save quiz result or claim daily reward:', error);
     });
-  }, [showResult, totalPoints, correctCount]);
+  }, [showResult, totalPoints, correctCount, onDailyReward]);
 
 
   const question = questions[questionIndex];
