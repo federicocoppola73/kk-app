@@ -134,27 +134,30 @@ export default function HomeScreen({ initialTab = 'home', locale, xp, level, onS
         </View>
 
         </> : activeTab === 'challenges' ? <View style={styles.challengePanel}>
+          <Pressable onPress={() => setActiveTab('home')} style={styles.challengeBack} accessibilityRole="button" accessibilityLabel={({it:'Torna alla Home',en:'Back to Home',es:'Volver al inicio',fr:"Retour à l'accueil",de:'Zurück zur Startseite'} as const)[locale]}>
+            <Text style={styles.challengeBackText}>←  {({it:'TORNA ALLA HOME',en:'BACK TO HOME',es:'VOLVER AL INICIO',fr:'RETOUR À L’ACCUEIL',de:'ZURÜCK ZUM START'} as const)[locale]}</Text>
+          </Pressable>
           <Text style={styles.challengeEyebrow}>{tabLabels.challenges}</Text>
           <Text style={styles.challengeTitle}>{({it:'OGNI PARTITA CONTA',en:'EVERY MATCH COUNTS',es:'CADA PARTIDO CUENTA',fr:'CHAQUE MATCH COMPTE',de:'JEDES SPIEL ZÄHLT'} as const)[locale]}</Text>
           <Text style={styles.challengeDescription}>{({it:'Completa le missioni e guadagna XP bonus giocando alle modalità di Kit & Kick.',en:'Complete missions and earn bonus XP by playing Kit & Kick modes.',es:'Completa misiones y gana XP extra jugando a Kit & Kick.',fr:'Terminez des missions et gagnez des XP bonus en jouant à Kit & Kick.',de:'Schließe Missionen ab und verdiene Bonus-XP beim Spielen von Kit & Kick.'} as const)[locale]}</Text>
-          <View style={styles.challengeItem}>
+          <Pressable onPress={() => setActiveTab('play')} style={({ pressed }) => [styles.challengeItem, pressed && styles.modeCardPressed]} accessibilityRole="button" accessibilityLabel={({it:'Scegli una modalità per la missione giornaliera',en:'Choose a mode for the daily mission',es:'Elegir un modo para la misión diaria',fr:'Choisir un mode pour la mission quotidienne',de:'Modus für die Tagesmission wählen'} as const)[locale]}>
             <Text style={styles.challengeIcon}>⚡</Text>
             <View style={styles.challengeCopy}>
               <Text style={styles.challengeItemTitle}>{({it:'Missione giornaliera',en:'Daily mission',es:'Misión diaria',fr:'Mission quotidienne',de:'Tagesmission'} as const)[locale]}</Text>
               <Text style={styles.challengeItemDetail}>{({it:'Completa 1 quiz oggi',en:'Complete 1 quiz today',es:'Completa 1 quiz hoy',fr:'Terminez 1 quiz aujourd’hui',de:'Schließe heute 1 Quiz ab'} as const)[locale]}</Text>
               <View style={styles.challengeTrack}><View style={[styles.challengeFill, { width: dailyDone ? '100%' : '0%' }]} /></View>
             </View>
-            <View style={styles.challengeRewardBlock}><Text style={styles.challengeReward}>+5 XP</Text><Text style={styles.challengeStatus}>{dailyDone ? '✓' : '0/1'}</Text></View>
-          </View>
-          <View style={styles.challengeItem}>
+            <View style={styles.challengeRewardBlock}><Text style={styles.challengeReward}>+5 XP</Text><Text style={styles.challengeStatus}>{dailyDone ? '✓' : '0/1'}</Text><Text style={styles.challengeSelect}>{({it:'SCEGLI ›',en:'SELECT ›',es:'ELEGIR ›',fr:'CHOISIR ›',de:'WÄHLEN ›'} as const)[locale]}</Text></View>
+          </Pressable>
+          <Pressable onPress={() => setActiveTab('play')} style={({ pressed }) => [styles.challengeItem, pressed && styles.modeCardPressed]} accessibilityRole="button" accessibilityLabel={({it:'Scegli una modalità per l’obiettivo settimanale',en:'Choose a mode for the weekly objective',es:'Elegir un modo para el objetivo semanal',fr:'Choisir un mode pour l’objectif hebdomadaire',de:'Modus für das Wochenziel wählen'} as const)[locale]}>
             <Text style={styles.challengeIcon}>🏆</Text>
             <View style={styles.challengeCopy}>
               <Text style={styles.challengeItemTitle}>{({it:'Obiettivo settimanale',en:'Weekly objective',es:'Objetivo semanal',fr:'Objectif hebdomadaire',de:'Wochenziel'} as const)[locale]}</Text>
               <Text style={styles.challengeItemDetail}>{({it:'Completa 5 quiz questa settimana',en:'Complete 5 quizzes this week',es:'Completa 5 quizzes esta semana',fr:'Terminez 5 quiz cette semaine',de:'Schließe diese Woche 5 Quizze ab'} as const)[locale]}</Text>
               <View style={styles.challengeTrack}><View style={[styles.challengeFill, { width: `${weeklyDone ? 100 : weeklyCount * 20}%` }]} /></View>
             </View>
-            <View style={styles.challengeRewardBlock}><Text style={styles.challengeReward}>+20 XP</Text><Text style={styles.challengeStatus}>{weeklyDone ? '✓' : `${weeklyCount}/5`}</Text></View>
-          </View>
+            <View style={styles.challengeRewardBlock}><Text style={styles.challengeReward}>+20 XP</Text><Text style={styles.challengeStatus}>{weeklyDone ? '✓' : `${weeklyCount}/5`}</Text><Text style={styles.challengeSelect}>{({it:'SCEGLI ›',en:'SELECT ›',es:'ELEGIR ›',fr:'CHOISIR ›',de:'WÄHLEN ›'} as const)[locale]}</Text></View>
+          </Pressable>
           <Text style={styles.challengeNote}>{({it:'Le ricompense vengono aggiunte automaticamente al termine del quiz.',en:'Rewards are added automatically when a quiz ends.',es:'Las recompensas se añaden automáticamente al terminar el quiz.',fr:'Les récompenses sont ajoutées automatiquement à la fin du quiz.',de:'Belohnungen werden nach Abschluss eines Quiz automatisch gutgeschrieben.'} as const)[locale]}</Text>
         </View> : <>
         <Pressable onPress={() => setActiveTab('challenges')} accessibilityRole="button" accessibilityLabel={t.dailyChallenge} style={({ pressed }) => [styles.dailyCard, pressed && styles.modeCardPressed]}>
@@ -256,6 +259,8 @@ const styles = StyleSheet.create({
   challengeRewardBlock: { alignItems: 'flex-end', marginLeft: 8, minWidth: 42 },
   challengeStatus: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', marginTop: 5 },
   challengePanel: { backgroundColor: '#102746', borderRadius: 20, borderWidth: 1, borderColor: '#294968', padding: 17, minHeight: 280 },
+  challengeBack: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 10, borderRadius: 9, backgroundColor: '#1A3553', marginBottom: 13 },
+  challengeBackText: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 0.7 },
   challengeEyebrow: { color: colors.gold, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 },
   challengeTitle: { color: colors.white, fontSize: 20, lineHeight: 25, fontWeight: '900', marginTop: 9 },
   challengeDescription: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 7, marginBottom: 15 },
@@ -265,6 +270,7 @@ const styles = StyleSheet.create({
   challengeItemTitle: { color: colors.white, fontSize: 12, fontWeight: '900' },
   challengeItemDetail: { color: colors.muted, fontSize: 10, lineHeight: 14, marginTop: 4 },
   challengeReward: { color: colors.gold, fontSize: 11, fontWeight: '900', marginLeft: 8 },
+  challengeSelect: { color: colors.iceBlue, fontSize: 7, fontWeight: '900', marginTop: 5, letterSpacing: 0.5 },
   challengeNote: { color: colors.iceBlue, fontSize: 10, fontWeight: '700', marginTop: 15, textAlign: 'center' },
   tabBar: { flexDirection: 'row', backgroundColor: '#081426', borderTopWidth: 1, borderTopColor: '#29415D', paddingTop: 8, paddingBottom: 7 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 48 },
