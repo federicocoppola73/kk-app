@@ -8,7 +8,6 @@ import { translations } from '../i18n/translations';
 import { useQuizExitConfirmation } from '../hooks/useQuizExitConfirmation';
 import { auth } from '../services/firebase';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
-import { claimDailyReward, type DailyRewardResult } from '../services/dailyRewards';
 import { careerPlayers, type CareerPlayer } from '../data/careerPaths';
 
 const ROUND_LENGTH = 10;
@@ -16,7 +15,7 @@ const REVEAL_INTERVAL_MS = 4000;
 const POINTS = [200, 160, 120, 80, 40];
 
 type Question = { player: CareerPlayer; options: CareerPlayer[] };
-type Props = { locale: SupportedLocale; onBack: () => void; onDailyReward: (reward: DailyRewardResult) => void };
+type Props = { locale: SupportedLocale; onBack: () => void };
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -43,7 +42,7 @@ function createRound(): Question[] {
   });
 }
 
-export default function CareerQuizScreen({ locale, onBack, onDailyReward }: Props) {
+export default function CareerQuizScreen({ locale, onBack }: Props) {
   const t = translations[locale];
   const [questions, setQuestions] = useState<Question[]>(createRound);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -75,13 +74,10 @@ export default function CareerQuizScreen({ locale, onBack, onDailyReward }: Prop
       points: totalPoints,
       correctAnswers: correctCount,
       totalQuestions: ROUND_LENGTH,
-    }).then(async () => {
-      const reward = await claimDailyReward();
-      if (reward) onDailyReward(reward);
     }).catch((error) => {
-      console.warn('Unable to save quiz result or claim daily reward:', error);
+      console.warn('Unable to save quiz result:', error);
     });
-  }, [showResult, totalPoints, correctCount, onDailyReward]);
+  }, [showResult, totalPoints, correctCount];
 
   const question = questions[questionIndex];
   const visibleClubs = question.player.clubs;
