@@ -48,15 +48,16 @@ service cloud.firestore {
 
       function validDailyXpAward() {
         let statePath = /databases/$(database)/documents/users/$(userId)/gameState/main;
-        let dailyState = getAfter(statePath).data;
-        return existsAfter(statePath)
-          && dailyState.dailyClaimDate is string
-          && dailyState.dailyXpAwarded is int
-          && dailyState.dailyXpAwarded > 0
-          && (!exists(statePath) || dailyState.dailyClaimDate != get(statePath).data.get('dailyClaimDate', ''))
+        let stateExistsAfter = existsAfter(statePath);
+        let dailyState = stateExistsAfter ? getAfter(statePath).data : null;
+        return dailyState != null
+          && dailyState.get('dailyClaimDate', null) is string
+          && dailyState.get('dailyXpAwarded', 0) is int
+          && dailyState.get('dailyXpAwarded', 0) > 0
+          && (!exists(statePath) || dailyState.get('dailyClaimDate', '') != get(statePath).data.get('dailyClaimDate', ''))
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['xp', 'level', 'updatedAt'])
           && request.resource.data.xp is int
-          && request.resource.data.xp == resource.data.xp + dailyState.dailyXpAwarded
+          && request.resource.data.xp == resource.data.xp + dailyState.get('dailyXpAwarded', 0)
           && request.resource.data.level is int
           && request.resource.data.level >= 1
           && request.resource.data.xp >= (request.resource.data.level - 1) * 100
@@ -160,8 +161,8 @@ service cloud.firestore {
       allow update: if request.auth != null
         && request.auth.uid == userId
         && (
-          validXpAward()
-          || validDailyXpAward()
+          validDailyXpAward()
+          || validXpAward()
           || validPointsMigration()
           || validGuestNicknameChange()
           || validIdentityLock()
