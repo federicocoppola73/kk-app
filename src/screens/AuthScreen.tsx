@@ -16,9 +16,9 @@ import type { SupportedLocale } from '../i18n/locales';
 import { colors } from '../theme/colors';
 import { translations } from '../i18n/translations';
 import CountryPicker from '../components/CountryPicker';
-import { continueAsGuest, registerWithEmail, signInWithEmail } from '../services/auth';
+import { continueAsGuest, registerWithEmail, sendPasswordReset, signInWithEmail } from '../services/auth';
 
-type Mode = 'choice' | 'login' | 'register';
+type Mode = 'choice' | 'login' | 'register' | 'reset';
 
 type Props = {
   locale: SupportedLocale;
@@ -34,13 +34,14 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
   const copyByLocale = {
-    it: { eyebrow:'BENVENUTO NEL GIOCO', title:'ENTRA IN PARTITA.', subtitle:'Accedi per salvare i tuoi progressi e scalare la classifica.', guest:'CONTINUA COME OSPITE', login:'ACCEDI', register:'CREA ACCOUNT', email:'EMAIL', nickname:'NICKNAME', nationality:'NAZIONALITÀ (FACOLTATIVA)', password:'PASSWORD', confirm:'CONFERMA PASSWORD', submitLogin:'ACCEDI', submitRegister:'CREA ACCOUNT', back:'INDIETRO', switchLogin:'Hai già un account? Accedi', switchRegister:'Non hai un account? Registrati', guestNote:'Potrai creare un account in seguito e conservare i tuoi progressi.', footer:'CONOSCI IL GIOCO. DOMINA IL GIOCO.', passwordMismatch:'Le password non coincidono.', required:'Compila tutti i campi richiesti.', genericError:'Operazione non riuscita. Controlla i dati e riprova.' },
-    en: { eyebrow:'WELCOME TO THE GAME', title:'GET IN THE GAME.', subtitle:'Sign in to save your progress and climb the leaderboard.', guest:'CONTINUE AS GUEST', login:'LOG IN', register:'CREATE ACCOUNT', email:'EMAIL', nickname:'NICKNAME', nationality:'NATIONALITY (OPTIONAL)', password:'PASSWORD', confirm:'CONFIRM PASSWORD', submitLogin:'LOG IN', submitRegister:'CREATE ACCOUNT', back:'BACK', switchLogin:'Already have an account? Log in', switchRegister:"Don't have an account? Sign up", guestNote:'You can create an account later and keep your progress.', footer:'KNOW THE GAME. OWN THE GAME.', passwordMismatch:'Passwords do not match.', required:'Please complete all required fields.', genericError:'Something went wrong. Check your details and try again.' },
-    es: { eyebrow:'TE DAMOS LA BIENVENIDA', title:'ENTRA EN EL JUEGO.', subtitle:'Inicia sesión para guardar tu progreso y subir en la clasificación.', guest:'CONTINUAR COMO INVITADO', login:'INICIAR SESIÓN', register:'CREAR CUENTA', email:'CORREO ELECTRÓNICO', nickname:'APODO', nationality:'NACIONALIDAD (OPCIONAL)', password:'CONTRASEÑA', confirm:'CONFIRMAR CONTRASEÑA', submitLogin:'INICIAR SESIÓN', submitRegister:'CREAR CUENTA', back:'VOLVER', switchLogin:'¿Ya tienes una cuenta? Inicia sesión', switchRegister:'¿No tienes cuenta? Regístrate', guestNote:'Puedes crear una cuenta más adelante y conservar tu progreso.', footer:'CONOCE EL JUEGO. DOMINA EL JUEGO.', passwordMismatch:'Las contraseñas no coinciden.', required:'Completa todos los campos obligatorios.', genericError:'No se pudo completar la operación. Comprueba los datos e inténtalo de nuevo.' },
-    fr: { eyebrow:'BIENVENUE DANS LE JEU', title:'ENTREZ DANS LE JEU.', subtitle:'Connectez-vous pour sauvegarder votre progression et grimper au classement.', guest:'CONTINUER EN INVITÉ', login:'SE CONNECTER', register:'CRÉER UN COMPTE', email:'E-MAIL', nickname:'PSEUDONYME', nationality:'NATIONALITÉ (FACULTATIVE)', password:'MOT DE PASSE', confirm:'CONFIRMER LE MOT DE PASSE', submitLogin:'SE CONNECTER', submitRegister:'CRÉER UN COMPTE', back:'RETOUR', switchLogin:'Vous avez déjà un compte ? Connectez-vous', switchRegister:'Pas encore de compte ? Inscrivez-vous', guestNote:'Vous pourrez créer un compte plus tard et conserver votre progression.', footer:'CONNAISSEZ LE JEU. DOMINEZ LE JEU.', passwordMismatch:'Les mots de passe ne correspondent pas.', required:'Veuillez remplir tous les champs obligatoires.', genericError:'Échec de l’opération. Vérifiez vos informations et réessayez.' },
+    it: { eyebrow:'BENVENUTO NEL GIOCO', title:'ENTRA IN PARTITA.', subtitle:'Accedi per salvare i tuoi progressi e scalare la classifica.', guest:'CONTINUA COME OSPITE', login:'ACCEDI', register:'CREA ACCOUNT', email:'EMAIL', nickname:'NICKNAME', nationality:'NAZIONALITÀ (FACOLTATIVA)', password:'PASSWORD', confirm:'CONFERMA PASSWORD', submitLogin:'ACCEDI', submitRegister:'CREA ACCOUNT', back:'INDIETRO', switchLogin:'Hai già un account? Accedi', switchRegister:'Non hai un account? Registrati', guestNote:'Potrai creare un account in seguito e conservare i tuoi progressi.', footer:'CONOSCI IL GIOCO. DOMINA IL GIOCO.', passwordMismatch:'Le password non coincidono.', required:'Compila tutti i campi richiesti.', genericError:'Operazione non riuscita. Controlla i dati e riprova.', resetLink:'Password dimenticata?', resetTitle:'RECUPERA PASSWORD', resetSubmit:'INVIA LINK DI RESET', resetSent:'Se l’indirizzo è associato a un account, riceverai un’email con le istruzioni per reimpostare la password.', resetBack:'TORNA AL LOGIN', },
+    en: { eyebrow:'WELCOME TO THE GAME', title:'GET IN THE GAME.', subtitle:'Sign in to save your progress and climb the leaderboard.', guest:'CONTINUE AS GUEST', login:'LOG IN', register:'CREATE ACCOUNT', email:'EMAIL', nickname:'NICKNAME', nationality:'NATIONALITY (OPTIONAL)', password:'PASSWORD', confirm:'CONFIRM PASSWORD', submitLogin:'LOG IN', submitRegister:'CREATE ACCOUNT', back:'BACK', switchLogin:'Already have an account? Log in', switchRegister:"Don't have an account? Sign up", guestNote:'You can create an account later and keep your progress.', footer:'KNOW THE GAME. OWN THE GAME.', passwordMismatch:'Passwords do not match.', required:'Please complete all required fields.', genericError:'Something went wrong. Check your details and try again.', resetLink:'Forgot password?', resetTitle:'RESET PASSWORD', resetSubmit:'SEND RESET LINK', resetSent:'If the address is associated with an account, you will receive an email with instructions to reset your password.', resetBack:'BACK TO LOG IN', },
+    es: { eyebrow:'TE DAMOS LA BIENVENIDA', title:'ENTRA EN EL JUEGO.', subtitle:'Inicia sesión para guardar tu progreso y subir en la clasificación.', guest:'CONTINUAR COMO INVITADO', login:'INICIAR SESIÓN', register:'CREAR CUENTA', email:'CORREO ELECTRÓNICO', nickname:'APODO', nationality:'NACIONALIDAD (OPCIONAL)', password:'CONTRASEÑA', confirm:'CONFIRMAR CONTRASEÑA', submitLogin:'INICIAR SESIÓN', submitRegister:'CREAR CUENTA', back:'VOLVER', switchLogin:'¿Ya tienes una cuenta? Inicia sesión', switchRegister:'¿No tienes cuenta? Regístrate', guestNote:'Puedes crear una cuenta más adelante y conservar tu progreso.', footer:'CONOCE EL JUEGO. DOMINA EL JUEGO.', passwordMismatch:'Las contraseñas no coinciden.', required:'Completa todos los campos obligatorios.', genericError:'No se pudo completar la operación. Comprueba los datos e inténtalo de nuevo.', resetLink:'¿Olvidaste tu contraseña?', resetTitle:'RESTABLECER CONTRASEÑA', resetSubmit:'ENVIAR ENLACE', resetSent:'Si la dirección está asociada a una cuenta, recibirás un correo con instrucciones para restablecer la contraseña.', resetBack:'VOLVER AL INICIO DE SESIÓN', },
+    fr: { eyebrow:'BIENVENUE DANS LE JEU', title:'ENTREZ DANS LE JEU.', subtitle:'Connectez-vous pour sauvegarder votre progression et grimper au classement.', guest:'CONTINUER EN INVITÉ', login:'SE CONNECTER', register:'CRÉER UN COMPTE', email:'E-MAIL', nickname:'PSEUDONYME', nationality:'NATIONALITÉ (FACULTATIVE)', password:'MOT DE PASSE', confirm:'CONFIRMER LE MOT DE PASSE', submitLogin:'SE CONNECTER', submitRegister:'CRÉER UN COMPTE', back:'RETOUR', switchLogin:'Vous avez déjà un compte ? Connectez-vous', switchRegister:'Pas encore de compte ? Inscrivez-vous', guestNote:'Vous pourrez créer un compte plus tard et conserver votre progression.', footer:'CONNAISSEZ LE JEU. DOMINEZ LE JEU.', passwordMismatch:'Les mots de passe ne correspondent pas.', required:'Veuillez remplir tous les champs obligatoires.', genericError:'Échec de l’opération. Vérifiez vos informations et réessayez.', resetLink:'Mot de passe oublié ?', resetTitle:'RÉINITIALISER LE MOT DE PASSE', resetSubmit:'ENVOYER LE LIEN', resetSent:'Si cette adresse est associée à un compte, vous recevrez un e-mail avec les instructions de réinitialisation.', resetBack:'RETOUR À LA CONNEXION', },
     de: { eyebrow:'WILLKOMMEN IM SPIEL', title:'SEI DABEI.', subtitle:'Melde dich an, um deinen Fortschritt zu speichern und in der Rangliste aufzusteigen.', guest:'ALS GAST FORTFAHREN', login:'ANMELDEN', register:'KONTO ERSTELLEN', email:'E-MAIL', nickname:'SPITZNAME', nationality:'NATIONALITÄT (OPTIONAL)', password:'PASSWORT', confirm:'PASSWORT BESTÄTIGEN', submitLogin:'ANMELDEN', submitRegister:'KONTO ERSTELLEN', back:'ZURÜCK', switchLogin:'Du hast bereits ein Konto? Anmelden', switchRegister:'Noch kein Konto? Registrieren', guestNote:'Du kannst später ein Konto erstellen und deinen Fortschritt behalten.', footer:'KENNE DAS SPIEL. BEHERRSCHE DAS SPIEL.', passwordMismatch:'Die Passwörter stimmen nicht überein.', required:'Bitte fülle alle Pflichtfelder aus.', genericError:'Der Vorgang ist fehlgeschlagen. Prüfe deine Angaben und versuche es erneut.' }
   } as const;
   const copy = { ...copyByLocale[locale], footer: t.slogan };
@@ -67,6 +68,21 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
     try {
       await action();
       onAuthenticated();
+    } catch (reason) {
+      setError(friendlyError(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitReset = async () => {
+    setError('');
+    setNotice('');
+    if (!email.trim()) { setError(copy.required); return; }
+    setBusy(true);
+    try {
+      await sendPasswordReset(email);
+      setNotice(copy.resetSent);
     } catch (reason) {
       setError(friendlyError(reason));
     } finally {
@@ -144,7 +160,7 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
                   <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry textContentType="newPassword" style={styles.input} />
                 </>
               )}
-              <Pressable disabled={busy} onPress={submit} style={({ pressed }) => [styles.primaryButton, styles.formSubmit, pressed && styles.pressed, busy && styles.disabled]}>
+              </>}\n              {mode === 'reset' ? <Pressable disabled={busy} onPress={() => void submitReset()} style={({ pressed }) => [styles.primaryButton, styles.formSubmit, pressed && styles.pressed, busy && styles.disabled]}>{busy ? <ActivityIndicator color={colors.midnightNavy} /> : <Text style={styles.primaryText}>{copy.resetSubmit}</Text>}</Pressable> : <Pressable disabled={busy} onPress={submit} style={({ pressed }) => [styles.primaryButton, styles.formSubmit, pressed && styles.pressed, busy && styles.disabled]}>
                 {busy ? <ActivityIndicator color={colors.midnightNavy} /> : <Text style={styles.primaryText}>{mode === 'register' ? copy.submitRegister : copy.submitLogin}</Text>}
               </Pressable>
               <Pressable onPress={() => { setError(''); setMode(mode === 'login' ? 'register' : 'login'); }} style={styles.switchButton}>
@@ -192,7 +208,7 @@ const styles = StyleSheet.create({
   switchButton: { alignItems: 'center', paddingVertical: 10 },
   switchText: { color: colors.iceBlue, fontSize: 12, fontWeight: '700' },
   error: { color: '#7A3212', backgroundColor: '#FFF0D6', borderWidth: 1, borderColor: '#E8B96A', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, fontSize: 12, lineHeight: 16, fontWeight: '700', textAlign: 'center', marginTop: 2, marginBottom: 3 },
-  footer: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.4, textAlign: 'center', marginTop: 30 },
+  success: { color: '#A8E6B0', fontSize: 12, lineHeight: 17, fontWeight: '700', textAlign: 'center', marginTop: 4 },\n  footer: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.4, textAlign: 'center', marginTop: 30 },
   pressed: { opacity: 0.82 },
   disabled: { opacity: 0.6 },
 });
