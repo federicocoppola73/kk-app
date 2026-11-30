@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import type { SupportedLocale } from '../i18n/locales';
@@ -6,6 +6,8 @@ import { translations } from '../i18n/translations';
 
 export default function HomeScreen({ locale, xp, level, onStartPlayerQuiz, onStartClubQuiz, onStartStadiumQuiz, onStartCareerQuiz, onOpenSettings, onOpenProfile, onOpenLeaderboard, rank, nationalRank, pointsGlobalRank, pointsNationalRank, countryCode }: { locale: SupportedLocale; xp: number | null; level: number | null; rank: number | null; nationalRank: number | null; pointsGlobalRank: number | null; pointsNationalRank: number | null; countryCode: string | null; onStartPlayerQuiz: () => void; onStartClubQuiz: () => void; onStartStadiumQuiz: () => void; onStartCareerQuiz: () => void; onOpenSettings: () => void; onOpenProfile: () => void; onOpenLeaderboard: (metric: 'xp' | 'points', scope: 'global' | 'national') => void }) {
   const t = translations[locale];
+  const [activeTab, setActiveTab] = useState<'home' | 'challenges' | 'play'>('home');
+  const tabLabels = ({it:{home:'HOME',challenges:'SFIDE',play:'GIOCA',profile:'PROFILO'},en:{home:'HOME',challenges:'CHALLENGES',play:'PLAY',profile:'PROFILE'},es:{home:'INICIO',challenges:'RETOS',play:'JUGAR',profile:'PERFIL'},fr:{home:'ACCUEIL',challenges:'DÉFIS',play:'JOUER',profile:'PROFIL'},de:{home:'START',challenges:'CHALLENGES',play:'SPIELEN',profile:'PROFIL'}} as const)[locale];
 
   const modes = [
     { number: '01', title: t.playerTitle, detail: t.playerDetail, tag: t.photoQuiz },
@@ -79,6 +81,7 @@ export default function HomeScreen({ locale, xp, level, onStartPlayerQuiz, onSta
           </View>
         </View>
 
+        {activeTab === 'play' ? <>
         <View style={styles.sectionHeading}>
           <Text style={styles.sectionTitle}>{t.chooseChallenge}</Text>
           <Text style={styles.sectionMeta}>{t.gameModes}</Text>
@@ -101,6 +104,14 @@ export default function HomeScreen({ locale, xp, level, onStartPlayerQuiz, onSta
           ))}
         </View>
 
+        </> : activeTab === 'challenges' ? <View style={styles.challengePanel}>
+          <Text style={styles.challengeEyebrow}>{tabLabels.challenges}</Text>
+          <Text style={styles.challengeTitle}>{({it:'LA TUA PROSSIMA VITTORIA',en:'YOUR NEXT WIN STARTS HERE',es:'TU PRÓXIMA VICTORIA',fr:'VOTRE PROCHAINE VICTOIRE',de:'DEIN NÄCHSTER SIEG'} as const)[locale]}</Text>
+          <Text style={styles.challengeDescription}>{({it:'Completa le attività, conquista XP e costruisci la tua serie di gioco.',en:'Complete activities, earn XP and build your playing streak.',es:'Completa actividades, gana XP y construye tu racha.',fr:'Terminez des activités, gagnez des XP et construisez votre série.',de:'Schließe Aktivitäten ab, verdiene XP und baue deine Serie auf.'} as const)[locale]}</Text>
+          <View style={styles.challengeItem}><Text style={styles.challengeIcon}>⚡</Text><View style={styles.challengeCopy}><Text style={styles.challengeItemTitle}>{t.dailyChallenge}</Text><Text style={styles.challengeItemDetail}>{t.dailyText}</Text></View><Text style={styles.challengeReward}>+ XP</Text></View>
+          <View style={styles.challengeItem}><Text style={styles.challengeIcon}>🏆</Text><View style={styles.challengeCopy}><Text style={styles.challengeItemTitle}>{({it:'Obiettivo settimanale',en:'Weekly objective',es:'Objetivo semanal',fr:'Objectif hebdomadaire',de:'Wochenziel'} as const)[locale]}</Text><Text style={styles.challengeItemDetail}>{({it:'Gioca più modalità e migliora il tuo record.',en:'Play different modes and improve your record.',es:'Juega diferentes modos y mejora tu récord.',fr:'Jouez à plusieurs modes et améliorez votre record.',de:'Spiele verschiedene Modi und verbessere deinen Rekord.'} as const)[locale]}</Text></View><Text style={styles.challengeReward}>7D</Text></View>
+          <Text style={styles.challengeNote}>{({it:'Nuove missioni e tornei arriveranno qui.',en:'New missions and tournaments will appear here.',es:'Nuevas misiones y torneos aparecerán aquí.',fr:'De nouvelles missions et tournois apparaîtront ici.',de:'Neue Missionen und Turniere erscheinen hier.'} as const)[locale]}</Text>
+        </View> : <>
         <View style={styles.dailyCard}>
           <View style={styles.dailyBadge}><Text style={styles.dailyBadgeText}>{t.daily}</Text></View>
           <View style={styles.dailyCopy}>
@@ -110,11 +121,19 @@ export default function HomeScreen({ locale, xp, level, onStartPlayerQuiz, onSta
           <Text style={styles.dailyArrow}>→</Text>
         </View>
 
+        </>}
+
         <View style={styles.footer}>
           <Text style={styles.footerText}>{t.slogan}</Text>
           <Text style={styles.version}>{t.preview}</Text>
         </View>
       </ScrollView>
+      <View style={styles.tabBar}>
+        <Pressable onPress={() => setActiveTab('home')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'home' && styles.tabActive]}>⌂</Text><Text style={[styles.tabLabel, activeTab === 'home' && styles.tabActive]}>{tabLabels.home}</Text></Pressable>
+        <Pressable onPress={() => setActiveTab('challenges')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'challenges' && styles.tabActive]}>⚑</Text><Text style={[styles.tabLabel, activeTab === 'challenges' && styles.tabActive]}>{tabLabels.challenges}</Text></Pressable>
+        <Pressable onPress={() => setActiveTab('play')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'play' && styles.tabActive]}>⚽</Text><Text style={[styles.tabLabel, activeTab === 'play' && styles.tabActive]}>{tabLabels.play}</Text></Pressable>
+        <Pressable onPress={onOpenProfile} style={styles.tab}><Text style={styles.tabIcon}>♙</Text><Text style={styles.tabLabel}>{tabLabels.profile}</Text></Pressable>
+      </View>
     </SafeAreaView>
   );
 }
@@ -170,6 +189,22 @@ const styles = StyleSheet.create({
   dailyTitle: { color: colors.gold, fontSize: 12, fontWeight: '900', letterSpacing: 0.7 },
   dailyText: { color: colors.muted, fontSize: 10, lineHeight: 15, marginTop: 4 },
   dailyArrow: { color: colors.gold, fontSize: 22, fontWeight: '700', marginLeft: 8 },
+  challengePanel: { backgroundColor: '#102746', borderRadius: 20, borderWidth: 1, borderColor: '#294968', padding: 17, minHeight: 280 },
+  challengeEyebrow: { color: colors.gold, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 },
+  challengeTitle: { color: colors.white, fontSize: 20, lineHeight: 25, fontWeight: '900', marginTop: 9 },
+  challengeDescription: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 7, marginBottom: 15 },
+  challengeItem: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 13, backgroundColor: colors.surface, borderWidth: 1, borderColor: '#294968', marginTop: 8 },
+  challengeIcon: { fontSize: 22, marginRight: 11 },
+  challengeCopy: { flex: 1 },
+  challengeItemTitle: { color: colors.white, fontSize: 12, fontWeight: '900' },
+  challengeItemDetail: { color: colors.muted, fontSize: 10, lineHeight: 14, marginTop: 4 },
+  challengeReward: { color: colors.gold, fontSize: 11, fontWeight: '900', marginLeft: 8 },
+  challengeNote: { color: colors.iceBlue, fontSize: 10, fontWeight: '700', marginTop: 15, textAlign: 'center' },
+  tabBar: { flexDirection: 'row', backgroundColor: '#081426', borderTopWidth: 1, borderTopColor: '#29415D', paddingTop: 8, paddingBottom: 7 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 48 },
+  tabIcon: { color: colors.muted, fontSize: 19, fontWeight: '800' },
+  tabLabel: { color: colors.muted, fontSize: 8, fontWeight: '900', letterSpacing: 0.6 },
+  tabActive: { color: colors.gold },
   footer: { alignItems: 'center', marginTop: 10 },
   footerText: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 },
   version: { color: '#7186A1', fontSize: 8, fontWeight: '700', letterSpacing: 1, marginTop: 7 },
