@@ -53,6 +53,7 @@ service cloud.firestore {
           && dailyState.dailyClaimDate is string
           && dailyState.dailyXpAwarded is int
           && dailyState.dailyXpAwarded > 0
+          && (!exists(statePath) || dailyState.dailyClaimDate != get(statePath).data.get('dailyClaimDate', ''))
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['xp', 'level', 'updatedAt'])
           && request.resource.data.xp is int
           && request.resource.data.xp == resource.data.xp + dailyState.dailyXpAwarded
