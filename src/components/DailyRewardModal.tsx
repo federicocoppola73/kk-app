@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(2, 8, 18, 0.88)', justifyContent: 'center', alignItems: 'center', padding: 12 },
   panel: { width: '100%', maxWidth: 520, maxHeight: '94%', backgroundColor: '#0E2038', borderRadius: 24, borderWidth: 1, borderColor: '#315477', overflow: 'hidden' },
   scrollArea: { flexShrink: 1 },
-  celebrationLayer: { ...StyleSheet.absoluteFillObject, zIndex: 20, elevation: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(2, 8, 18, 0.99)' },
+  celebrationLayer: { ...StyleSheet.absoluteFill, zIndex: 20, elevation: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(2, 8, 18, 0.99)' },
   fireworkCore: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
   fireworkParticle: { position: 'absolute', marginLeft: -12, marginTop: -18, color: '#FFD76A', fontSize: 28, fontWeight: '900', textShadowColor: 'rgba(255, 190, 55, 0.9)', textShadowRadius: 16 },
   celebrationMessage: { alignItems: 'center', paddingHorizontal: 20 },
