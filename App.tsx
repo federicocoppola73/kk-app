@@ -14,6 +14,7 @@ import ClubQuizScreen from './src/screens/ClubQuizScreen';
 import StadiumQuizScreen from './src/screens/StadiumQuizScreen';
 import CareerQuizScreen from './src/screens/CareerQuizScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import { flushPendingReports } from './src/services/reports';
 import ProfileScreen from './src/screens/ProfileScreen';
 import MatchHistoryScreen from './src/screens/MatchHistoryScreen';
 import StatisticsScreen from './src/screens/StatisticsScreen';
@@ -37,6 +38,10 @@ export default function App() {
   const [nationalPointsRank, setNationalPointsRank] = useState<number | null>(null);
   const [leaderboardScope, setLeaderboardScope] = useState<'global' | 'national'>('global');
   const [leaderboardMetric, setLeaderboardMetric] = useState<'xp' | 'points'>('xp');
+
+  useEffect(() => {
+    void flushPendingReports().catch((error) => console.warn('Unable to retry pending reports:', error));
+  }, []);
 
   useEffect(() => {
     const splashTimer = setTimeout(() => {
