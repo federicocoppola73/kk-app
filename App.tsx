@@ -283,7 +283,7 @@ export default function App() {
   }
   return (
     <>
-      <HomeScreen initialTab={homeTab} locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} rank={globalRank} nationalRank={nationalRank} pointsGlobalRank={globalPointsRank} pointsNationalRank={nationalPointsRank} countryCode={userProfile?.countryCode ?? null} onOpenLeaderboard={openLeaderboard} onStartPlayerQuiz={() => setScreen('playerQuiz')} onStartClubQuiz={() => setScreen('clubQuiz')} onStartStadiumQuiz={() => setScreen('stadiumQuiz')} onStartCareerQuiz={() => setScreen('careerQuiz')} onOpenSettings={() => setScreen('settings')} onOpenProfile={() => setScreen('profile')} />
+      <HomeScreen initialTab={homeTab} onTabChange={setHomeTab} locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} rank={globalRank} nationalRank={nationalRank} pointsGlobalRank={globalPointsRank} pointsNationalRank={nationalPointsRank} countryCode={userProfile?.countryCode ?? null} onOpenLeaderboard={openLeaderboard} onStartPlayerQuiz={() => setScreen('playerQuiz')} onStartClubQuiz={() => setScreen('clubQuiz')} onStartStadiumQuiz={() => setScreen('stadiumQuiz')} onStartCareerQuiz={() => setScreen('careerQuiz')} onOpenSettings={() => setScreen('settings')} onOpenProfile={() => setScreen('profile')} />
       {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
     </>
   );
