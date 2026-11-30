@@ -1,15 +1,20 @@
 import React, { useState } from 'react';
-import { Image, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
 import { subscribeHintInventory, type HintInventory } from '../services/quizHints';
+import { DAILY_FACTS } from '../data/dailyFacts';
 
 export default function HomeScreen({ initialTab = 'home', locale, xp, level, onStartPlayerQuiz, onStartClubQuiz, onStartStadiumQuiz, onStartCareerQuiz, onOpenSettings, onOpenProfile, onOpenLeaderboard, rank, nationalRank, pointsGlobalRank, pointsNationalRank, countryCode }: { initialTab?: 'home' | 'challenges' | 'play'; locale: SupportedLocale; xp: number | null; level: number | null; rank: number | null; nationalRank: number | null; pointsGlobalRank: number | null; pointsNationalRank: number | null; countryCode: string | null; onStartPlayerQuiz: () => void; onStartClubQuiz: () => void; onStartStadiumQuiz: () => void; onStartCareerQuiz: () => void; onOpenSettings: () => void; onOpenProfile: () => void; onOpenLeaderboard: (metric: 'xp' | 'points', scope: 'global' | 'national') => void }) {
   const t = translations[locale];
   const [hintInventory, setHintInventory] = useState<HintInventory>({ fiftyFifty: 0, revealAnswer: 0 });
   React.useEffect(() => subscribeHintInventory(setHintInventory, (error) => console.warn('Unable to load hint inventory:', error)), []);
   const [activeTab, setActiveTab] = useState<'home' | 'challenges' | 'play'>(initialTab);
+  const romeDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const [factYear, factMonth, factDay] = romeDate.split('-').map(Number);
+  const factIndex = Math.floor(Date.UTC(factYear, factMonth - 1, factDay) / 86400000) % DAILY_FACTS.length;
+  const dailyFact = DAILY_FACTS[factIndex];
   const tabLabels = ({it:{home:'HOME',challenges:'SFIDE',play:'GIOCA',profile:'PROFILO'},en:{home:'HOME',challenges:'CHALLENGES',play:'PLAY',profile:'PROFILE'},es:{home:'INICIO',challenges:'RETOS',play:'JUGAR',profile:'PERFIL'},fr:{home:'ACCUEIL',challenges:'DÉFIS',play:'JOUER',profile:'PROFIL'},de:{home:'START',challenges:'CHALLENGES',play:'SPIELEN',profile:'PROFIL'}} as const)[locale];
 
   const modes = [
@@ -131,6 +136,12 @@ export default function HomeScreen({ initialTab = 'home', locale, xp, level, onS
           </View>
           <Text style={styles.dailyArrow}>→</Text>
         </View>
+        <View style={styles.factCard}>
+          <Text style={styles.factEyebrow}>{({it:'CURIOSITÀ DEL GIORNO',en:'FOOTBALL FACT OF THE DAY',es:'CURIOSIDAD DEL DÍA',fr:'LE SAVIEZ-VOUS ?',de:'FUSSBALL-FAKT DES TAGES'} as const)[locale]}</Text>
+          <Text style={styles.factTitle}>{locale === 'it' ? dailyFact.title : dailyFact.titleEn}</Text>
+          <Text style={styles.factDescription}>{locale === 'it' ? dailyFact.description : dailyFact.descriptionEn}</Text>
+          <Pressable onPress={() => void Linking.openURL(dailyFact.sourceUrl)} accessibilityRole="link"><Text style={styles.factSource}>{({it:'LEGGI LA FONTE FIFA / UEFA ↗',en:'READ FIFA / UEFA SOURCE ↗',es:'VER FUENTE FIFA / UEFA ↗',fr:'SOURCE FIFA / UEFA ↗',de:'FIFA- / UEFA-QUELLE ↗'} as const)[locale]}</Text></Pressable>
+        </View>
 
         </>}
 
@@ -206,6 +217,11 @@ const styles = StyleSheet.create({
   inventoryIcon: { color: colors.gold, fontSize: 24, fontWeight: '900' },
   inventoryValue: { color: colors.white, fontSize: 17, fontWeight: '900' },
   inventoryLabel: { color: colors.muted, fontSize: 8, fontWeight: '900', letterSpacing: 0.8, marginTop: 2 },
+  factCard: { backgroundColor: '#102746', borderRadius: 16, borderWidth: 1, borderColor: '#294968', padding: 14, marginTop: 10 },
+  factEyebrow: { color: colors.gold, fontSize: 9, fontWeight: '900', letterSpacing: 1.2 },
+  factTitle: { color: colors.white, fontSize: 14, lineHeight: 19, fontWeight: '900', marginTop: 8 },
+  factDescription: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 6 },
+  factSource: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 0.6, marginTop: 10 },
   challengePanel: { backgroundColor: '#102746', borderRadius: 20, borderWidth: 1, borderColor: '#294968', padding: 17, minHeight: 280 },
   challengeEyebrow: { color: colors.gold, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 },
   challengeTitle: { color: colors.white, fontSize: 20, lineHeight: 25, fontWeight: '900', marginTop: 9 },
