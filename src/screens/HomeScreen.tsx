@@ -3,9 +3,12 @@ import { Image, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text
 import { colors } from '../theme/colors';
 import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
+import { subscribeHintInventory, type HintInventory } from '../services/quizHints';
 
 export default function HomeScreen({ initialTab = 'home', locale, xp, level, onStartPlayerQuiz, onStartClubQuiz, onStartStadiumQuiz, onStartCareerQuiz, onOpenSettings, onOpenProfile, onOpenLeaderboard, rank, nationalRank, pointsGlobalRank, pointsNationalRank, countryCode }: { initialTab?: 'home' | 'challenges' | 'play'; locale: SupportedLocale; xp: number | null; level: number | null; rank: number | null; nationalRank: number | null; pointsGlobalRank: number | null; pointsNationalRank: number | null; countryCode: string | null; onStartPlayerQuiz: () => void; onStartClubQuiz: () => void; onStartStadiumQuiz: () => void; onStartCareerQuiz: () => void; onOpenSettings: () => void; onOpenProfile: () => void; onOpenLeaderboard: (metric: 'xp' | 'points', scope: 'global' | 'national') => void }) {
   const t = translations[locale];
+  const [hintInventory, setHintInventory] = useState<HintInventory>({ fiftyFifty: 0, revealAnswer: 0 });
+  React.useEffect(() => subscribeHintInventory(setHintInventory, (error) => console.warn('Unable to load hint inventory:', error)), []);
   const [activeTab, setActiveTab] = useState<'home' | 'challenges' | 'play'>(initialTab);
   const tabLabels = ({it:{home:'HOME',challenges:'SFIDE',play:'GIOCA',profile:'PROFILO'},en:{home:'HOME',challenges:'CHALLENGES',play:'PLAY',profile:'PROFILE'},es:{home:'INICIO',challenges:'RETOS',play:'JUGAR',profile:'PERFIL'},fr:{home:'ACCUEIL',challenges:'DÉFIS',play:'JOUER',profile:'PROFIL'},de:{home:'START',challenges:'CHALLENGES',play:'SPIELEN',profile:'PROFIL'}} as const)[locale];
 
@@ -80,6 +83,14 @@ export default function HomeScreen({ initialTab = 'home', locale, xp, level, onS
             </View>
           </View>
         </View>
+
+        {activeTab === 'home' ? <>
+          <View style={styles.inventoryHeading}><Text style={styles.sectionTitle}>{({it:'I TUOI AIUTI',en:'YOUR HINTS',es:'TUS AYUDAS',fr:'VOS JOKERS',de:'DEINE HILFEN'} as const)[locale]}</Text><Text style={styles.sectionMeta}>MAX 5</Text></View>
+          <View style={styles.inventoryRow}>
+            <View style={styles.inventoryCard}><Text style={styles.inventoryIcon}>½</Text><View><Text style={styles.inventoryValue}>{hintInventory.fiftyFifty}/5</Text><Text style={styles.inventoryLabel}>50/50</Text></View></View>
+            <View style={styles.inventoryCard}><Text style={styles.inventoryIcon}>✓</Text><View><Text style={styles.inventoryValue}>{hintInventory.revealAnswer}/5</Text><Text style={styles.inventoryLabel}>{({it:'RISPOSTA',en:'ANSWER',es:'RESPUESTA',fr:'RÉPONSE',de:'ANTWORT'} as const)[locale]}</Text></View></View>
+          </View>
+        </> : null}
 
         {activeTab === 'play' ? <>
         <View style={styles.sectionHeading}>
@@ -189,6 +200,12 @@ const styles = StyleSheet.create({
   dailyTitle: { color: colors.gold, fontSize: 12, fontWeight: '900', letterSpacing: 0.7 },
   dailyText: { color: colors.muted, fontSize: 10, lineHeight: 15, marginTop: 4 },
   dailyArrow: { color: colors.gold, fontSize: 22, fontWeight: '700', marginLeft: 8 },
+  inventoryHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, marginBottom: 8 },
+  inventoryRow: { flexDirection: 'row', gap: 9, marginBottom: 13 },
+  inventoryCard: { flex: 1, minHeight: 65, borderRadius: 13, paddingHorizontal: 13, paddingVertical: 9, backgroundColor: colors.surface, borderWidth: 1, borderColor: '#294968', flexDirection: 'row', alignItems: 'center', gap: 11 },
+  inventoryIcon: { color: colors.gold, fontSize: 24, fontWeight: '900' },
+  inventoryValue: { color: colors.white, fontSize: 17, fontWeight: '900' },
+  inventoryLabel: { color: colors.muted, fontSize: 8, fontWeight: '900', letterSpacing: 0.8, marginTop: 2 },
   challengePanel: { backgroundColor: '#102746', borderRadius: 20, borderWidth: 1, borderColor: '#294968', padding: 17, minHeight: 280 },
   challengeEyebrow: { color: colors.gold, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 },
   challengeTitle: { color: colors.white, fontSize: 20, lineHeight: 25, fontWeight: '900', marginTop: 9 },
