@@ -104,7 +104,7 @@ export default function ClubQuizScreen({ locale, onBack }: Props) {
     }).catch((error) => {
       console.warn('Unable to save quiz result:', error);
     });
-  }, [showResult, totalPoints, correctCount];
+  }, [showResult, totalPoints, correctCount]);
 
 
   const question = questions[questionIndex];
