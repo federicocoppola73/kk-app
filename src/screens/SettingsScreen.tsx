@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
+import ReportProblemModal from '../components/ReportProblemModal';
+import appConfig from '../../app.json';
 
 type Props = {
   locale: SupportedLocale;
@@ -22,6 +24,7 @@ const languages: { code: SupportedLocale | null; label: string; nativeLabel: str
 
 export default function SettingsScreen({ locale, selectedLocale, onChangeLocale, onBack }: Props) {
   const t = translations[locale];
+  const [reportVisible, setReportVisible] = useState(false);
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="light-content" />
@@ -44,11 +47,17 @@ export default function SettingsScreen({ locale, selectedLocale, onChangeLocale,
           })}
         </View>
         <View style={styles.comingSoon}>
+          <Text style={styles.section}>{t.reportSection}</Text>
+          <Text style={styles.description}>{t.reportSectionDescription}</Text>
+          <Pressable onPress={() => setReportVisible(true)} style={styles.reportButton}><Text style={styles.reportButtonText}>{t.reportOpen}</Text></Pressable>
+        </View>
+        <View style={styles.comingSoon}>
           <Text style={styles.section}>{t.audioSection}</Text>
           <Text style={styles.description}>{t.audioComingSoon}</Text>
         </View>
         <Text style={styles.footer}>{t.slogan}</Text>
       </ScrollView>
+      <ReportProblemModal visible={reportVisible} locale={locale} appVersion={appConfig.expo.version} onClose={() => setReportVisible(false)} />
     </SafeAreaView>
   );
 }
@@ -69,5 +78,7 @@ const styles = StyleSheet.create({
   optionLabelSelected: { color: colors.iceBlue },
   radio: { color: colors.iceBlue, fontSize: 18 },
   comingSoon: { marginTop: 30, padding: 16, borderRadius: 14, backgroundColor: '#102746', borderWidth: 1, borderColor: '#294968' },
+  reportButton: { minHeight: 44, borderRadius: 11, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  reportButtonText: { color: colors.midnightNavy, fontSize: 12, fontWeight: '900' },
   footer: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.2, textAlign: 'center', marginTop: 30, paddingTop: 20 },
 });
