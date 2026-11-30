@@ -23,14 +23,16 @@ const copy = {
 export default function QuizHelpControls({ locale, optionIds, correctAnswerId, disabled, onFiftyFifty, onRevealAnswer }: Props) {
   const [inventory, setInventory] = useState<HintInventory>({ fiftyFifty: 0, revealAnswer: 0 });
   const [busy, setBusy] = useState(false);
+  const [usedThisQuestion, setUsedThisQuestion] = useState(false);
   const t = copy[locale];
   useEffect(() => subscribeHintInventory(setInventory, (error) => console.warn('Unable to load quiz hints:', error)), []);
   const useHint = async (kind: 'fiftyFifty' | 'revealAnswer') => {
-    if (busy || disabled) return;
+    if (busy || disabled || usedThisQuestion) return;
     setBusy(true);
     try {
       const consumed = await consumeHint(kind);
       if (!consumed) return;
+      setUsedThisQuestion(true);
       if (kind === 'fiftyFifty') {
         const wrong = optionIds.filter((id) => id !== correctAnswerId);
         onFiftyFifty(wrong.slice(0, Math.max(0, optionIds.length - 2)));
@@ -45,10 +47,10 @@ export default function QuizHelpControls({ locale, optionIds, correctAnswerId, d
   };
   return (
     <View style={styles.row}>
-      <Pressable disabled={disabled || busy || inventory.fiftyFifty < 1} onPress={() => void useHint('fiftyFifty')} style={[styles.button, (disabled || busy || inventory.fiftyFifty < 1) && styles.disabled]}>
+      <Pressable disabled={disabled || busy || usedThisQuestion || inventory.fiftyFifty < 1} onPress={() => void useHint('fiftyFifty')} style={[styles.button, (disabled || busy || usedThisQuestion || inventory.fiftyFifty < 1) && styles.disabled]}>
         <Text style={styles.label}>{t.fifty} · {inventory.fiftyFifty}</Text>
       </Pressable>
-      <Pressable disabled={disabled || busy || inventory.revealAnswer < 1} onPress={() => void useHint('revealAnswer')} style={[styles.button, (disabled || busy || inventory.revealAnswer < 1) && styles.disabled]}>
+      <Pressable disabled={disabled || busy || usedThisQuestion || inventory.revealAnswer < 1} onPress={() => void useHint('revealAnswer')} style={[styles.button, (disabled || busy || usedThisQuestion || inventory.revealAnswer < 1) && styles.disabled]}>
         <Text style={styles.label}>{t.reveal} · {inventory.revealAnswer}</Text>
       </Pressable>
     </View>
