@@ -73,6 +73,10 @@ export default function App() {
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'home') {
+        if (homeTab !== 'home') {
+          setHomeTab('home');
+          return true;
+        }
         return false;
       }
 
@@ -89,6 +93,7 @@ export default function App() {
       }
 
       if (screen === 'settings' || screen === 'profile') {
+        setHomeTab('home');
         setScreen('home');
         return true;
       }
@@ -272,7 +277,7 @@ export default function App() {
   if (screen === 'playerQuiz') {
     return (
       <>
-        <QuizScreen locale={activeLocale} onBack={() => setScreen('home')} />
+        <QuizScreen locale={activeLocale} onBack={() => { setHomeTab('home'); setScreen('home'); }} />
         {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
       </>
     );
@@ -280,7 +285,7 @@ export default function App() {
   if (screen === 'clubQuiz') {
     return (
       <>
-        <ClubQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />
+        <ClubQuizScreen locale={activeLocale} onBack={() => { setHomeTab('home'); setScreen('home'); }} />
         {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
       </>
     );
@@ -288,7 +293,7 @@ export default function App() {
   if (screen === 'stadiumQuiz') {
     return (
       <>
-        <StadiumQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />
+        <StadiumQuizScreen locale={activeLocale} onBack={() => { setHomeTab('home'); setScreen('home'); }} />
         {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
       </>
     );
@@ -296,7 +301,7 @@ export default function App() {
   if (screen === 'careerQuiz') {
     return (
       <>
-        <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />
+        <CareerQuizScreen locale={activeLocale} onBack={() => { setHomeTab('home'); setScreen('home'); }} />
         {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
       </>
     );
