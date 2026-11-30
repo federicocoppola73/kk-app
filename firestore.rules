@@ -152,6 +152,40 @@ service cloud.firestore {
 
       allow delete: if false;
 
+      match /gameState/{stateId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+
+        // Client-side inventory only: ownership and quantity caps are enforced,
+        // but a modified client can still grant itself hints.
+        allow create: if request.auth != null
+          && request.auth.uid == userId
+          && stateId == 'main'
+          && request.resource.data.keys().hasOnly(['fiftyFifty', 'revealAnswer', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['fiftyFifty', 'revealAnswer', 'updatedAt'])
+          && request.resource.data.fiftyFifty is int
+          && request.resource.data.fiftyFifty >= 0
+          && request.resource.data.fiftyFifty <= 5
+          && request.resource.data.revealAnswer is int
+          && request.resource.data.revealAnswer >= 0
+          && request.resource.data.revealAnswer <= 5
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if request.auth != null
+          && request.auth.uid == userId
+          && stateId == 'main'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['fiftyFifty', 'revealAnswer', 'updatedAt'])
+          && request.resource.data.fiftyFifty is int
+          && request.resource.data.fiftyFifty >= 0
+          && request.resource.data.fiftyFifty <= 5
+          && request.resource.data.revealAnswer is int
+          && request.resource.data.revealAnswer >= 0
+          && request.resource.data.revealAnswer <= 5
+          && request.resource.data.updatedAt == request.time;
+
+        allow delete: if false;
+      }
+
       match /results/{resultId} {
         allow read: if request.auth != null && request.auth.uid == userId;
 
