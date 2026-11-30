@@ -112,6 +112,7 @@ export default function CareerQuizScreen({ locale, onBack }: Props) {
     resultIdRef.current = null;
     setQuestionIndex(0);
     setSelectedAnswer(null);
+    setHiddenOptionIds([]);
     setCorrectCount(0);
     setTotalPoints(0);
     setShowResult(false);
