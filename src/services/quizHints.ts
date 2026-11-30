@@ -43,9 +43,12 @@ export async function grantHint(kind: HintKind, amount = 1): Promise<void> {
     const ref = inventoryRef(uid);
     const snapshot = await transaction.get(ref);
     const current = Number(snapshot.data()?.[kind]) || 0;
+    const currentFifty = Number(snapshot.data()?.fiftyFifty) || 0;
+    const currentReveal = Number(snapshot.data()?.revealAnswer) || 0;
     transaction.set(ref, {
-      [kind]: Math.min(MAX_HINTS, current + Math.max(0, Math.floor(amount))),
+      fiftyFifty: kind === 'fiftyFifty' ? Math.min(MAX_HINTS, currentFifty + Math.max(0, Math.floor(amount))) : currentFifty,
+      revealAnswer: kind === 'revealAnswer' ? Math.min(MAX_HINTS, currentReveal + Math.max(0, Math.floor(amount))) : currentReveal,
       updatedAt: serverTimestamp(),
-    }, { merge: true });
+    });
   });
 }
