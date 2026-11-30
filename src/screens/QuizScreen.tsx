@@ -38,7 +38,7 @@ function buildOptions(player: PlayerIdPlayer): PlayerIdPlayer[] {
   const selected: PlayerIdPlayer[] = [];
   const addFrom = (candidates: PlayerIdPlayer[]) => {
     for (const candidate of shuffle(candidates)) {
-      if (selected.length === 3) break;
+      if (selected.length === 5) break;
       if (!selected.some((item) => item.id === candidate.id)) selected.push(candidate);
     }
   };
@@ -283,13 +283,13 @@ const styles = StyleSheet.create({
   revealButtonText: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 0.7 },
   allCluesText: { color: '#55D9A2', fontSize: 9, fontWeight: '900', textAlign: 'center', marginTop: 10, marginBottom: 13, letterSpacing: 0.6 },
   instruction: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 1, marginBottom: 8 },
-  answers: { gap: 7 },
-  answerButton: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: '#29415D', backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
+  answers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  answerButton: { width: '48%', minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: '#29415D', backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, paddingVertical: 8 },
   answerSelected: { borderColor: colors.iceBlue },
   answerCorrect: { borderColor: '#35C98A', backgroundColor: '#123C3A' },
   answerWrong: { borderColor: '#E36A6A', backgroundColor: '#422B3A' },
-  answerIndex: { color: colors.iceBlue, fontSize: 11, fontWeight: '900', width: 25 },
-  answerText: { color: colors.white, fontSize: 13, fontWeight: '700', flex: 1 },
+  answerIndex: { color: colors.iceBlue, fontSize: 10, fontWeight: '900', width: 20 },
+  answerText: { color: colors.white, fontSize: 11, fontWeight: '700', flex: 1, flexShrink: 1 },
   answerMark: { color: colors.white, fontSize: 19, fontWeight: '900' },
   feedback: { marginTop: 12, padding: 12, borderRadius: 15, backgroundColor: '#102746', borderWidth: 1, borderColor: '#294968' },
   feedbackTitle: { fontSize: 13, fontWeight: '900', letterSpacing: 0.8 },
