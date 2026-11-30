@@ -20,7 +20,7 @@ import MatchHistoryScreen from './src/screens/MatchHistoryScreen';
 import StatisticsScreen from './src/screens/StatisticsScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import { resolveLocale, type SupportedLocale } from './src/i18n/locales';
-import type { DailyRewardResult } from './src/services/dailyRewards';
+import { claimDailyReward, type DailyRewardResult } from './src/services/dailyRewards';
 import DailyRewardModal from './src/components/DailyRewardModal';
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
@@ -36,7 +36,6 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [dailyReward, setDailyReward] = useState<DailyRewardResult | null>(null);
-  const handleDailyReward = useCallback((reward: DailyRewardResult) => setDailyReward(reward), []);
   const [globalRank, setGlobalRank] = useState<number | null>(null);
   const [nationalRank, setNationalRank] = useState<number | null>(null);
   const [globalPointsRank, setGlobalPointsRank] = useState<number | null>(null);
@@ -141,6 +140,17 @@ export default function App() {
   useEffect(() => {
     if (!authUser) setDailyReward(null);
   }, [authUser]);
+
+  useEffect(() => {
+    if (!authUser || !userProfile) return;
+    let active = true;
+    void claimDailyReward().then((reward) => {
+      if (active && reward) setDailyReward(reward);
+    }).catch((error) => {
+      console.warn('Unable to claim daily login reward:', error);
+    });
+    return () => { active = false; };
+  }, [authUser?.uid, userProfile?.nickname]);
 
   useEffect(() => {
     if (!authUser || !userProfile) { setGlobalRank(null); return; }
@@ -262,7 +272,7 @@ export default function App() {
   if (screen === 'playerQuiz') {
     return (
       <>
-        <QuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />
+        <QuizScreen locale={activeLocale} onBack={() => setScreen('home')} />
         {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
       </>
     );
