@@ -83,24 +83,42 @@ export async function recordCompletedQuiz(
 
   const resultRef = doc(db, 'users', uid, 'results', resultId);
   const profileRef = doc(db, 'users', uid);
-  const xpAwarded = calculateQuizXp(correctAnswers);
+  const challengeRef = doc(db, 'users', uid, 'challengeState', 'current');
+  const baseXpAwarded = calculateQuizXp(correctAnswers);
 
   return runTransaction(db, async (transaction) => {
     const existing = await transaction.get(resultRef);
     if (existing.exists()) return 'already-exists';
 
-    const profileSnapshot = await transaction.get(profileRef);
+    const [profileSnapshot, challengeSnapshot] = await Promise.all([transaction.get(profileRef), transaction.get(challengeRef)]);
     if (!profileSnapshot.exists()) {
       throw new Error('The user profile is not ready yet. Please try again.');
     }
 
     const profile = profileSnapshot.data();
+    const challenge = challengeSnapshot.exists() ? challengeSnapshot.data() : {};
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const todayParts = today.split('-').map(Number);
+    const todayUtc = new Date(Date.UTC(todayParts[0], todayParts[1] - 1, todayParts[2]));
+    const mondayUtc = new Date(todayUtc);
+    mondayUtc.setUTCDate(todayUtc.getUTCDate() - ((todayUtc.getUTCDay() + 6) % 7));
+    const weekStart = mondayUtc.toISOString().slice(0, 10);
+    const dailyCount = (challenge.dailyDate === today ? Number(challenge.dailyCount) || 0 : 0) + 1;
+    const weeklyCount = (challenge.weekStart === weekStart ? Number(challenge.weeklyCount) || 0 : 0) + 1;
+    const dailyCompleted = challenge.dailyDate === today ? challenge.dailyCompleted === true : false;
+    const weeklyCompleted = challenge.weekStart === weekStart ? challenge.weeklyCompleted === true : false;
+    const dailyBonus = !dailyCompleted ? 5 : 0;
+    const weeklyBonus = !weeklyCompleted && weeklyCount >= 5 ? 20 : 0;
+    const bonusXpAwarded = dailyBonus + weeklyBonus;
+    const xpAwarded = baseXpAwarded + bonusXpAwarded;
     const currentXp = typeof profile.xp === 'number' ? profile.xp : 0;
     const nextXp = currentXp + xpAwarded;
     const currentPoints = typeof profile.points === 'number' ? profile.points : 0;
     const nextPoints = currentPoints + points;
 
     await syncLeaderboardEntry(transaction, uid, { nickname: String(profile.nickname), nicknameKey: String(profile.nicknameKey), countryCode: typeof profile.countryCode === 'string' ? profile.countryCode : null, xp: nextXp, points: nextPoints, level: calculateLevel(nextXp) });
+
+    transaction.set(challengeRef, { dailyDate: today, dailyCount, dailyCompleted: dailyCompleted || dailyBonus > 0, weekStart, weeklyCount, weeklyCompleted: weeklyCompleted || weeklyBonus > 0, lastResultId: resultId, lastBonusXpAwarded: bonusXpAwarded, updatedAt: serverTimestamp() }, { merge: true });
 
     transaction.set(resultRef, {
       mode,
