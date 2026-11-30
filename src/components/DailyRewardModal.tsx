@@ -48,12 +48,6 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
     return () => xpProgress.removeListener(listenerId);
   }, [opacity, scale, rewardScale, xpProgress, reward.xpAwarded]);
 
-  const rewardLine = [
-    reward.xpAwarded > 0 ? `+${reward.xpAwarded} ${t.xp}` : '',
-    reward.hintKind === 'fiftyFifty' ? `+1 ${t.hint50}` : '',
-    reward.hintKind === 'revealAnswer' ? `+1 ${t.hintAnswer}` : '',
-  ].filter(Boolean).join('  ·  ');
-
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.backdrop}>
