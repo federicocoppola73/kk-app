@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Image, Linking, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { BackHandler, Image, Linking, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
@@ -15,6 +15,14 @@ export default function HomeScreen({ initialTab = 'home', onTabChange, locale, x
   React.useEffect(() => subscribeHintInventory(setHintInventory, (error) => console.warn('Unable to load hint inventory:', error)), []);
   const [activeTab, setActiveTab] = useState<'home' | 'challenges' | 'play'>(initialTab);
   const changeTab = (tab: 'home' | 'challenges' | 'play') => { setActiveTab(tab); onTabChange(tab); };
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (activeTab === 'home') return false;
+      changeTab('home');
+      return true;
+    });
+    return () => subscription.remove();
+  }, [activeTab, onTabChange]);
   const romeDateParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const romeDateValues = Object.fromEntries(romeDateParts.filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
   const romeDate = `${romeDateValues.year}-${romeDateValues.month}-${romeDateValues.day}`;
