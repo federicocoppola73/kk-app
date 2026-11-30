@@ -60,7 +60,7 @@ export default function HomeScreen({ initialTab = 'home', onTabChange, locale, x
           </View>
         </View>
 
-        <View style={styles.hero}>
+        {activeTab === 'home' ? <View style={styles.hero}>
           <View style={styles.heroIntro}>
             <Image source={require('../../assets/brand/icon.png')} style={styles.heroLogo} resizeMode="contain" />
             <View style={styles.heroCopy}>
@@ -101,7 +101,7 @@ export default function HomeScreen({ initialTab = 'home', onTabChange, locale, x
               </Pressable>
             </View>
           </View>
-        </View>
+        </View> : null}
 
         {activeTab === 'home' ? <>
           <View style={styles.inventoryHeading}><Text style={styles.sectionTitle}>{({it:'I TUOI AIUTI',en:'YOUR HINTS',es:'TUS AYUDAS',fr:'VOS JOKERS',de:'DEINE HILFEN'} as const)[locale]}</Text><Text style={styles.sectionMeta}>MAX 5</Text></View>
@@ -150,7 +150,7 @@ export default function HomeScreen({ initialTab = 'home', onTabChange, locale, x
             </View>
             <View style={styles.challengeRewardBlock}><Text style={styles.challengeReward}>+5 XP</Text><Text style={styles.challengeStatus}>{dailyDone ? '✓' : '0/1'}</Text><Text style={styles.challengeSelect}>{({it:'SCEGLI ›',en:'SELECT ›',es:'ELEGIR ›',fr:'CHOISIR ›',de:'WÄHLEN ›'} as const)[locale]}</Text></View>
           </Pressable>
-          <Pressable onPress={() => setActiveTab('play')} style={({ pressed }) => [styles.challengeItem, pressed && styles.modeCardPressed]} accessibilityRole="button" accessibilityLabel={({it:'Scegli una modalità per l’obiettivo settimanale',en:'Choose a mode for the weekly objective',es:'Elegir un modo para el objetivo semanal',fr:'Choisir un mode pour l’objectif hebdomadaire',de:'Modus für das Wochenziel wählen'} as const)[locale]}>
+          <Pressable onPress={() => changeTab('play')} style={({ pressed }) => [styles.challengeItem, pressed && styles.modeCardPressed]} accessibilityRole="button" accessibilityLabel={({it:'Scegli una modalità per l’obiettivo settimanale',en:'Choose a mode for the weekly objective',es:'Elegir un modo para el objetivo semanal',fr:'Choisir un mode pour l’objectif hebdomadaire',de:'Modus für das Wochenziel wählen'} as const)[locale]}>
             <Text style={styles.challengeIcon}>🏆</Text>
             <View style={styles.challengeCopy}>
               <Text style={styles.challengeItemTitle}>{({it:'Obiettivo settimanale',en:'Weekly objective',es:'Objetivo semanal',fr:'Objectif hebdomadaire',de:'Wochenziel'} as const)[locale]}</Text>
@@ -184,9 +184,9 @@ export default function HomeScreen({ initialTab = 'home', onTabChange, locale, x
         </View>
       </ScrollView>
       <View style={styles.tabBar}>
-        <Pressable onPress={() => setActiveTab('home')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'home' && styles.tabActive]}>⌂</Text><Text style={[styles.tabLabel, activeTab === 'home' && styles.tabActive]}>{tabLabels.home}</Text></Pressable>
-        <Pressable onPress={() => setActiveTab('challenges')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'challenges' && styles.tabActive]}>⚑</Text><Text style={[styles.tabLabel, activeTab === 'challenges' && styles.tabActive]}>{tabLabels.challenges}</Text></Pressable>
-        <Pressable onPress={() => setActiveTab('play')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'play' && styles.tabActive]}>⚽</Text><Text style={[styles.tabLabel, activeTab === 'play' && styles.tabActive]}>{tabLabels.play}</Text></Pressable>
+        <Pressable onPress={() => changeTab('home')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'home' && styles.tabActive]}>⌂</Text><Text style={[styles.tabLabel, activeTab === 'home' && styles.tabActive]}>{tabLabels.home}</Text></Pressable>
+        <Pressable onPress={() => changeTab('challenges')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'challenges' && styles.tabActive]}>⚑</Text><Text style={[styles.tabLabel, activeTab === 'challenges' && styles.tabActive]}>{tabLabels.challenges}</Text></Pressable>
+        <Pressable onPress={() => changeTab('play')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'play' && styles.tabActive]}>⚽</Text><Text style={[styles.tabLabel, activeTab === 'play' && styles.tabActive]}>{tabLabels.play}</Text></Pressable>
         <Pressable onPress={onOpenProfile} style={styles.tab}><Text style={styles.tabIcon}>♙</Text><Text style={styles.tabLabel}>{tabLabels.profile}</Text></Pressable>
       </View>
     </SafeAreaView>
