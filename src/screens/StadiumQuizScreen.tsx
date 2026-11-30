@@ -116,7 +116,7 @@ export default function StadiumQuizScreen({ locale, onBack }: Props) {
     }).catch((error) => {
       console.warn('Unable to save quiz result:', error);
     });
-  }, [showResult, totalPoints, correctCount, questions.length];
+  }, [showResult, totalPoints, correctCount, questions.length]);
 
 
   const question = questions[questionIndex];
