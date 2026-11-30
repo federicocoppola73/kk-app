@@ -202,9 +202,9 @@ export default function HomeScreen({ initialTab = 'home', onTabChange, locale, x
         </View>
       </ScrollView>
       <View style={styles.tabBar}>
-        <Pressable onPress={() => changeTab('home')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'home' && styles.tabActive]}>⌂</Text><Text style={[styles.tabLabel, activeTab === 'home' && styles.tabActive]}>{tabLabels.home}</Text></Pressable>
-        <Pressable onPress={() => changeTab('challenges')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'challenges' && styles.tabActive]}>⚑</Text><Text style={[styles.tabLabel, activeTab === 'challenges' && styles.tabActive]}>{tabLabels.challenges}</Text></Pressable>
-        <Pressable onPress={() => changeTab('play')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'play' && styles.tabActive]}>⚽</Text><Text style={[styles.tabLabel, activeTab === 'play' && styles.tabActive]}>{tabLabels.play}</Text></Pressable>
+        <Pressable onPress={() => changeTab('home')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'home' && styles.tabIconActive]}>⌂</Text><Text style={[styles.tabLabel, activeTab === 'home' && styles.tabActive]}>{tabLabels.home}</Text></Pressable>
+        <Pressable onPress={() => changeTab('challenges')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'challenges' && styles.tabIconActive]}>⚑</Text><Text style={[styles.tabLabel, activeTab === 'challenges' && styles.tabActive]}>{tabLabels.challenges}</Text></Pressable>
+        <Pressable onPress={() => changeTab('play')} style={styles.tab}><Text style={[styles.tabIcon, activeTab === 'play' && styles.tabIconActive]}>⚽</Text><Text style={[styles.tabLabel, activeTab === 'play' && styles.tabActive]}>{tabLabels.play}</Text></Pressable>
         <Pressable onPress={onOpenProfile} style={styles.tab}><Text style={styles.tabIcon}>♙</Text><Text style={styles.tabLabel}>{tabLabels.profile}</Text></Pressable>
       </View>
     </SafeAreaView>
@@ -319,7 +319,8 @@ const styles = StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 52 },
   tabIcon: { color: colors.muted, fontSize: 20, fontWeight: '800', width: 34, height: 29, textAlign: 'center', textAlignVertical: 'center', overflow: 'hidden', borderRadius: 10 },
   tabLabel: { color: colors.muted, fontSize: 8, fontWeight: '900', letterSpacing: 0.6 },
-  tabActive: { color: colors.gold, backgroundColor: '#26364A' },
+  tabActive: { color: colors.gold },
+  tabIconActive: { color: colors.gold, backgroundColor: '#26364A' },
   footer: { alignItems: 'center', marginTop: 10 },
   footerText: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 },
   version: { color: '#7186A1', fontSize: 8, fontWeight: '700', letterSpacing: 1, marginTop: 7 },
