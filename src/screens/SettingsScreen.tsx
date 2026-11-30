@@ -64,6 +64,8 @@ export default function SettingsScreen({ locale, nickname, authUser, selectedLoc
       setNewPassword('');
       setConfirmNewPassword('');
       setPasswordMessage(passwordCopy.success);
+      setPasswordMessageIsError(false);
+      setPasswordOpen(false);
     } catch (error) {
       const code = typeof error === 'object' && error !== null && 'code' in error ? String((error as { code: unknown }).code) : '';
       setPasswordMessage(code.includes('wrong-password') || code.includes('invalid-credential') ? passwordCopy.wrong : passwordCopy.generic);
@@ -97,7 +99,7 @@ export default function SettingsScreen({ locale, nickname, authUser, selectedLoc
           <View style={styles.comingSoon}>
             <Text style={styles.section}>{passwordCopy.section}</Text>
             <Text style={styles.description}>{passwordCopy.description}</Text>
-            <Pressable onPress={() => { setPasswordOpen((open) => !open); setPasswordMessage(''); }} style={styles.reportButton}>
+            <Pressable onPress={() => setPasswordOpen((open) => !open)} style={styles.reportButton}>
               <Text style={styles.reportButtonText}>{passwordCopy.open}</Text>
             </Pressable>
             {passwordOpen ? (
@@ -108,9 +110,9 @@ export default function SettingsScreen({ locale, nickname, authUser, selectedLoc
                 <Pressable disabled={passwordBusy || !currentPassword || !newPassword || !confirmNewPassword} onPress={() => void submitPasswordChange()} style={[styles.reportButton, (passwordBusy || !currentPassword || !newPassword || !confirmNewPassword) && styles.passwordButtonDisabled]}>
                   <Text style={styles.reportButtonText}>{passwordBusy ? '…' : passwordCopy.save}</Text>
                 </Pressable>
-                {passwordMessage ? <Text style={[styles.passwordMessage, passwordMessageIsError && styles.passwordMessageError]}>{passwordMessage}</Text> : null}
               </View>
             ) : null}
+            {passwordMessage ? <Text style={[styles.passwordMessage, passwordMessageIsError && styles.passwordMessageError]}>{passwordMessage}</Text> : null}
           </View>
         ) : null}
         <View style={styles.comingSoon}>
