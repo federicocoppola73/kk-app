@@ -53,7 +53,6 @@ export const DAILY_FACTS: DailyFact[] = [
     description: 'Considerata una grande outsider, la Grecia batté i padroni di casa del Portogallo 1-0 nella finale di EURO 2004. Decisivo il colpo di testa di Angelos Charisteas.',
     descriptionEn: 'Rank outsiders, Greece beat hosts Portugal 1-0 in the UEFA EURO 2004 final. Angelos Charisteas scored the decisive header.',
     sourceUrl: 'https://www.uefa.com/uefaeuro/history/news/0254-0d7b673abd33-d04e3bb2cd62-1000/',
-    imageUrl: 'https://editorial.uefa.com/resources/0289-19e9631ad068-4d6a42633b31-1000/format/wide1/portugal_v_greece_-_european_championship_final_2004.jpeg?imwidth=158',
   },
   {
     id: 'spain-world-cup-2010', category: 'world-cup', eventDate: '2010-07-11',
