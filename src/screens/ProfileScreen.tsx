@@ -340,7 +340,7 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
         <Pressable onPress={onBack} style={styles.tab}><Text style={styles.tabIcon}>⌂</Text><Text style={styles.tabLabel}>{({it:'HOME',en:'HOME',es:'INICIO',fr:'ACCUEIL',de:'START'} as const)[locale]}</Text></Pressable>
         <Pressable onPress={onOpenChallenges} style={styles.tab}><Text style={styles.tabIcon}>⚑</Text><Text style={styles.tabLabel}>{({it:'SFIDE',en:'CHALLENGES',es:'RETOS',fr:'DÉFIS',de:'CHALLENGES'} as const)[locale]}</Text></Pressable>
         <Pressable onPress={onOpenPlay} style={styles.tab}><Text style={styles.tabIcon}>⚽</Text><Text style={styles.tabLabel}>{({it:'GIOCA',en:'PLAY',es:'JUGAR',fr:'JOUER',de:'SPIELEN'} as const)[locale]}</Text></Pressable>
-        <View style={styles.tab}><Text style={[styles.tabIcon, styles.tabActive]}>♙</Text><Text style={[styles.tabLabel, styles.tabActive]}>{({it:'PROFILO',en:'PROFILE',es:'PERFIL',fr:'PROFIL',de:'PROFIL'} as const)[locale]}</Text></View>
+        <View style={styles.tab}><Text style={[styles.tabIcon, styles.tabIconActive]}>♙</Text><Text style={[styles.tabLabel, styles.tabActive]}>{({it:'PROFILO',en:'PROFILE',es:'PERFIL',fr:'PROFIL',de:'PROFIL'} as const)[locale]}</Text></View>
       </View>
     </SafeAreaView>
   );
@@ -392,10 +392,11 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.6 },
   signOutButton: { minHeight: 46, borderRadius: 11, borderWidth: 1, borderColor: '#A84D5B', alignItems: 'center', justifyContent: 'center', marginTop: 14 },
   signOutText: { color: '#FF9BA5', fontSize: 11, fontWeight: '900', letterSpacing: 0.6 },
-  tabBar: { flexDirection: 'row', backgroundColor: '#081426', borderTopWidth: 1, borderTopColor: '#29415D', paddingTop: 8, paddingBottom: 7 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 48 },
-  tabIcon: { color: colors.muted, fontSize: 19, fontWeight: '800' },
+  tabBar: { flexDirection: 'row', backgroundColor: '#081426', borderTopWidth: 1, borderTopColor: '#29415D', paddingTop: 7, paddingBottom: 8, paddingHorizontal: 5 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 52 },
+  tabIcon: { color: colors.muted, fontSize: 20, fontWeight: '800', width: 34, height: 29, textAlign: 'center', textAlignVertical: 'center', overflow: 'hidden', borderRadius: 10 },
   tabLabel: { color: colors.muted, fontSize: 8, fontWeight: '900', letterSpacing: 0.6 },
   tabActive: { color: colors.gold },
+  tabIconActive: { color: colors.gold, backgroundColor: '#26364A' },
   footer: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.2, textAlign: 'center', marginTop: 8, paddingTop: 20 },
 });
