@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BackHandler, Image, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { collection, doc, getCountFromServer, onSnapshot, orderBy, query, where } from 'firebase/firestore';
@@ -280,7 +280,7 @@ export default function App() {
   if (screen === 'clubQuiz') {
     return (
       <>
-        <ClubQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />
+        <ClubQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />
         {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
       </>
     );
@@ -288,7 +288,7 @@ export default function App() {
   if (screen === 'stadiumQuiz') {
     return (
       <>
-        <StadiumQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />
+        <StadiumQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />
         {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
       </>
     );
@@ -296,7 +296,7 @@ export default function App() {
   if (screen === 'careerQuiz') {
     return (
       <>
-        <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />
+        <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />
         {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
       </>
     );
