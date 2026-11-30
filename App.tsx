@@ -3,6 +3,7 @@ import { BackHandler, Image, StatusBar, StyleSheet, Text, View } from 'react-nat
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { collection, doc, getCountFromServer, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import { useFonts } from 'expo-font';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 // Import each weight from its own folder so only these fonts are bundled.
 import { BarlowSemiCondensed_600SemiBold } from '@expo-google-fonts/barlow-semi-condensed/600SemiBold';
 import { BarlowSemiCondensed_600SemiBold_Italic } from '@expo-google-fonts/barlow-semi-condensed/600SemiBold_Italic';
@@ -45,6 +46,14 @@ const LANGUAGE_KEY = '@kit-and-kick/language';
 type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard';
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppContent />
+    </SafeAreaProvider>
+  );
+}
+
+function AppContent() {
   const [fontsLoaded] = useFonts({
     BarlowSemiCondensed_600SemiBold, BarlowSemiCondensed_600SemiBold_Italic, BarlowSemiCondensed_700Bold, BarlowSemiCondensed_700Bold_Italic,
     BarlowSemiCondensed_800ExtraBold, BarlowSemiCondensed_800ExtraBold_Italic,

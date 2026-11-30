@@ -14,13 +14,13 @@ const icons = {
   profile: { on: img.tabPersonOn, off: img.tabPersonOff },
 };
 
-export default function TabBar({ locale, active, onPress }: { locale: SupportedLocale; active: TabKey; onPress: (tab: TabKey) => void }) {
+export default function TabBar({ locale, active, onPress, bottomInset = 0 }: { locale: SupportedLocale; active: TabKey; onPress: (tab: TabKey) => void; bottomInset?: number }) {
   const s = useS();
   const t = kkCopy[locale];
   const labels: Record<TabKey, string> = { home: t.tabHome, challenges: t.tabChallenges, play: t.tabPlay, profile: t.tabProfile };
   const order: TabKey[] = ['home', 'challenges', 'play', 'profile'];
   return (
-    <View style={[styles.bar, { height: s(72), paddingTop: s(7) }]}>
+    <View style={[styles.bar, { height: s(72) + bottomInset, paddingTop: s(7) }]}>
       {order.map((key) => {
         const on = key === active;
         return (

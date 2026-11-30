@@ -1,5 +1,6 @@
 import React from 'react';
-import { Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { kk, useS } from '../../theme/kk';
 import TabBar, { type TabKey } from './TabBar';
@@ -17,21 +18,24 @@ type Props = {
 /** Common frame of Home / Sfide / Gioca: gradient background, scrollable content and bottom tab bar. */
 export default function KKScreen({ locale, activeTab, onTabPress, backdrop, children }: Props) {
   const s = useS();
+  const insets = useSafeAreaInsets();
+  // On web (preview only) there are no insets: emulate a phone status bar.
+  const top = Platform.OS === 'web' ? 44 : insets.top;
+  const bottom = insets.bottom;
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
       <LinearGradient colors={[kk.bgTop, kk.bgMid, kk.bgLow, kk.bgBottom]} locations={[0, 0.3, 0.55, 1]} style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: s(60), backgroundColor: kk.tabBar }} />
-      <SafeAreaView style={[styles.safe, { marginTop: Platform.OS === 'web' ? 44 : 0 }]}>
-        {backdrop}
+      <View style={[styles.safe, { paddingTop: top }]}>
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top, bottom: 0 }}>{backdrop}</View>
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0, paddingBottom: s(86) }}
+          contentContainerStyle={{ paddingBottom: s(86) + bottom }}
         >
           {children}
         </ScrollView>
-        <TabBar locale={locale} active={activeTab} onPress={onTabPress} />
-      </SafeAreaView>
+        <TabBar locale={locale} active={activeTab} onPress={onTabPress} bottomInset={bottom} />
+      </View>
     </View>
   );
 }
