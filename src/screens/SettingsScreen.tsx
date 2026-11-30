@@ -8,6 +8,7 @@ import appConfig from '../../app.json';
 
 type Props = {
   locale: SupportedLocale;
+  nickname: string;
   selectedLocale: SupportedLocale | null;
   onChangeLocale: (locale: SupportedLocale | null) => void;
   onBack: () => void;
@@ -22,7 +23,7 @@ const languages: { code: SupportedLocale | null; label: string; nativeLabel: str
   { code: 'de', label: 'Deutsch', nativeLabel: 'Deutsch' },
 ];
 
-export default function SettingsScreen({ locale, selectedLocale, onChangeLocale, onBack }: Props) {
+export default function SettingsScreen({ locale, nickname, selectedLocale, onChangeLocale, onBack }: Props) {
   const t = translations[locale];
   const [reportVisible, setReportVisible] = useState(false);
   return (
@@ -57,7 +58,7 @@ export default function SettingsScreen({ locale, selectedLocale, onChangeLocale,
         </View>
         <Text style={styles.footer}>{t.slogan}</Text>
       </ScrollView>
-      <ReportProblemModal visible={reportVisible} locale={locale} appVersion={appConfig.expo.version} onClose={() => setReportVisible(false)} />
+      <ReportProblemModal visible={reportVisible} locale={locale} nickname={nickname} appVersion={appConfig.expo.version} onClose={() => setReportVisible(false)} />
     </SafeAreaView>
   );
 }
