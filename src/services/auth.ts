@@ -5,6 +5,8 @@ import {
   linkWithCredential,
   signInAnonymously,
   signInWithEmailAndPassword,
+  reauthenticateWithCredential,
+  updatePassword,
   updateProfile,
 } from 'firebase/auth';
 import { auth } from './firebase';
@@ -88,4 +90,14 @@ export async function registerWithEmail(
   if (normalizedCountry) {
     await setUserCountry(linked.user.uid, normalizedCountry);
   }
+}
+
+
+/** Changes the password for the signed-in email/password account. */
+export async function changeAccountPassword(currentPassword: string, newPassword: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous || !user.email) throw new Error('password-account-unavailable');
+  const credential = EmailAuthProvider.credential(user.email, currentPassword);
+  await reauthenticateWithCredential(user, credential);
+  await updatePassword(user, newPassword);
 }
