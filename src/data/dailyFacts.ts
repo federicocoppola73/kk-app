@@ -10,7 +10,8 @@ export type DailyFact = {
   imageUrl?: string;
 };
 
-// Initial curated set. Every statement links to an official FIFA or UEFA historical record.
+// Mirrored from kk-data/history/daily-facts.json. Keep this runtime copy in sync until a content import pipeline exists.
+// Every statement links to an official FIFA or UEFA historical record.
 export const DAILY_FACTS: DailyFact[] = [
   {
     id: 'maracanazo-1950', category: 'world-cup', eventDate: '1950-07-16',
