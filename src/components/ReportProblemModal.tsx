@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../theme/colors';
 import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
@@ -22,7 +22,7 @@ export default function ReportProblemModal({ visible, locale, nickname, appVersi
     setSending(true);
     const result = await submitReport({ category, description, email, locale, appVersion, nickname });
     setSending(false);
-    if (result === 'sent') { setFeedback(t.reportSent); setFeedbackType('success'); }
+    if (result === 'sent') { close(); setTimeout(() => Alert.alert(t.reportSentTitle, t.reportSent), 350); }
     else if (result === 'queued') { setFeedback(t.reportQueued); setFeedbackType('success'); }
     else if (result === 'limit') { setFeedback(t.reportLimit); setFeedbackType('error'); }
     else { setFeedback(t.reportNotConfigured); setFeedbackType('error'); }
