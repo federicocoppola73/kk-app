@@ -4,9 +4,9 @@ import { colors } from '../theme/colors';
 import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
 
-export default function HomeScreen({ locale, xp, level, onStartPlayerQuiz, onStartClubQuiz, onStartStadiumQuiz, onStartCareerQuiz, onOpenSettings, onOpenProfile, onOpenLeaderboard, rank, nationalRank, pointsGlobalRank, pointsNationalRank, countryCode }: { locale: SupportedLocale; xp: number | null; level: number | null; rank: number | null; nationalRank: number | null; pointsGlobalRank: number | null; pointsNationalRank: number | null; countryCode: string | null; onStartPlayerQuiz: () => void; onStartClubQuiz: () => void; onStartStadiumQuiz: () => void; onStartCareerQuiz: () => void; onOpenSettings: () => void; onOpenProfile: () => void; onOpenLeaderboard: (metric: 'xp' | 'points', scope: 'global' | 'national') => void }) {
+export default function HomeScreen({ initialTab = 'home', locale, xp, level, onStartPlayerQuiz, onStartClubQuiz, onStartStadiumQuiz, onStartCareerQuiz, onOpenSettings, onOpenProfile, onOpenLeaderboard, rank, nationalRank, pointsGlobalRank, pointsNationalRank, countryCode }: { initialTab?: 'home' | 'challenges' | 'play'; locale: SupportedLocale; xp: number | null; level: number | null; rank: number | null; nationalRank: number | null; pointsGlobalRank: number | null; pointsNationalRank: number | null; countryCode: string | null; onStartPlayerQuiz: () => void; onStartClubQuiz: () => void; onStartStadiumQuiz: () => void; onStartCareerQuiz: () => void; onOpenSettings: () => void; onOpenProfile: () => void; onOpenLeaderboard: (metric: 'xp' | 'points', scope: 'global' | 'national') => void }) {
   const t = translations[locale];
-  const [activeTab, setActiveTab] = useState<'home' | 'challenges' | 'play'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'challenges' | 'play'>(initialTab);
   const tabLabels = ({it:{home:'HOME',challenges:'SFIDE',play:'GIOCA',profile:'PROFILO'},en:{home:'HOME',challenges:'CHALLENGES',play:'PLAY',profile:'PROFILE'},es:{home:'INICIO',challenges:'RETOS',play:'JUGAR',profile:'PERFIL'},fr:{home:'ACCUEIL',challenges:'DÉFIS',play:'JOUER',profile:'PROFIL'},de:{home:'START',challenges:'CHALLENGES',play:'SPIELEN',profile:'PROFIL'}} as const)[locale];
 
   const modes = [
