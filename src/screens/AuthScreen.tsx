@@ -81,7 +81,7 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
     if (!email.trim()) { setError(copy.required); return; }
     setBusy(true);
     try {
-      await sendPasswordReset(email);
+      await sendPasswordReset(email, locale);
       setNotice(copy.resetSent);
     } catch (reason) {
       setError(friendlyError(reason));

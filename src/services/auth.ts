@@ -104,6 +104,8 @@ export async function changeAccountPassword(currentPassword: string, newPassword
 }
 
 /** Sends Firebase's password reset email without revealing whether the address exists. */
-export async function sendPasswordReset(email: string): Promise<void> {
+export async function sendPasswordReset(email: string, locale: string): Promise<void> {
+  // Firebase picks the email template language from auth.languageCode (it, en, es, fr, de).
+  auth.languageCode = locale;
   await sendPasswordResetEmail(auth, email.trim());
 }
