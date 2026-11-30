@@ -97,7 +97,9 @@ export async function recordCompletedQuiz(
 
     const profile = profileSnapshot.data();
     const challenge = challengeSnapshot.exists() ? challengeSnapshot.data() : {};
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const dateParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const dateValues = Object.fromEntries(dateParts.filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
+    const today = `${dateValues.year}-${dateValues.month}-${dateValues.day}`;
     const todayParts = today.split('-').map(Number);
     const todayUtc = new Date(Date.UTC(todayParts[0], todayParts[1] - 1, todayParts[2]));
     const mondayUtc = new Date(todayUtc);
