@@ -5,9 +5,12 @@ import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
 import { subscribeHintInventory, type HintInventory } from '../services/quizHints';
 import { DAILY_FACTS } from '../data/dailyFacts';
+import { subscribeChallengeProgress, type ChallengeProgress } from '../services/challenges';
 
 export default function HomeScreen({ initialTab = 'home', locale, xp, level, onStartPlayerQuiz, onStartClubQuiz, onStartStadiumQuiz, onStartCareerQuiz, onOpenSettings, onOpenProfile, onOpenLeaderboard, rank, nationalRank, pointsGlobalRank, pointsNationalRank, countryCode }: { initialTab?: 'home' | 'challenges' | 'play'; locale: SupportedLocale; xp: number | null; level: number | null; rank: number | null; nationalRank: number | null; pointsGlobalRank: number | null; pointsNationalRank: number | null; countryCode: string | null; onStartPlayerQuiz: () => void; onStartClubQuiz: () => void; onStartStadiumQuiz: () => void; onStartCareerQuiz: () => void; onOpenSettings: () => void; onOpenProfile: () => void; onOpenLeaderboard: (metric: 'xp' | 'points', scope: 'global' | 'national') => void }) {
   const t = translations[locale];
+  const [challengeProgress, setChallengeProgress] = useState<ChallengeProgress>({ dailyDate: null, dailyCompleted: false, weekStart: null, weeklyCount: 0, weeklyCompleted: false });
+  React.useEffect(() => subscribeChallengeProgress(setChallengeProgress, (error) => console.warn('Unable to load challenge progress:', error)), []);
   const [hintInventory, setHintInventory] = useState<HintInventory>({ fiftyFifty: 0, revealAnswer: 0 });
   React.useEffect(() => subscribeHintInventory(setHintInventory, (error) => console.warn('Unable to load hint inventory:', error)), []);
   const [activeTab, setActiveTab] = useState<'home' | 'challenges' | 'play'>(initialTab);
@@ -15,6 +18,14 @@ export default function HomeScreen({ initialTab = 'home', locale, xp, level, onS
   const [factYear, factMonth, factDay] = romeDate.split('-').map(Number);
   const factIndex = Math.floor(Date.UTC(factYear, factMonth - 1, factDay) / 86400000) % DAILY_FACTS.length;
   const dailyFact = DAILY_FACTS[factIndex];
+  const todayKey = romeDate;
+  const todayDate = new Date(Date.UTC(factYear, factMonth - 1, factDay));
+  const mondayDate = new Date(todayDate);
+  mondayDate.setUTCDate(todayDate.getUTCDate() - ((todayDate.getUTCDay() + 6) % 7));
+  const currentWeekStart = mondayDate.toISOString().slice(0, 10);
+  const dailyDone = challengeProgress.dailyDate === todayKey && challengeProgress.dailyCompleted;
+  const weeklyCount = challengeProgress.weekStart === currentWeekStart ? challengeProgress.weeklyCount : 0;
+  const weeklyDone = challengeProgress.weekStart === currentWeekStart && challengeProgress.weeklyCompleted;
   const tabLabels = ({it:{home:'HOME',challenges:'SFIDE',play:'GIOCA',profile:'PROFILO'},en:{home:'HOME',challenges:'CHALLENGES',play:'PLAY',profile:'PROFILE'},es:{home:'INICIO',challenges:'RETOS',play:'JUGAR',profile:'PERFIL'},fr:{home:'ACCUEIL',challenges:'DÉFIS',play:'JOUER',profile:'PROFIL'},de:{home:'START',challenges:'CHALLENGES',play:'SPIELEN',profile:'PROFIL'}} as const)[locale];
 
   const modes = [
@@ -122,11 +133,27 @@ export default function HomeScreen({ initialTab = 'home', locale, xp, level, onS
 
         </> : activeTab === 'challenges' ? <View style={styles.challengePanel}>
           <Text style={styles.challengeEyebrow}>{tabLabels.challenges}</Text>
-          <Text style={styles.challengeTitle}>{({it:'LA TUA PROSSIMA VITTORIA',en:'YOUR NEXT WIN STARTS HERE',es:'TU PRÓXIMA VICTORIA',fr:'VOTRE PROCHAINE VICTOIRE',de:'DEIN NÄCHSTER SIEG'} as const)[locale]}</Text>
-          <Text style={styles.challengeDescription}>{({it:'Completa le attività, conquista XP e costruisci la tua serie di gioco.',en:'Complete activities, earn XP and build your playing streak.',es:'Completa actividades, gana XP y construye tu racha.',fr:'Terminez des activités, gagnez des XP et construisez votre série.',de:'Schließe Aktivitäten ab, verdiene XP und baue deine Serie auf.'} as const)[locale]}</Text>
-          <View style={styles.challengeItem}><Text style={styles.challengeIcon}>⚡</Text><View style={styles.challengeCopy}><Text style={styles.challengeItemTitle}>{t.dailyChallenge}</Text><Text style={styles.challengeItemDetail}>{t.dailyText}</Text></View><Text style={styles.challengeReward}>+ XP</Text></View>
-          <View style={styles.challengeItem}><Text style={styles.challengeIcon}>🏆</Text><View style={styles.challengeCopy}><Text style={styles.challengeItemTitle}>{({it:'Obiettivo settimanale',en:'Weekly objective',es:'Objetivo semanal',fr:'Objectif hebdomadaire',de:'Wochenziel'} as const)[locale]}</Text><Text style={styles.challengeItemDetail}>{({it:'Gioca più modalità e migliora il tuo record.',en:'Play different modes and improve your record.',es:'Juega diferentes modos y mejora tu récord.',fr:'Jouez à plusieurs modes et améliorez votre record.',de:'Spiele verschiedene Modi und verbessere deinen Rekord.'} as const)[locale]}</Text></View><Text style={styles.challengeReward}>7D</Text></View>
-          <Text style={styles.challengeNote}>{({it:'Nuove missioni e tornei arriveranno qui.',en:'New missions and tournaments will appear here.',es:'Nuevas misiones y torneos aparecerán aquí.',fr:'De nouvelles missions et tournois apparaîtront ici.',de:'Neue Missionen und Turniere erscheinen hier.'} as const)[locale]}</Text>
+          <Text style={styles.challengeTitle}>{({it:'OGNI PARTITA CONTA',en:'EVERY MATCH COUNTS',es:'CADA PARTIDO CUENTA',fr:'CHAQUE MATCH COMPTE',de:'JEDES SPIEL ZÄHLT'} as const)[locale]}</Text>
+          <Text style={styles.challengeDescription}>{({it:'Completa le missioni e guadagna XP bonus giocando alle modalità di Kit & Kick.',en:'Complete missions and earn bonus XP by playing Kit & Kick modes.',es:'Completa misiones y gana XP extra jugando a Kit & Kick.',fr:'Terminez des missions et gagnez des XP bonus en jouant à Kit & Kick.',de:'Schließe Missionen ab und verdiene Bonus-XP beim Spielen von Kit & Kick.'} as const)[locale]}</Text>
+          <View style={styles.challengeItem}>
+            <Text style={styles.challengeIcon}>⚡</Text>
+            <View style={styles.challengeCopy}>
+              <Text style={styles.challengeItemTitle}>{({it:'Missione giornaliera',en:'Daily mission',es:'Misión diaria',fr:'Mission quotidienne',de:'Tagesmission'} as const)[locale]}</Text>
+              <Text style={styles.challengeItemDetail}>{({it:'Completa 1 quiz oggi',en:'Complete 1 quiz today',es:'Completa 1 quiz hoy',fr:'Terminez 1 quiz aujourd’hui',de:'Schließe heute 1 Quiz ab'} as const)[locale]}</Text>
+              <View style={styles.challengeTrack}><View style={[styles.challengeFill, { width: dailyDone ? '100%' : '0%' }]} /></View>
+            </View>
+            <View style={styles.challengeRewardBlock}><Text style={styles.challengeReward}>+5 XP</Text><Text style={styles.challengeStatus}>{dailyDone ? '✓' : '0/1'}</Text></View>
+          </View>
+          <View style={styles.challengeItem}>
+            <Text style={styles.challengeIcon}>🏆</Text>
+            <View style={styles.challengeCopy}>
+              <Text style={styles.challengeItemTitle}>{({it:'Obiettivo settimanale',en:'Weekly objective',es:'Objetivo semanal',fr:'Objectif hebdomadaire',de:'Wochenziel'} as const)[locale]}</Text>
+              <Text style={styles.challengeItemDetail}>{({it:'Completa 5 quiz questa settimana',en:'Complete 5 quizzes this week',es:'Completa 5 quizzes esta semana',fr:'Terminez 5 quiz cette semaine',de:'Schließe diese Woche 5 Quizze ab'} as const)[locale]}</Text>
+              <View style={styles.challengeTrack}><View style={[styles.challengeFill, { width: `${weeklyDone ? 100 : weeklyCount * 20}%` }]} /></View>
+            </View>
+            <View style={styles.challengeRewardBlock}><Text style={styles.challengeReward}>+20 XP</Text><Text style={styles.challengeStatus}>{weeklyDone ? '✓' : `${weeklyCount}/5`}</Text></View>
+          </View>
+          <Text style={styles.challengeNote}>{({it:'Le ricompense vengono aggiunte automaticamente al termine del quiz.',en:'Rewards are added automatically when a quiz ends.',es:'Las recompensas se añaden automáticamente al terminar el quiz.',fr:'Les récompenses sont ajoutées automatiquement à la fin du quiz.',de:'Belohnungen werden nach Abschluss eines Quiz automatisch gutgeschrieben.'} as const)[locale]}</Text>
         </View> : <>
         <View style={styles.dailyCard}>
           <View style={styles.dailyBadge}><Text style={styles.dailyBadgeText}>{t.daily}</Text></View>
@@ -222,6 +249,10 @@ const styles = StyleSheet.create({
   factTitle: { color: colors.white, fontSize: 14, lineHeight: 19, fontWeight: '900', marginTop: 8 },
   factDescription: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 6 },
   factSource: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 0.6, marginTop: 10 },
+  challengeTrack: { height: 5, borderRadius: 4, backgroundColor: '#203A56', marginTop: 8, overflow: 'hidden' },
+  challengeFill: { height: 5, borderRadius: 4, backgroundColor: colors.gold },
+  challengeRewardBlock: { alignItems: 'flex-end', marginLeft: 8, minWidth: 42 },
+  challengeStatus: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', marginTop: 5 },
   challengePanel: { backgroundColor: '#102746', borderRadius: 20, borderWidth: 1, borderColor: '#294968', padding: 17, minHeight: 280 },
   challengeEyebrow: { color: colors.gold, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 },
   challengeTitle: { color: colors.white, fontSize: 20, lineHeight: 25, fontWeight: '900', marginTop: 9 },
