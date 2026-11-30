@@ -152,20 +152,48 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
               )}
               <Text style={styles.fieldLabel}>{copy.email}</Text>
               <TextInput value={email} onChangeText={setEmail} placeholder="name@example.com" placeholderTextColor="#7186A1" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} textContentType="emailAddress" style={styles.input} />
-              <Text style={styles.fieldLabel}>{copy.password}</Text>
-              <TextInput value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry textContentType={mode === 'register' ? 'newPassword' : 'password'} style={styles.input} />
-              {mode === 'register' && (
+              {mode !== 'reset' && (
                 <>
-                  <Text style={styles.fieldLabel}>{copy.confirm}</Text>
-                  <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry textContentType="newPassword" style={styles.input} />
+                  <Text style={styles.fieldLabel}>{copy.password}</Text>
+                  <TextInput value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry textContentType={mode === 'register' ? 'newPassword' : 'password'} style={styles.input} />
+                  {mode === 'register' && (
+                    <>
+                      <Text style={styles.fieldLabel}>{copy.confirm}</Text>
+                      <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry textContentType="newPassword" style={styles.input} />
+                    </>
+                  )}
                 </>
               )}
-              </>}\n              {mode === 'reset' ? <Pressable disabled={busy} onPress={() => void submitReset()} style={({ pressed }) => [styles.primaryButton, styles.formSubmit, pressed && styles.pressed, busy && styles.disabled]}>{busy ? <ActivityIndicator color={colors.midnightNavy} /> : <Text style={styles.primaryText}>{copy.resetSubmit}</Text>}</Pressable> : <Pressable disabled={busy} onPress={submit} style={({ pressed }) => [styles.primaryButton, styles.formSubmit, pressed && styles.pressed, busy && styles.disabled]}>
-                {busy ? <ActivityIndicator color={colors.midnightNavy} /> : <Text style={styles.primaryText}>{mode === 'register' ? copy.submitRegister : copy.submitLogin}</Text>}
-              </Pressable>
-              <Pressable onPress={() => { setError(''); setMode(mode === 'login' ? 'register' : 'login'); }} style={styles.switchButton}>
-                <Text style={styles.switchText}>{mode === 'login' ? copy.switchRegister : copy.switchLogin}</Text>
-              </Pressable>
+              {mode === 'reset' ? (
+                <Pressable disabled={busy} onPress={() => void submitReset()} style={({ pressed }) => [styles.primaryButton, styles.formSubmit, pressed && styles.pressed, busy && styles.disabled]}>
+                  {busy ? <ActivityIndicator color={colors.midnightNavy} /> : <Text style={styles.primaryText}>{copy.resetSubmit}</Text>}
+                </Pressable>
+              ) : (
+                <Pressable disabled={busy} onPress={submit} style={({ pressed }) => [styles.primaryButton, styles.formSubmit, pressed && styles.pressed, busy && styles.disabled]}>
+                  {busy ? <ActivityIndicator color={colors.midnightNavy} /> : <Text style={styles.primaryText}>{mode === 'register' ? copy.submitRegister : copy.submitLogin}</Text>}
+                </Pressable>
+              )}
+              {!!notice && <Text style={styles.success}>{notice}</Text>}
+              {mode === 'login' && (
+                <>
+                  <Pressable onPress={() => { setError(''); setNotice(''); setMode('reset'); }} style={styles.switchButton}>
+                    <Text style={styles.switchText}>{copy.resetLink}</Text>
+                  </Pressable>
+                  <Pressable onPress={() => { setError(''); setMode('register'); }} style={styles.switchButton}>
+                    <Text style={styles.switchText}>{copy.switchRegister}</Text>
+                  </Pressable>
+                </>
+              )}
+              {mode === 'reset' && (
+                <Pressable onPress={() => { setError(''); setNotice(''); setMode('login'); }} style={styles.switchButton}>
+                  <Text style={styles.switchText}>{copy.resetBack}</Text>
+                </Pressable>
+              )}
+              {mode === 'register' && (
+                <Pressable onPress={() => { setError(''); setMode('login'); }} style={styles.switchButton}>
+                  <Text style={styles.switchText}>{copy.switchLogin}</Text>
+                </Pressable>
+              )}
             </View>
           )}
 
