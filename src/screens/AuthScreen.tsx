@@ -236,7 +236,8 @@ const styles = StyleSheet.create({
   switchButton: { alignItems: 'center', paddingVertical: 10 },
   switchText: { color: colors.iceBlue, fontSize: 12, fontWeight: '700' },
   error: { color: '#7A3212', backgroundColor: '#FFF0D6', borderWidth: 1, borderColor: '#E8B96A', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, fontSize: 12, lineHeight: 16, fontWeight: '700', textAlign: 'center', marginTop: 2, marginBottom: 3 },
-  success: { color: '#A8E6B0', fontSize: 12, lineHeight: 17, fontWeight: '700', textAlign: 'center', marginTop: 4 },\n  footer: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.4, textAlign: 'center', marginTop: 30 },
+  success: { color: '#A8E6B0', fontSize: 12, lineHeight: 17, fontWeight: '700', textAlign: 'center', marginTop: 4 },
+  footer: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.4, textAlign: 'center', marginTop: 30 },
   pressed: { opacity: 0.82 },
   disabled: { opacity: 0.6 },
 });
