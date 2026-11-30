@@ -14,7 +14,9 @@ export default function HomeScreen({ initialTab = 'home', locale, xp, level, onS
   const [hintInventory, setHintInventory] = useState<HintInventory>({ fiftyFifty: 0, revealAnswer: 0 });
   React.useEffect(() => subscribeHintInventory(setHintInventory, (error) => console.warn('Unable to load hint inventory:', error)), []);
   const [activeTab, setActiveTab] = useState<'home' | 'challenges' | 'play'>(initialTab);
-  const romeDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const romeDateParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const romeDateValues = Object.fromEntries(romeDateParts.filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
+  const romeDate = `${romeDateValues.year}-${romeDateValues.month}-${romeDateValues.day}`;
   const [factYear, factMonth, factDay] = romeDate.split('-').map(Number);
   const factIndex = Math.floor(Date.UTC(factYear, factMonth - 1, factDay) / 86400000) % DAILY_FACTS.length;
   const dailyFact = DAILY_FACTS[factIndex];
