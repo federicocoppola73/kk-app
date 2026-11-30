@@ -14,6 +14,7 @@ export default function HomeScreen({ initialTab = 'home', onTabChange, locale, x
   const [hintInventory, setHintInventory] = useState<HintInventory>({ fiftyFifty: 0, revealAnswer: 0 });
   React.useEffect(() => subscribeHintInventory(setHintInventory, (error) => console.warn('Unable to load hint inventory:', error)), []);
   const [activeTab, setActiveTab] = useState<'home' | 'challenges' | 'play'>(initialTab);
+  React.useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
   const changeTab = (tab: 'home' | 'challenges' | 'play') => { setActiveTab(tab); onTabChange(tab); };
   const romeDateParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const romeDateValues = Object.fromEntries(romeDateParts.filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
@@ -117,6 +118,9 @@ export default function HomeScreen({ initialTab = 'home', onTabChange, locale, x
           <Text style={styles.sectionMeta}>{t.gameModes}</Text>
         </View>
 
+        {activeTab === 'play' && <Pressable onPress={() => changeTab('home')} style={styles.challengeBack} accessibilityRole="button" accessibilityLabel={({it:'Torna alla Home',en:'Back to Home',es:'Volver al inicio',fr:"Retour à l'accueil",de:'Zurück zur Startseite'} as const)[locale]}>
+          <Text style={styles.challengeBackText}>←  {({it:'TORNA ALLA HOME',en:'BACK TO HOME',es:'VOLVER AL INICIO',fr:'RETOUR À L’ACCUEIL',de:'ZURÜCK ZUM START'} as const)[locale]}</Text>
+        </Pressable>}
         <View style={styles.modeGrid}>
           {modes.map((mode) => (
             <Pressable key={mode.number} onPress={mode.number === '01' ? onStartPlayerQuiz : mode.number === '02' ? onStartClubQuiz : mode.number === '03' ? onStartCareerQuiz : onStartStadiumQuiz} style={({ pressed }) => [styles.modeCard, pressed && styles.modeCardPressed]}>
