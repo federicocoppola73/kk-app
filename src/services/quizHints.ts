@@ -49,6 +49,6 @@ export async function grantHint(kind: HintKind, amount = 1): Promise<void> {
       fiftyFifty: kind === 'fiftyFifty' ? Math.min(MAX_HINTS, currentFifty + Math.max(0, Math.floor(amount))) : currentFifty,
       revealAnswer: kind === 'revealAnswer' ? Math.min(MAX_HINTS, currentReveal + Math.max(0, Math.floor(amount))) : currentReveal,
       updatedAt: serverTimestamp(),
-    });
+    }, { merge: true });
   });
 }
