@@ -5,6 +5,7 @@ import {
   linkWithCredential,
   signInAnonymously,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   reauthenticateWithCredential,
   updatePassword,
   updateProfile,
@@ -100,4 +101,9 @@ export async function changeAccountPassword(currentPassword: string, newPassword
   const credential = EmailAuthProvider.credential(user.email, currentPassword);
   await reauthenticateWithCredential(user, credential);
   await updatePassword(user, newPassword);
+}
+
+/** Sends Firebase's password reset email without revealing whether the address exists. */
+export async function sendPasswordReset(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email.trim());
 }
