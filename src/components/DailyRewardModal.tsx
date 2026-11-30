@@ -52,7 +52,7 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
     <Modal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.backdrop}>
         <Animated.View style={[styles.panel, { opacity, transform: [{ scale }] }]}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+          <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
             <View style={styles.header}>
               <Text style={styles.eyebrow}>KIT & KICK</Text>
               <Text style={styles.title}>{t.title}</Text>
@@ -101,10 +101,12 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
             </View>
 
             <Text style={styles.tomorrow}>{t.tomorrow}</Text>
+          </ScrollView>
+          <View style={styles.footer}>
             <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button">
               <Text style={styles.closeText}>{t.close}</Text>
             </Pressable>
-          </ScrollView>
+          </View>
         </Animated.View>
       </View>
     </Modal>
@@ -112,14 +114,16 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(2, 8, 18, 0.88)', justifyContent: 'center', alignItems: 'center', padding: 18 },
-  panel: { width: '100%', maxWidth: 520, maxHeight: '92%', backgroundColor: '#0E2038', borderRadius: 24, borderWidth: 1, borderColor: '#315477', overflow: 'hidden' },
-  content: { padding: 18, paddingBottom: 20 },
-  header: { alignItems: 'center', marginBottom: 14 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(2, 8, 18, 0.88)', justifyContent: 'center', alignItems: 'center', padding: 12 },
+  panel: { width: '100%', maxWidth: 520, maxHeight: '94%', backgroundColor: '#0E2038', borderRadius: 24, borderWidth: 1, borderColor: '#315477', overflow: 'hidden' },
+  scrollArea: { flexShrink: 1 },
+  content: { padding: 16, paddingBottom: 8 },
+  footer: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14, borderTopWidth: 1, borderTopColor: '#29445F', backgroundColor: '#0E2038' },
+  header: { alignItems: 'center', marginBottom: 10 },
   eyebrow: { color: '#78C9F5', fontSize: 9, fontWeight: '900', letterSpacing: 2 },
-  title: { color: '#FFFFFF', fontSize: 22, fontWeight: '900', letterSpacing: 0.6, marginTop: 6, textAlign: 'center' },
-  subtitle: { color: '#A8BBD0', fontSize: 11, marginTop: 4 },
-  rewardCard: { backgroundColor: '#173451', borderColor: '#D8A93B', borderWidth: 1, borderRadius: 16, padding: 14, alignItems: 'center', marginBottom: 16 },
+  title: { color: '#FFFFFF', fontSize: 20, fontWeight: '900', letterSpacing: 0.6, marginTop: 5, textAlign: 'center' },
+  subtitle: { color: '#A8BBD0', fontSize: 11, marginTop: 3 },
+  rewardCard: { backgroundColor: '#173451', borderColor: '#D8A93B', borderWidth: 1, borderRadius: 14, padding: 10, alignItems: 'center', marginBottom: 11 },
   dayLabel: { color: '#F3C75B', fontSize: 10, fontWeight: '900', letterSpacing: 1.2 },
   rewardHighlight: { alignItems: 'center', width: '100%', marginTop: 7 },
   xpCelebration: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingVertical: 5 },
@@ -127,22 +131,22 @@ const styles = StyleSheet.create({
   xpNumber: { color: '#FFE28A', fontSize: 36, lineHeight: 42, fontWeight: '900', textAlign: 'center', textShadowColor: 'rgba(255, 202, 71, 0.55)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 12 },
   xpLabel: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
   rewardValue: { color: '#FFFFFF', fontSize: 16, lineHeight: 22, fontWeight: '900', textAlign: 'center', marginTop: 5 },
-  sectionTitle: { color: '#8FCDF0', fontSize: 10, fontWeight: '900', letterSpacing: 1.2, marginBottom: 8, marginTop: 3 },
-  daysGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 15, gap: 6 },
-  dayCell: { width: '23.5%', minHeight: 58, borderRadius: 10, borderWidth: 1, borderColor: '#29445F', backgroundColor: '#132A43', padding: 7 },
+  sectionTitle: { color: '#8FCDF0', fontSize: 11, fontWeight: '900', letterSpacing: 1.1, marginBottom: 7, marginTop: 2 },
+  daysGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 11, gap: 5 },
+  dayCell: { width: '23.5%', minHeight: 58, borderRadius: 9, borderWidth: 1, borderColor: '#29445F', backgroundColor: '#132A43', padding: 6 },
   dayCellDone: { borderColor: '#4C8A75', backgroundColor: '#173B3C' },
   dayCellCurrent: { borderColor: '#F3C75B', borderWidth: 2 },
-  dayNumber: { color: '#8CA2BA', fontSize: 9, fontWeight: '900' },
+  dayNumber: { color: '#8CA2BA', fontSize: 10, fontWeight: '900' },
   dayNumberDone: { color: '#F3C75B' },
-  dayReward: { color: '#A9B8C9', fontSize: 8, lineHeight: 11, marginTop: 4, fontWeight: '700' },
+  dayReward: { color: '#A9B8C9', fontSize: 10, lineHeight: 13, marginTop: 3, fontWeight: '700' },
   dayRewardDone: { color: '#FFFFFF' },
   factCard: { borderRadius: 15, borderWidth: 1, borderColor: '#3B5D7D', overflow: 'hidden', backgroundColor: '#132A43' },
-  factCopy: { padding: 17 },
+  factCopy: { padding: 14 },
   factDate: { color: '#F3C75B', fontSize: 11, fontWeight: '900', letterSpacing: 1.1 },
   factTitle: { color: '#FFFFFF', fontSize: 20, lineHeight: 26, fontWeight: '900', marginTop: 8 },
   factDescription: { color: '#D1DCE8', fontSize: 16, lineHeight: 25, marginTop: 11 },
   source: { color: '#8FCDF0', fontSize: 11, fontWeight: '900', letterSpacing: 0.7, marginTop: 13 },
-  tomorrow: { color: '#A8BBD0', fontSize: 10, textAlign: 'center', lineHeight: 15, marginTop: 14 },
-  closeButton: { backgroundColor: '#1687D9', borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
-  closeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900', letterSpacing: 1 },
+  tomorrow: { color: '#A8BBD0', fontSize: 10, textAlign: 'center', lineHeight: 15, marginTop: 11 },
+  closeButton: { backgroundColor: '#1687D9', borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
+  closeText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900', letterSpacing: 1 },
 });
