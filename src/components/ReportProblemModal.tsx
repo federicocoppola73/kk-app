@@ -5,10 +5,10 @@ import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
 import { submitReport, type ReportCategory } from '../services/reports';
 
-type Props = { visible: boolean; locale: SupportedLocale; appVersion: string; onClose: () => void };
+type Props = { visible: boolean; locale: SupportedLocale; nickname: string; appVersion: string; onClose: () => void };
 const categories: ReportCategory[] = ['crash', 'quiz', 'dati', 'punti', 'grafica', 'suggerimento', 'altro'];
 
-export default function ReportProblemModal({ visible, locale, appVersion, onClose }: Props) {
+export default function ReportProblemModal({ visible, locale, nickname, appVersion, onClose }: Props) {
   const t = translations[locale];
   const [category, setCategory] = useState<ReportCategory>('altro');
   const [description, setDescription] = useState('');
@@ -20,7 +20,7 @@ export default function ReportProblemModal({ visible, locale, appVersion, onClos
   const send = async () => {
     if (description.trim().length < 8 || sending) return;
     setSending(true);
-    const result = await submitReport({ category, description, email, locale, appVersion });
+    const result = await submitReport({ category, description, email, locale, appVersion, nickname });
     setSending(false);
     if (result === 'sent') { setFeedback(t.reportSent); setFeedbackType('success'); }
     else if (result === 'queued') { setFeedback(t.reportQueued); setFeedbackType('success'); }
