@@ -156,6 +156,7 @@ export default function QuizScreen({ locale, onBack }: Props) {
     }
     setQuestionIndex((value) => value + 1);
     setSelectedAnswer(null);
+    setHiddenOptionIds([]);
     setRevealStage(0);
   };
 
