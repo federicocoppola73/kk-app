@@ -103,8 +103,8 @@ export async function recordCompletedQuiz(
     const mondayUtc = new Date(todayUtc);
     mondayUtc.setUTCDate(todayUtc.getUTCDate() - ((todayUtc.getUTCDay() + 6) % 7));
     const weekStart = mondayUtc.toISOString().slice(0, 10);
-    const dailyCount = (challenge.dailyDate === today ? Number(challenge.dailyCount) || 0 : 0) + 1;
-    const weeklyCount = (challenge.weekStart === weekStart ? Number(challenge.weeklyCount) || 0 : 0) + 1;
+    const dailyCount = 1;
+    const weeklyCount = Math.min(5, (challenge.weekStart === weekStart ? Number(challenge.weeklyCount) || 0 : 0) + 1);
     const dailyCompleted = challenge.dailyDate === today ? challenge.dailyCompleted === true : false;
     const weeklyCompleted = challenge.weekStart === weekStart ? challenge.weeklyCompleted === true : false;
     const dailyBonus = !dailyCompleted ? 5 : 0;
