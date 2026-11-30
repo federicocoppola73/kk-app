@@ -20,6 +20,8 @@ import MatchHistoryScreen from './src/screens/MatchHistoryScreen';
 import StatisticsScreen from './src/screens/StatisticsScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import { resolveLocale, type SupportedLocale } from './src/i18n/locales';
+import { claimDailyReward, type DailyRewardResult } from './src/services/dailyRewards';
+import DailyRewardModal from './src/components/DailyRewardModal';
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
 
@@ -32,6 +34,8 @@ export default function App() {
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [dailyReward, setDailyReward] = useState<DailyRewardResult | null>(null);
+  const [dailyClaimAttemptedUid, setDailyClaimAttemptedUid] = useState<string | null>(null);
   const [globalRank, setGlobalRank] = useState<number | null>(null);
   const [nationalRank, setNationalRank] = useState<number | null>(null);
   const [globalPointsRank, setGlobalPointsRank] = useState<number | null>(null);
@@ -132,6 +136,20 @@ export default function App() {
 
     return unsubscribe;
   }, [authUser]);
+
+  useEffect(() => {
+    if (!authUser) {
+      setDailyReward(null);
+      setDailyClaimAttemptedUid(null);
+      return;
+    }
+    if (!userProfile || dailyClaimAttemptedUid === authUser.uid) return;
+
+    setDailyClaimAttemptedUid(authUser.uid);
+    void claimDailyReward()
+      .then((reward) => { if (reward) setDailyReward(reward); })
+      .catch((error) => console.warn('Unable to claim daily reward:', error));
+  }, [authUser?.uid, userProfile, dailyClaimAttemptedUid]);
 
   useEffect(() => {
     if (!authUser || !userProfile) { setGlobalRank(null); return; }
@@ -262,7 +280,12 @@ export default function App() {
   if (screen === 'careerQuiz') {
     return <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
   }
-  return <HomeScreen locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} rank={globalRank} nationalRank={nationalRank} pointsGlobalRank={globalPointsRank} pointsNationalRank={nationalPointsRank} countryCode={userProfile?.countryCode ?? null} onOpenLeaderboard={openLeaderboard} onStartPlayerQuiz={() => setScreen('playerQuiz')} onStartClubQuiz={() => setScreen('clubQuiz')} onStartStadiumQuiz={() => setScreen('stadiumQuiz')} onStartCareerQuiz={() => setScreen('careerQuiz')} onOpenSettings={() => setScreen('settings')} onOpenProfile={() => setScreen('profile')} />;
+  return (
+    <>
+      <HomeScreen locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} rank={globalRank} nationalRank={nationalRank} pointsGlobalRank={globalPointsRank} pointsNationalRank={nationalPointsRank} countryCode={userProfile?.countryCode ?? null} onOpenLeaderboard={openLeaderboard} onStartPlayerQuiz={() => setScreen('playerQuiz')} onStartClubQuiz={() => setScreen('clubQuiz')} onStartStadiumQuiz={() => setScreen('stadiumQuiz')} onStartCareerQuiz={() => setScreen('careerQuiz')} onOpenSettings={() => setScreen('settings')} onOpenProfile={() => setScreen('profile')} />
+      {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
+    </>
+  );
 }
 
 const styles = StyleSheet.create({
