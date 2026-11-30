@@ -157,14 +157,14 @@ export default function HomeScreen({ initialTab = 'home', locale, xp, level, onS
           </View>
           <Text style={styles.challengeNote}>{({it:'Le ricompense vengono aggiunte automaticamente al termine del quiz.',en:'Rewards are added automatically when a quiz ends.',es:'Las recompensas se añaden automáticamente al terminar el quiz.',fr:'Les récompenses sont ajoutées automatiquement à la fin du quiz.',de:'Belohnungen werden nach Abschluss eines Quiz automatisch gutgeschrieben.'} as const)[locale]}</Text>
         </View> : <>
-        <View style={styles.dailyCard}>
+        <Pressable onPress={() => setActiveTab('challenges')} accessibilityRole="button" accessibilityLabel={t.dailyChallenge} style={({ pressed }) => [styles.dailyCard, pressed && styles.modeCardPressed]}>
           <View style={styles.dailyBadge}><Text style={styles.dailyBadgeText}>{t.daily}</Text></View>
           <View style={styles.dailyCopy}>
             <Text style={styles.dailyTitle}>{t.dailyChallenge}</Text>
             <Text style={styles.dailyText}>{t.dailyText}</Text>
           </View>
           <Text style={styles.dailyArrow}>→</Text>
-        </View>
+        </Pressable>
         <View style={styles.factCard}>
           <Text style={styles.factEyebrow}>{({it:'CURIOSITÀ DEL GIORNO',en:'FOOTBALL FACT OF THE DAY',es:'CURIOSIDAD DEL DÍA',fr:'LE SAVIEZ-VOUS ?',de:'FUSSBALL-FAKT DES TAGES'} as const)[locale]}</Text>
           <Text style={styles.factTitle}>{locale === 'it' ? dailyFact.title : dailyFact.titleEn}</Text>
