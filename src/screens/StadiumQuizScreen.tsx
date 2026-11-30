@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { colors } from '../theme/colors';
 import QuizCountdown from '../components/QuizCountdown';
+import QuizHelpControls from '../components/QuizHelpControls';
 import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
 import { useQuizExitConfirmation } from '../hooks/useQuizExitConfirmation';
@@ -85,6 +86,7 @@ export default function StadiumQuizScreen({ locale, onBack }: Props) {
   const [questions, setQuestions] = useState<QuizQuestion[]>(createRound);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [hiddenOptionIds, setHiddenOptionIds] = useState<string[]>([]);
   const [correctCount, setCorrectCount] = useState(0);
   const [totalPoints, setTotalPoints] = useState(0);
   const [showResult, setShowResult] = useState(false);
@@ -140,6 +142,7 @@ export default function StadiumQuizScreen({ locale, onBack }: Props) {
     resultIdRef.current = null;
     setQuestionIndex(0);
     setSelectedAnswer(null);
+    setHiddenOptionIds([]);
     setCorrectCount(0);
     setTotalPoints(0);
     setShowResult(false);
@@ -158,6 +161,7 @@ export default function StadiumQuizScreen({ locale, onBack }: Props) {
     }
     setQuestionIndex((value) => value + 1);
     setSelectedAnswer(null);
+    setHiddenOptionIds([]);
     setRevealStage(0);
   };
 
@@ -210,8 +214,9 @@ export default function StadiumQuizScreen({ locale, onBack }: Props) {
             ) : null}
 
             <Text style={styles.instruction}>{t.selectAnswer}</Text>
+            <QuizHelpControls key={questionIndex} locale={locale} optionIds={question.options.map((answer) => answer.id)} correctAnswerId={question.stadium.id} disabled={selectedAnswer !== null} onFiftyFifty={setHiddenOptionIds} onRevealAnswer={setSelectedAnswer} />
             <View style={styles.answers}>
-              {question.options.map((answer, index) => {
+              {question.options.filter((answer) => !hiddenOptionIds.includes(answer.id)).map((answer, index) => {
                 const selected = selectedAnswer === answer.id;
                 const correct = selectedAnswer !== null && answer.id === question.stadium.id;
                 const wrongSelected = selected && !isCorrect;
