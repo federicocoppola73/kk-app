@@ -211,7 +211,7 @@ export default function ClubQuizScreen({ locale, onBack }: Props) {
             ) : null}
 
             <Text style={styles.instruction}>{t.selectAnswer}</Text>
-            <QuizHelpControls locale={locale} optionIds={question.options.map((answer) => answer.id)} correctAnswerId={question.club.id} disabled={selectedAnswer !== null} onFiftyFifty={setHiddenOptionIds} onRevealAnswer={setSelectedAnswer} />
+            <QuizHelpControls key={questionIndex} locale={locale} optionIds={question.options.map((answer) => answer.id)} correctAnswerId={question.club.id} disabled={selectedAnswer !== null} onFiftyFifty={setHiddenOptionIds} onRevealAnswer={setSelectedAnswer} />
             <View style={styles.answers}>
               {question.options.filter((answer) => !hiddenOptionIds.includes(answer.id)).map((answer, index) => {
                 const selected = selectedAnswer === answer.id;
