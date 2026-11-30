@@ -273,6 +273,8 @@ const styles = StyleSheet.create({
   factTitle: { color: colors.white, fontSize: 14, lineHeight: 19, fontWeight: '900', marginTop: 8 },
   factDescription: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 6 },
   factSource: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 0.6, marginTop: 10 },
+  challengeBack: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 10, borderRadius: 9, backgroundColor: '#1A3553', marginBottom: 13 },
+  challengeBackText: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 0.7 },
   challengeHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 5, marginBottom: 18 },
   challengeHeaderCopy: { flex: 1, paddingRight: 12 },
   challengeEyebrow: { color: '#78D9A2', fontSize: 10, fontWeight: '900', letterSpacing: 1.7 },
