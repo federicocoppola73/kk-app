@@ -36,8 +36,8 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
     top: '50%' as const,
     opacity: celebrationProgress.interpolate({ inputRange: [0, 0.18, 1], outputRange: [0, 1, 0] }),
     transform: [
-      { translateX: celebrationProgress.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * (index % 2 ? 104 : 82)] }) },
-      { translateY: celebrationProgress.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(angle) * (index % 2 ? 104 : 82)] }) },
+      { translateX: celebrationProgress.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * (index % 2 ? 168 : 136)] }) },
+      { translateY: celebrationProgress.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(angle) * (index % 2 ? 168 : 136)] }) },
       { scale: celebrationProgress.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0.2, 1.15, 0.55] }) },
     ],
   }));
@@ -50,7 +50,7 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
 
     Animated.sequence([
       Animated.delay(180),
-      Animated.timing(celebrationProgress, { toValue: 1, duration: 1800, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(celebrationProgress, { toValue: 1, duration: 3600, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]).start(({ finished }) => {
       if (finished) {
         setCelebrationVisible(false);
@@ -63,23 +63,6 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
     <Modal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.backdrop}>
         <Animated.View style={[styles.panel, { opacity, transform: [{ scale }] }]}>
-          {celebrationVisible && (
-            <View pointerEvents="none" style={styles.celebrationLayer}>
-              <View style={styles.fireworkCore}>
-                {burstStyles.map((burstStyle, index) => (
-                  <Animated.Text key={index} style={[styles.fireworkParticle, burstStyle]}>
-                    {index % 3 === 0 ? '✦' : index % 3 === 1 ? '•' : '✧'}
-                  </Animated.Text>
-                ))}
-              </View>
-              <Animated.View style={[styles.celebrationMessage, { opacity: celebrationProgress.interpolate({ inputRange: [0, 0.1, 0.84, 1], outputRange: [0, 1, 1, 0] }) }]}>
-                <Text style={styles.celebrationKicker}>KIT & KICK</Text>
-                <Text style={styles.celebrationTitle}>{reward.xpAwarded > 0 ? `+${reward.xpAwarded} ${t.xp}` : 'PREMIO SBLOCCATO!'}</Text>
-                {reward.hintKind && <Text style={styles.celebrationReward}>{reward.hintKind === 'fiftyFifty' ? `+1 ${t.hint50}` : `+1 ${t.hintAnswer}`}</Text>}
-                <Text style={styles.celebrationSubtitle}>✦  {t.title}  ✦</Text>
-              </Animated.View>
-            </View>
-          )}
           <Animated.View style={{ opacity: summaryOpacity, flexShrink: 1 }}>
             <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
               <View style={styles.header}>
@@ -120,6 +103,23 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
             </Pressable>
           </View>
         </Animated.View>
+        {celebrationVisible && (
+          <View pointerEvents="none" style={styles.celebrationLayer}>
+            <View style={styles.fireworkCore}>
+              {burstStyles.map((burstStyle, index) => (
+                <Animated.Text key={index} style={[styles.fireworkParticle, burstStyle]}>
+                  {index % 3 === 0 ? '✦' : index % 3 === 1 ? '•' : '✧'}
+                </Animated.Text>
+              ))}
+            </View>
+            <Animated.View style={[styles.celebrationMessage, { opacity: celebrationProgress.interpolate({ inputRange: [0, 0.1, 0.9, 1], outputRange: [0, 1, 1, 0] }) }]}>
+              <Text style={styles.celebrationKicker}>KIT & KICK</Text>
+              <Text style={styles.celebrationTitle}>{reward.xpAwarded > 0 ? `+${reward.xpAwarded} ${t.xp}` : 'PREMIO SBLOCCATO!'}</Text>
+              {reward.hintKind && <Text style={styles.celebrationReward}>{reward.hintKind === 'fiftyFifty' ? `+1 ${t.hint50}` : `+1 ${t.hintAnswer}`}</Text>}
+              <Text style={styles.celebrationSubtitle}>✦  {t.title}  ✦</Text>
+            </Animated.View>
+          </View>
+        )}
       </View>
     </Modal>
   );
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(2, 8, 18, 0.88)', justifyContent: 'center', alignItems: 'center', padding: 12 },
   panel: { width: '100%', maxWidth: 520, maxHeight: '94%', backgroundColor: '#0E2038', borderRadius: 24, borderWidth: 1, borderColor: '#315477', overflow: 'hidden' },
   scrollArea: { flexShrink: 1 },
-  celebrationLayer: { ...StyleSheet.absoluteFillObject, zIndex: 5, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(7, 20, 36, 0.96)' },
+  celebrationLayer: { ...StyleSheet.absoluteFillObject, zIndex: 20, elevation: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(2, 8, 18, 0.99)' },
   fireworkCore: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
   fireworkParticle: { position: 'absolute', marginLeft: -12, marginTop: -18, color: '#FFD76A', fontSize: 28, fontWeight: '900', textShadowColor: 'rgba(255, 190, 55, 0.9)', textShadowRadius: 16 },
   celebrationMessage: { alignItems: 'center', paddingHorizontal: 20 },
