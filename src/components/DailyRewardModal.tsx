@@ -12,11 +12,11 @@ const copy = {
 } as const;
 
 const dayRewards = {
-  it: ['1 XP', '2 XP', '3 XP', '1 aiuto 50/50', '6 XP', '1 risposta corretta', '10 XP + 1 aiuto casuale'],
-  en: ['1 XP', '2 XP', '3 XP', '1 50/50 hint', '6 XP', '1 reveal-answer hint', '10 XP + 1 random hint'],
-  es: ['1 XP', '2 XP', '3 XP', '1 ayuda 50/50', '6 XP', '1 ayuda de respuesta', '10 XP + 1 ayuda aleatoria'],
-  fr: ['1 XP', '2 XP', '3 XP', '1 indice 50/50', '6 XP', '1 indice réponse', '10 XP + 1 indice aléatoire'],
-  de: ['1 XP', '2 XP', '3 XP', '1× 50/50-Hilfe', '6 XP', '1× Antwort-Hilfe', '10 XP + 1 zufällige Hilfe'],
+  it: ['1 XP', '2 XP', '3 XP', '50/50', '6 XP', 'Risposta', '10 XP + aiuto'],
+  en: ['1 XP', '2 XP', '3 XP', '50/50', '6 XP', 'Reveal', '10 XP + hint'],
+  es: ['1 XP', '2 XP', '3 XP', '50/50', '6 XP', 'Respuesta', '10 XP + ayuda'],
+  fr: ['1 XP', '2 XP', '3 XP', '50/50', '6 XP', 'Réponse', '10 XP + indice'],
+  de: ['1 XP', '2 XP', '3 XP', '50/50', '6 XP', 'Antwort', '10 XP + Hilfe'],
 } as const;
 
 export default function DailyRewardModal({ reward, locale, onClose }: { reward: DailyRewardResult; locale: SupportedLocale; onClose: () => void }) {
