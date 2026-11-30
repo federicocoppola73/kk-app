@@ -16,6 +16,7 @@ import { translations } from '../i18n/translations';
 import { useQuizExitConfirmation } from '../hooks/useQuizExitConfirmation';
 import { auth } from '../services/firebase';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
+import { claimDailyReward, type DailyRewardResult } from '../services/dailyRewards';
 import { playerIdPlayers, type PlayerIdPlayer } from '../data/playerIdClues';
 
 const ROUND_LENGTH = 10;
@@ -23,7 +24,7 @@ const REVEAL_INTERVAL_MS = 4000;
 const POINTS_BY_CLUE = [200, 160, 120, 80, 40];
 
 type QuizQuestion = { player: PlayerIdPlayer; options: PlayerIdPlayer[] };
-type Props = { locale: SupportedLocale; onBack: () => void };
+type Props = { locale: SupportedLocale; onBack: () => void; onDailyReward: (reward: DailyRewardResult) => void };
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -79,7 +80,7 @@ function getClues(player: PlayerIdPlayer, t: typeof translations.en, locale: Sup
   }));
 }
 
-export default function QuizScreen({ locale, onBack }: Props) {
+export default function QuizScreen({ locale, onBack, onDailyReward }: Props) {
   const t = translations[locale];
   const [questions, setQuestions] = useState<QuizQuestion[]>(createRound);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -111,10 +112,13 @@ export default function QuizScreen({ locale, onBack }: Props) {
       points: totalPoints,
       correctAnswers: correctCount,
       totalQuestions: ROUND_LENGTH,
+    }).then(async () => {
+      const reward = await claimDailyReward();
+      if (reward) onDailyReward(reward);
     }).catch((error) => {
-      console.warn('Unable to save completed quiz result:', error);
+      console.warn('Unable to save quiz result or claim daily reward:', error);
     });
-  }, [showResult, totalPoints, correctCount]);
+  }, [showResult, totalPoints, correctCount, onDailyReward]);
 
 
   const question = questions[questionIndex];
