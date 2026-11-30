@@ -155,6 +155,7 @@ export default function ClubQuizScreen({ locale, onBack }: Props) {
 
     setQuestionIndex((value) => value + 1);
     setSelectedAnswer(null);
+    setHiddenOptionIds([]);
     setRevealStage(0);
   };
 
