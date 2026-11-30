@@ -42,7 +42,6 @@ export async function grantHint(kind: HintKind, amount = 1): Promise<void> {
   await runTransaction(db, async (transaction) => {
     const ref = inventoryRef(uid);
     const snapshot = await transaction.get(ref);
-    const current = Number(snapshot.data()?.[kind]) || 0;
     const currentFifty = Number(snapshot.data()?.fiftyFifty) || 0;
     const currentReveal = Number(snapshot.data()?.revealAnswer) || 0;
     transaction.set(ref, {
