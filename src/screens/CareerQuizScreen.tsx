@@ -35,8 +35,8 @@ function createRound(): Question[] {
     const candidates = careerPlayers.filter((candidate) => candidate.id !== player.id)
       .map((candidate) => ({ candidate, score: similarity(player, candidate) }))
       .sort((a, b) => b.score - a.score);
-    const top = candidates.slice(0, Math.min(8, candidates.length));
-    const distractors = shuffle(top).slice(0, 3).map((item) => item.candidate);
+    const top = candidates.slice(0, Math.min(10, candidates.length));
+    const distractors = shuffle(top).slice(0, 5).map((item) => item.candidate);
     return { player, options: shuffle([player, ...distractors]) };
   });
 }
@@ -208,9 +208,10 @@ const styles = StyleSheet.create({
  revealButton:{alignSelf:'center',backgroundColor:'#1B3A5B',borderWidth:1,borderColor:'#3C6388',borderRadius:9,paddingHorizontal:16,paddingVertical:10,marginBottom:10},
  revealButtonText:{color:colors.iceBlue,fontSize:10,fontWeight:'900',letterSpacing:0.5},disabledButton:{opacity:0.5},
  instruction:{color:colors.muted,fontSize:10,fontWeight:'900',letterSpacing:1,marginBottom:8},
- answers:{gap:7},answerButton:{minHeight:46,borderRadius:12,borderWidth:1,borderColor:'#29415D',backgroundColor:colors.surface,flexDirection:'row',alignItems:'center',paddingHorizontal:12},
+ answers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  answerButton: { width: '48%', minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: '#29415D', backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, paddingVertical: 8 },
  answerSelected:{borderColor:colors.iceBlue},answerCorrect:{borderColor:'#35C98A',backgroundColor:'#123C3A'},answerWrong:{borderColor:'#E36A6A',backgroundColor:'#422B3A'},
- answerIndex:{color:colors.iceBlue,fontSize:11,fontWeight:'900',width:25},answerText:{color:colors.white,fontSize:13,fontWeight:'700',flex:1},answerMark:{color:colors.white,fontSize:19,fontWeight:'900'},
+ answerIndex:{color:colors.iceBlue,fontSize:10,fontWeight:'900',width:20},answerText:{color:colors.white,fontSize:11,fontWeight:'700',flex:1,flexShrink:1},answerMark:{color:colors.white,fontSize:19,fontWeight:'900'},
  feedback:{marginTop:12,padding:12,borderRadius:15,backgroundColor:'#102746',borderWidth:1,borderColor:'#294968'},
  feedbackTitle:{fontSize:13,fontWeight:'900',letterSpacing:0.8},correctText:{color:'#55D9A2'},wrongText:{color:'#FF9292'},feedbackDetail:{color:colors.white,fontSize:11,marginTop:6},
  primaryButton:{minHeight:44,borderRadius:12,backgroundColor:colors.electricBlue,alignItems:'center',justifyContent:'center',marginTop:13,paddingHorizontal:16},primaryButtonText:{color:colors.white,fontSize:12,fontWeight:'900',letterSpacing:0.8},
