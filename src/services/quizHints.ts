@@ -28,6 +28,7 @@ export async function consumeHint(kind: HintKind): Promise<boolean> {
   return runTransaction(db, async (transaction) => {
     const ref = inventoryRef(uid);
     const snapshot = await transaction.get(ref);
+    const current = Number(snapshot.data()?.[kind]) || 0;
     if (current <= 0) return false;
     transaction.set(ref, { [kind]: current - 1, updatedAt: serverTimestamp() }, { merge: true });
     return true;
