@@ -103,7 +103,7 @@ export default function App() {
     });
 
     return () => subscription.remove();
-  }, [screen]);
+  }, [screen, homeTab]);
 
   useEffect(() => {
     if (!authUser) {
