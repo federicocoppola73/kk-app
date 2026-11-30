@@ -33,11 +33,11 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
   const burstAngles = Array.from({ length: 14 }, (_, index) => (Math.PI * 2 * index) / 14);
   const burstStyles = burstAngles.map((angle, index) => ({
     left: '50%' as const,
-    top: '48%' as const,
+    top: '50%' as const,
     opacity: celebrationProgress.interpolate({ inputRange: [0, 0.18, 1], outputRange: [0, 1, 0] }),
     transform: [
-      { translateX: celebrationProgress.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * (index % 2 ? 92 : 72)] }) },
-      { translateY: celebrationProgress.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(angle) * (index % 2 ? 92 : 72)] }) },
+      { translateX: celebrationProgress.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * (index % 2 ? 104 : 82)] }) },
+      { translateY: celebrationProgress.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(angle) * (index % 2 ? 104 : 82)] }) },
       { scale: celebrationProgress.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0.2, 1.15, 0.55] }) },
     ],
   }));
@@ -50,7 +50,7 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
 
     Animated.sequence([
       Animated.delay(180),
-      Animated.timing(celebrationProgress, { toValue: 1, duration: 1150, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(celebrationProgress, { toValue: 1, duration: 1800, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]).start(({ finished }) => {
       if (finished) {
         setCelebrationVisible(false);
@@ -72,7 +72,7 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
                   </Animated.Text>
                 ))}
               </View>
-              <Animated.View style={[styles.celebrationMessage, { opacity: celebrationProgress.interpolate({ inputRange: [0, 0.12, 0.72, 1], outputRange: [0, 1, 1, 0] }) }]}>
+              <Animated.View style={[styles.celebrationMessage, { opacity: celebrationProgress.interpolate({ inputRange: [0, 0.1, 0.84, 1], outputRange: [0, 1, 1, 0] }) }]}>
                 <Text style={styles.celebrationKicker}>KIT & KICK</Text>
                 <Text style={styles.celebrationTitle}>{reward.xpAwarded > 0 ? `+${reward.xpAwarded} ${t.xp}` : 'PREMIO SBLOCCATO!'}</Text>
                 {reward.hintKind && <Text style={styles.celebrationReward}>{reward.hintKind === 'fiftyFifty' ? `+1 ${t.hint50}` : `+1 ${t.hintAnswer}`}</Text>}
