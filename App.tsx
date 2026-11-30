@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { BackHandler, Image, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { collection, doc, getCountFromServer, onSnapshot, orderBy, query, where } from 'firebase/firestore';
@@ -20,7 +20,7 @@ import MatchHistoryScreen from './src/screens/MatchHistoryScreen';
 import StatisticsScreen from './src/screens/StatisticsScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import { resolveLocale, type SupportedLocale } from './src/i18n/locales';
-import { claimDailyReward, type DailyRewardResult } from './src/services/dailyRewards';
+import type { DailyRewardResult } from './src/services/dailyRewards';
 import DailyRewardModal from './src/components/DailyRewardModal';
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
@@ -36,7 +36,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [dailyReward, setDailyReward] = useState<DailyRewardResult | null>(null);
-  const [dailyClaimAttemptedUid, setDailyClaimAttemptedUid] = useState<string | null>(null);
+  const handleDailyReward = useCallback((reward: DailyRewardResult) => setDailyReward(reward), []);
   const [globalRank, setGlobalRank] = useState<number | null>(null);
   const [nationalRank, setNationalRank] = useState<number | null>(null);
   const [globalPointsRank, setGlobalPointsRank] = useState<number | null>(null);
@@ -139,18 +139,8 @@ export default function App() {
   }, [authUser]);
 
   useEffect(() => {
-    if (!authUser) {
-      setDailyReward(null);
-      setDailyClaimAttemptedUid(null);
-      return;
-    }
-    if (!userProfile || dailyClaimAttemptedUid === authUser.uid) return;
-
-    setDailyClaimAttemptedUid(authUser.uid);
-    void claimDailyReward()
-      .then((reward) => { if (reward) setDailyReward(reward); })
-      .catch((error) => console.warn('Unable to claim daily reward:', error));
-  }, [authUser?.uid, userProfile, dailyClaimAttemptedUid]);
+    if (!authUser) setDailyReward(null);
+  }, [authUser]);
 
   useEffect(() => {
     if (!authUser || !userProfile) { setGlobalRank(null); return; }
@@ -270,16 +260,16 @@ export default function App() {
     return <SettingsScreen locale={activeLocale} nickname={userProfile?.nickname ?? authUser.displayName ?? 'Player'} authUser={authUser} selectedLocale={locale} onChangeLocale={changeLocale} onBack={() => setScreen('home')} />;
   }
   if (screen === 'playerQuiz') {
-    return <QuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
+    return <QuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />;
   }
   if (screen === 'clubQuiz') {
-    return <ClubQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
+    return <ClubQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />;
   }
   if (screen === 'stadiumQuiz') {
-    return <StadiumQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
+    return <StadiumQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />;
   }
   if (screen === 'careerQuiz') {
-    return <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
+    return <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />;
   }
   return (
     <>
