@@ -2,12 +2,29 @@ import React, { useEffect, useState } from 'react';
 import { BackHandler, Image, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { collection, doc, getCountFromServer, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import { useFonts } from 'expo-font';
+// Import each weight from its own folder so only these fonts are bundled.
+import { BarlowSemiCondensed_600SemiBold } from '@expo-google-fonts/barlow-semi-condensed/600SemiBold';
+import { BarlowSemiCondensed_600SemiBold_Italic } from '@expo-google-fonts/barlow-semi-condensed/600SemiBold_Italic';
+import { BarlowSemiCondensed_700Bold } from '@expo-google-fonts/barlow-semi-condensed/700Bold';
+import { BarlowSemiCondensed_700Bold_Italic } from '@expo-google-fonts/barlow-semi-condensed/700Bold_Italic';
+import { BarlowSemiCondensed_800ExtraBold } from '@expo-google-fonts/barlow-semi-condensed/800ExtraBold';
+import { BarlowSemiCondensed_800ExtraBold_Italic } from '@expo-google-fonts/barlow-semi-condensed/800ExtraBold_Italic';
+import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
+import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
+import { BarlowCondensed_800ExtraBold_Italic } from '@expo-google-fonts/barlow-condensed/800ExtraBold_Italic';
+import { BarlowCondensed_900Black_Italic } from '@expo-google-fonts/barlow-condensed/900Black_Italic';
 import { getLocales } from 'expo-localization';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import appConfig from './app.json';
 import { auth, db } from './src/services/firebase';
 import { ensureUserProfile, normalizeNickname, type UserProfile } from './src/services/userProfile';
 import HomeScreen from './src/screens/HomeScreen';
+import ChallengesScreen from './src/screens/ChallengesScreen';
+import PlayScreen from './src/screens/PlayScreen';
+import type { TabKey } from './src/components/kk/TabBar';
+import { subscribeHintInventory, type HintInventory } from './src/services/quizHints';
+import { SAMPLE_DAILY_CHALLENGE, SAMPLE_WEEKLY_MISSIONS, type QuizMode } from './src/data/challenges';
 import AuthScreen from './src/screens/AuthScreen';
 import QuizScreen from './src/screens/QuizScreen';
 import ClubQuizScreen from './src/screens/ClubQuizScreen';
@@ -25,9 +42,15 @@ import DailyRewardModal from './src/components/DailyRewardModal';
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
 
-type Screen = 'splash' | 'gate' | 'home' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard';
+type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard';
 
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    BarlowSemiCondensed_600SemiBold, BarlowSemiCondensed_600SemiBold_Italic, BarlowSemiCondensed_700Bold, BarlowSemiCondensed_700Bold_Italic,
+    BarlowSemiCondensed_800ExtraBold, BarlowSemiCondensed_800ExtraBold_Italic,
+    BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold, BarlowCondensed_800ExtraBold_Italic, BarlowCondensed_900Black_Italic,
+  });
+  const [hints, setHints] = useState<HintInventory>({ fiftyFifty: 0, revealAnswer: 0 });
   const [screen, setScreen] = useState<Screen>('splash');
   const [locale, setLocale] = useState<SupportedLocale | null>(null);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
@@ -81,7 +104,7 @@ export default function App() {
         return false;
       }
 
-      if (screen === 'leaderboard') { setScreen('home'); return true; }
+      if (screen === 'leaderboard' || screen === 'challenges' || screen === 'play') { setScreen('home'); return true; }
 
       if (screen === 'matchHistory' || screen === 'statistics') {
         setScreen('profile');
@@ -220,6 +243,11 @@ export default function App() {
   }, [authUser?.uid, userProfile?.points, userProfile?.countryCode]);
 
   useEffect(() => {
+    if (!authUser) { setHints({ fiftyFifty: 0, revealAnswer: 0 }); return; }
+    return subscribeHintInventory(setHints, (error) => console.warn('Unable to load hint inventory:', error));
+  }, [authUser?.uid]);
+
+  useEffect(() => {
     AsyncStorage.getItem(LANGUAGE_KEY)
       .then((saved) => {
         if (saved === 'auto' || saved === null) setLocale(null);
@@ -239,9 +267,12 @@ export default function App() {
   };
 
   const activeLocale = locale ?? resolveLocale(getLocales()[0]?.languageCode);
+  const quizScreens: Record<QuizMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz' };
+  const startMode = (mode: QuizMode) => setScreen(quizScreens[mode]);
+  const goTab = (tab: TabKey) => setScreen(tab);
   const openLeaderboard = (metric: 'xp' | 'points', scope: 'global' | 'national') => { setLeaderboardMetric(metric); setLeaderboardScope(scope); setScreen('leaderboard'); };
 
-  if (screen === 'splash' || !settingsLoaded || !authReady) {
+  if (screen === 'splash' || !settingsLoaded || !authReady || !fontsLoaded) {
     return (
       <View style={styles.splash}>
         <StatusBar hidden />
@@ -280,9 +311,15 @@ export default function App() {
   if (screen === 'careerQuiz') {
     return <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
   }
+  if (screen === 'challenges') {
+    return <ChallengesScreen locale={activeLocale} dailyChallenge={SAMPLE_DAILY_CHALLENGE} missions={SAMPLE_WEEKLY_MISSIONS} onPlayDaily={startMode} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global')} onTabPress={goTab} />;
+  }
+  if (screen === 'play') {
+    return <PlayScreen locale={activeLocale} hints={hints} onStartMode={startMode} onBack={() => setScreen('home')} onTabPress={goTab} />;
+  }
   return (
     <>
-      <HomeScreen locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} rank={globalRank} nationalRank={nationalRank} pointsGlobalRank={globalPointsRank} pointsNationalRank={nationalPointsRank} countryCode={userProfile?.countryCode ?? null} onOpenLeaderboard={openLeaderboard} onStartPlayerQuiz={() => setScreen('playerQuiz')} onStartClubQuiz={() => setScreen('clubQuiz')} onStartStadiumQuiz={() => setScreen('stadiumQuiz')} onStartCareerQuiz={() => setScreen('careerQuiz')} onOpenSettings={() => setScreen('settings')} onOpenProfile={() => setScreen('profile')} />
+      <HomeScreen locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} hints={hints} dailyChallenge={SAMPLE_DAILY_CHALLENGE} onPlayDaily={startMode} onOpenSettings={() => setScreen('settings')} onTabPress={goTab} />
       {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
     </>
   );

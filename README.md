@@ -35,7 +35,9 @@ Useful commands:
 ## Project structure
 - `App.tsx` — application entry point.
 - `src/screens/` — application screens.
-- `src/theme/` — shared design tokens.
+- `src/theme/` — shared design tokens (`colors.ts` legacy palette, `kk.ts` palette, fonts and scaling of the Home / Sfide / Gioca UI).
+- `src/components/kk/` — shared UI of the new screens (frame, tab bar, buttons, image registry). Illustrations live in `assets/ui/`.
+- `src/data/challenges.ts` — types and **sample data** for the daily challenge and the weekly missions (any number of missions; replace with real data).
 - `src/i18n/` — supported language configuration and UI translations.\n- The Home screen detects the device language with `expo-localization`; Italian and English UI translations are currently implemented. Other supported locales temporarily fall back to English.
 - Game content lives in [kk-data](https://github.com/federicocoppola73/kk-data).
 
@@ -47,4 +49,4 @@ Useful commands:
 - Scores and XP that affect leaderboards must be validated by a trusted backend.
 
 ## Current status
-The first Home screen is in place as a visual UI preview. Quiz interactions, navigation, localization wiring, backend integration and device testing are not implemented yet. The project has not been installed, typechecked or launched in this environment.
+Home, Sfide and Gioca follow the approved mockup (`Mockup app quiz calcistico KIT & KICK.png`). The artwork in `assets/ui/` was cut from that mockup at low resolution: replace it with high-resolution exports keeping the same file names. Daily challenge, weekly missions and the "Oggi nel calcio" card still use sample/static data. The three screens pass `npm run typecheck` and were checked in a web preview against the mockup; they have not been tested on a physical device. Backend integration of challenges/missions is not implemented yet.

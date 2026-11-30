@@ -1,176 +1,137 @@
 import React from 'react';
-import { Image, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { kk, fonts, useS } from '../theme/kk';
 import type { SupportedLocale } from '../i18n/locales';
-import { translations } from '../i18n/translations';
+import { kkCopy } from '../i18n/kkCopy';
+import { pickText, type DailyChallenge, type QuizMode } from '../data/challenges';
+import { levelProgress } from '../utils/level';
+import { formatNumber } from '../utils/format';
+import KKScreen from '../components/kk/KKScreen';
+import { img } from '../components/kk/images';
+import { Art, Chevron, DailyBadge, KText, PlayButton, Star } from '../components/kk/parts';
+import type { TabKey } from '../components/kk/TabBar';
 
-export default function HomeScreen({ locale, xp, level, onStartPlayerQuiz, onStartClubQuiz, onStartStadiumQuiz, onStartCareerQuiz, onOpenSettings, onOpenProfile, onOpenLeaderboard, rank, nationalRank, pointsGlobalRank, pointsNationalRank, countryCode }: { locale: SupportedLocale; xp: number | null; level: number | null; rank: number | null; nationalRank: number | null; pointsGlobalRank: number | null; pointsNationalRank: number | null; countryCode: string | null; onStartPlayerQuiz: () => void; onStartClubQuiz: () => void; onStartStadiumQuiz: () => void; onStartCareerQuiz: () => void; onOpenSettings: () => void; onOpenProfile: () => void; onOpenLeaderboard: (metric: 'xp' | 'points', scope: 'global' | 'national') => void }) {
-  const t = translations[locale];
+export type HintCounts = { fiftyFifty: number; revealAnswer: number };
 
-  const modes = [
-    { number: '01', title: t.playerTitle, detail: t.playerDetail, tag: t.photoQuiz },
-    { number: '02', title: t.clubTitle, detail: t.clubDetail, tag: t.clubKnowledge },
-    { number: '03', title: t.careerTitle, detail: t.careerDetail, tag: t.proChallenge },
-    { number: '04', title: t.stadiumTitle, detail: t.stadiumDetail, tag: t.stadiumKnowledge },
-  ];
+type Props = {
+  locale: SupportedLocale;
+  xp: number | null;
+  level: number | null;
+  hints: HintCounts;
+  /** Null hides the daily-challenge card. */
+  dailyChallenge: DailyChallenge | null;
+  onPlayDaily: (mode: QuizMode) => void;
+  onOpenSettings: () => void;
+  onTabPress: (tab: TabKey) => void;
+};
+
+export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, onPlayDaily, onOpenSettings, onTabPress }: Props) {
+  const s = useS();
+  const t = kkCopy[locale];
+  const { shownLevel, maxLevel, fraction } = levelProgress(xp, level);
+  const xpLabel = xp === null ? '—' : formatNumber(xp, locale);
+
+  const backdrop = (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Image source={img.bgHomeTop} resizeMode="cover" style={{ position: 'absolute', left: 0, top: s(-3), width: '100%', height: s(224) }} />
+      <LinearGradient colors={[kk.bgTop, 'rgba(4,40,78,0)']} style={{ position: 'absolute', left: 0, right: 0, top: s(-6), height: s(34) }} />
+      <LinearGradient colors={['rgba(0,46,96,0)', kk.bgMid]} style={{ position: 'absolute', left: 0, right: 0, top: s(190), height: s(36) }} />
+    </View>
+  );
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.topBar}>
-          <View>
-            <Text style={styles.brand}>KIT <Text style={styles.brandAccent}>&</Text> KICK</Text>
-            <Text style={styles.kicker}>{t.kicker}</Text>
-          </View>
-          <View style={styles.actions}>
-            <Pressable onPress={onOpenProfile} accessibilityRole="button" accessibilityLabel={({it:'Profilo',en:'Profile',es:'Perfil',fr:'Profil',de:'Profil'} as const)[locale]} style={styles.profile}>
-              <View style={styles.personIcon}>
-                <View style={styles.personHead} />
-                <View style={styles.personBody} />
-              </View>
-            </Pressable>
-            <Pressable onPress={onOpenSettings} accessibilityRole="button" accessibilityLabel={t.settingsTitle} style={styles.settings}>
-              <Text style={styles.settingsGlyph}>⚙</Text>
-            </Pressable>
-          </View>
+    <KKScreen locale={locale} activeTab="home" onTabPress={onTabPress} backdrop={backdrop}>
+      {/* HERO: logo, greeting (the character is part of the backdrop) */}
+      <View style={{ height: s(218) }}>
+        <Image source={img.logo} resizeMode="contain" style={{ position: 'absolute', left: s(14), top: s(2), width: s(162), height: s(94) }} />
+        <Pressable onPress={onOpenSettings} accessibilityRole="button" accessibilityLabel={t.settings} style={[styles.gear, { right: s(15), top: s(5), width: s(38), height: s(38), borderRadius: s(19) }]}>
+          <Image source={img.iconGear} resizeMode="contain" style={{ width: s(23), height: s(23) }} />
+        </Pressable>
+        <View style={{ position: 'absolute', left: s(22), top: s(108), width: s(232), transform: [{ rotate: '-5deg' }] }}>
+          <KText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: fonts.bold, fontSize: s(37), lineHeight: s(40), color: kk.white, textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 4 }}>{t.welcome1}</KText>
+          <KText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: fonts.heavy, fontSize: s(45), lineHeight: s(46), color: kk.yellow, marginLeft: s(5), textShadowColor: 'rgba(120,70,0,0.6)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 }}>{t.welcome2}</KText>
         </View>
+        <LinearGradient colors={['rgba(255,210,31,0)', kk.yellow, kk.yellow, 'rgba(255,210,31,0)']} locations={[0, 0.2, 0.75, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: s(66), top: s(188), width: s(160), height: s(6), borderRadius: s(3), transform: [{ rotate: '-9deg' }] }} />
+      </View>
 
-        <View style={styles.hero}>
-          <View style={styles.heroIntro}>
-            <Image source={require('../../assets/brand/icon.png')} style={styles.heroLogo} resizeMode="contain" />
-            <View style={styles.heroCopy}>
-              <Text style={styles.overline}>{t.overline}</Text>
-              <Text style={styles.headline}>{t.headline}</Text>
+      {/* XP / LEVEL */}
+      <View style={{ marginHorizontal: s(15), marginTop: s(4) }}>
+        <LinearGradient colors={['#0B315C', '#07244B']} style={[styles.card, { height: s(69), borderRadius: s(20) }]}>
+          <View style={{ paddingLeft: s(95), paddingRight: s(12), flex: 1, justifyContent: 'center' }}>
+            <KText style={{ fontFamily: fonts.heavy, fontSize: s(27), lineHeight: s(30), color: kk.white }}>{xpLabel} XP</KText>
+            <View style={{ marginTop: s(4), width: s(187), height: s(11), borderRadius: s(6), backgroundColor: kk.track, overflow: 'hidden' }}>
+              <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ width: `${Math.round(fraction * 100)}%`, height: '100%', borderRadius: s(6) }} />
             </View>
           </View>
-          <Text style={styles.subhead}>{t.subhead}</Text>
-          <View style={styles.statsRow}>
-            <View style={styles.stat}>
-              <Text style={styles.statValue}>LVL {level === null ? '--' : String(level).padStart(2, '0')}</Text>
-              <Text style={styles.statLabel}>{t.rookie}</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statValue}>{xp === null ? '—' : xp.toLocaleString()} XP</Text>
-              <Text style={styles.statLabel}>{t.totalXp}</Text>
-            </View>
-            <View style={styles.rankBlock}>
-              <Text style={styles.rankMetric}>XP</Text>
-              <Pressable onPress={() => onOpenLeaderboard('xp', 'global')} style={styles.rankCell} accessibilityRole="button">
-                <Text style={styles.rankValue}>{rank === null ? '—' : `#${rank}`}</Text>
-                <Text style={styles.statLabel}>{({it:'GLOBALE',en:'GLOBAL',es:'GLOBAL',fr:'MONDIAL',de:'WELTWEIT'} as const)[locale]}  ›</Text>
-              </Pressable>
-              <Pressable onPress={() => onOpenLeaderboard('xp', 'national')} style={styles.rankCell} accessibilityRole="button">
-                <Text style={styles.rankValue}>{nationalRank === null ? '—' : `#${nationalRank}`}</Text>
-                <Text style={styles.statLabel}>{({it:'NAZIONALE',en:'NATIONAL',es:'NACIONAL',fr:'NATIONAL',de:'NATIONAL'} as const)[locale]}  ›</Text>
-              </Pressable>
-            </View>
-            <View style={styles.rankBlock}>
-              <Text style={styles.rankMetric}>{({it:'PUNTI',en:'POINTS',es:'PUNTOS',fr:'POINTS',de:'PUNKTE'} as const)[locale]}</Text>
-              <Pressable onPress={() => onOpenLeaderboard('points', 'global')} style={styles.rankCell} accessibilityRole="button">
-                <Text style={styles.rankValue}>{pointsGlobalRank === null ? '—' : `#${pointsGlobalRank}`}</Text>
-                <Text style={styles.statLabel}>{({it:'GLOBALE',en:'GLOBAL',es:'GLOBAL',fr:'MONDIAL',de:'WELTWEIT'} as const)[locale]}  ›</Text>
-              </Pressable>
-              <Pressable onPress={() => onOpenLeaderboard('points', 'national')} style={styles.rankCell} accessibilityRole="button">
-                <Text style={styles.rankValue}>{pointsNationalRank === null ? '—' : `#${pointsNationalRank}`}</Text>
-                <Text style={styles.statLabel}>{({it:'NAZIONALE',en:'NATIONAL',es:'NACIONAL',fr:'NATIONAL',de:'NATIONAL'} as const)[locale]}  ›</Text>
-              </Pressable>
+          <View style={{ position: 'absolute', right: s(14), top: 0, bottom: 0, justifyContent: 'center', alignItems: 'flex-end' }}>
+            <KText style={{ fontFamily: fonts.semi, fontSize: s(16), lineHeight: s(21), color: '#9FB4D0' }}>{t.level}</KText>
+            <KText style={{ fontFamily: fonts.semi, fontSize: s(16), lineHeight: s(21), color: '#9FB4D0' }}>{shownLevel} {t.levelOf} {maxLevel}</KText>
+          </View>
+        </LinearGradient>
+        <View style={{ position: 'absolute', left: s(6), top: s(-5), width: s(65), height: s(78), alignItems: 'center', justifyContent: 'center' }}>
+          <Image source={img.shield} resizeMode="contain" style={{ width: s(65), height: s(78) }} />
+          <KText style={{ position: 'absolute', fontFamily: fonts.heavy, fontSize: s(33), color: kk.white }}>{String(shownLevel).padStart(2, '0')}</KText>
+        </View>
+      </View>
+
+      {/* HINTS */}
+      <View style={{ flexDirection: 'row', marginHorizontal: s(15), marginTop: s(10), gap: s(13) }}>
+        <HintCard s={s} icon={img.iconScissors} title="50/50" count={hints.fiftyFifty} caption={t.hintsAvailable} />
+        <HintCard s={s} icon={img.iconBulb} title={t.hintAnswer} count={hints.revealAnswer} caption={t.hintsAvailable} />
+      </View>
+
+      {/* DAILY CHALLENGE */}
+      {dailyChallenge ? (
+        <LinearGradient colors={['#46D739', '#0EA05B', '#1B7FC4']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: s(7), marginTop: s(16), borderRadius: s(20), padding: s(2.5) }}>
+          <View style={{ minHeight: s(206), borderRadius: s(17.5), overflow: 'hidden' }}>
+            <Art source={img.cardDailyHome} resizeMode="cover" />
+            <LinearGradient colors={['rgba(3,22,52,0.92)', 'rgba(3,22,52,0.6)', 'rgba(3,22,52,0)']} locations={[0, 0.5, 0.72]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+            <DailyBadge label={t.dailyBadge} width={216} height={43} fontSize={22} radius={s(17)} />
+            <View style={{ paddingLeft: s(17), paddingTop: s(52), paddingBottom: s(8), paddingRight: s(160) }}>
+              <KText style={{ fontFamily: fonts.bold, fontSize: s(26), lineHeight: s(28), color: kk.white }}>{pickText(dailyChallenge.title, locale)}</KText>
+              {dailyChallenge.subtitle ? <KText style={{ fontFamily: fonts.semi, fontSize: s(15), lineHeight: s(19), color: kk.soft, marginTop: s(3) }}>{pickText(dailyChallenge.subtitle, locale)}</KText> : null}
+              {dailyChallenge.rewardXp ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: s(4) }}>
+                  <Star size={s(22)} />
+                  <KText style={{ fontFamily: fonts.heavy, fontSize: s(26), color: kk.yellow, marginLeft: s(5) }}>+{dailyChallenge.rewardXp} XP</KText>
+                </View>
+              ) : null}
+              <PlayButton label={t.playNow} width={218} height={53} onPress={() => onPlayDaily(dailyChallenge.mode)} style={{ marginTop: s(8) }} />
             </View>
           </View>
-        </View>
+        </LinearGradient>
+      ) : null}
 
-        <View style={styles.sectionHeading}>
-          <Text style={styles.sectionTitle}>{t.chooseChallenge}</Text>
-          <Text style={styles.sectionMeta}>{t.gameModes}</Text>
-        </View>
-
-        <View style={styles.modeGrid}>
-          {modes.map((mode) => (
-            <Pressable key={mode.number} onPress={mode.number === '01' ? onStartPlayerQuiz : mode.number === '02' ? onStartClubQuiz : mode.number === '03' ? onStartCareerQuiz : onStartStadiumQuiz} style={({ pressed }) => [styles.modeCard, pressed && styles.modeCardPressed]}>
-              <View style={styles.modeTop}>
-                <Text style={styles.modeNumber}>{mode.number}</Text>
-                <Text style={styles.modeTag}>{mode.tag}</Text>
-              </View>
-              <Text style={styles.modeTitle}>{mode.title}</Text>
-              <Text style={styles.modeDetail}>{mode.detail}</Text>
-              <View style={styles.modeFooter}>
-                <Text style={styles.playLabel}>{t.playMode}</Text>
-                <Text style={styles.arrow}>↗</Text>
-              </View>
-            </Pressable>
-          ))}
-        </View>
-
-        <View style={styles.dailyCard}>
-          <View style={styles.dailyBadge}><Text style={styles.dailyBadgeText}>{t.daily}</Text></View>
-          <View style={styles.dailyCopy}>
-            <Text style={styles.dailyTitle}>{t.dailyChallenge}</Text>
-            <Text style={styles.dailyText}>{t.dailyText}</Text>
+      {/* TODAY IN FOOTBALL */}
+      <View style={{ flexDirection: 'row', marginHorizontal: s(7), marginTop: s(16), height: s(84) }}>
+        <Image source={img.thumbToday} resizeMode="cover" style={{ width: s(113), height: s(84), borderRadius: s(16), borderWidth: 1.5, borderColor: 'rgba(60,150,230,0.7)' }} />
+        <LinearGradient colors={['#0B315C', '#07244B']} style={[styles.card, { flex: 1, marginLeft: s(8), borderRadius: s(20), paddingLeft: s(12), paddingRight: s(14), flexDirection: 'row', alignItems: 'center' }]}>
+          <View style={{ flex: 1 }}>
+            <KText style={{ fontFamily: fonts.heavy, fontSize: s(16.5), lineHeight: s(19), color: kk.yellow, letterSpacing: 0.2 }}>{t.todayLabel}</KText>
+            <KText numberOfLines={2} style={{ maxWidth: s(170), fontFamily: fonts.semi, fontSize: s(21), lineHeight: s(24), color: kk.white, marginTop: s(2) }}>{t.todayTitle}</KText>
           </View>
-          <Text style={styles.dailyArrow}>→</Text>
-        </View>
+          <Chevron size={s(14)} thickness={s(3.4)} />
+        </LinearGradient>
+      </View>
+    </KKScreen>
+  );
+}
 
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>{t.slogan}</Text>
-          <Text style={styles.version}>{t.preview}</Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+function HintCard({ s, icon, title, count, caption }: { s: (n: number) => number; icon: number; title: string; count: number; caption: string }) {
+  return (
+    <LinearGradient colors={['#0B315C', '#07244B']} style={[styles.card, { flex: 1, height: s(80), borderRadius: s(20), flexDirection: 'row', alignItems: 'center', paddingLeft: s(14) }]}>
+      <Image source={icon} resizeMode="contain" style={{ width: s(42), height: s(42) }} />
+      <View style={{ marginLeft: s(14), flex: 1 }}>
+        <KText numberOfLines={1} style={{ fontFamily: fonts.condHeavy, fontSize: s(23), lineHeight: s(25), color: kk.white, letterSpacing: 0.3 }}>{title}</KText>
+        <KText style={{ fontFamily: fonts.bold, fontSize: s(21), lineHeight: s(24), color: kk.white }}>× {count}</KText>
+        <KText numberOfLines={1} style={{ fontFamily: fonts.semi, fontSize: s(14), lineHeight: s(16), color: '#D5E4F7' }}>{caption}</KText>
+      </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.midnightNavy },
-  content: { paddingHorizontal: 16, paddingTop: (StatusBar.currentHeight ?? 0) + 8, paddingBottom: 48 },
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  brand: { color: colors.white, fontSize: 22, fontWeight: '900', letterSpacing: 1.5 },
-  brandAccent: { color: colors.iceBlue },
-  kicker: { color: colors.muted, fontSize: 9, fontWeight: '800', letterSpacing: 1.8, marginTop: 3 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  profile: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, borderColor: colors.electricBlue, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  personIcon: { width: 24, height: 24, alignItems: 'center', justifyContent: 'flex-end' },
-  personHead: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.iceBlue, marginBottom: 2 },
-  personBody: { width: 17, height: 10, borderTopLeftRadius: 9, borderTopRightRadius: 9, backgroundColor: colors.iceBlue },
-  settings: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, borderColor: '#294968', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  settingsGlyph: { color: colors.white, fontSize: 22 },
-  hero: { backgroundColor: '#102746', borderRadius: 22, borderWidth: 1, borderColor: '#1D4268', padding: 14, marginBottom: 13 },
-  heroIntro: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  heroLogo: { width: 76, height: 76, borderRadius: 16 },
-  heroCopy: { flex: 1 },
-  overline: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 },
-  headline: { color: colors.white, fontSize: 19, lineHeight: 22, fontWeight: '900', letterSpacing: -0.5, marginTop: 5 },
-  subhead: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 7 },
-  statsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', rowGap: 10, marginTop: 12, paddingTop: 9, borderTopWidth: 1, borderTopColor: '#29435F' },
-  stat: { flexGrow: 1, flexBasis: '45%', minWidth: '45%', alignItems: 'center', paddingVertical: 4 },
-  statValue: { color: colors.white, fontSize: 15, fontWeight: '900' },
-  statLabel: { color: colors.muted, fontSize: 8, fontWeight: '800', letterSpacing: 1, marginTop: 5 },
-  rankBlock: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 5 },
-  rankMetric: { width: 52, color: colors.gold, fontSize: 10, fontWeight: '900', letterSpacing: 0.8 },
-  rankCell: { flex: 1, alignItems: 'center', paddingVertical: 2 },
-  rankValue: { color: colors.white, fontSize: 15, fontWeight: '900' },
-  statDivider: { width: 1, height: 28, backgroundColor: '#29435F' },
-  sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  sectionTitle: { color: colors.white, fontSize: 13, fontWeight: '900', letterSpacing: 0.7 },
-  sectionMeta: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
-  modeGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 7 },
-  modeCard: { width: '48.3%', minHeight: 122, backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: '#25415F', padding: 10 },
-  modeCardPressed: { opacity: 0.78, borderColor: colors.iceBlue },
-  modeTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  modeNumber: { color: colors.iceBlue, fontSize: 11, fontWeight: '900' },
-  modeTag: { color: colors.muted, fontSize: 7, fontWeight: '800', letterSpacing: 0.6 },
-  modeTitle: { color: colors.white, fontSize: 13, fontWeight: '900', marginTop: 9 },
-  modeDetail: { color: colors.muted, fontSize: 9, lineHeight: 13, marginTop: 4, minHeight: 26 },
-  modeFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#2B4562', marginTop: 8, paddingTop: 7 },
-  playLabel: { color: colors.iceBlue, fontSize: 8, fontWeight: '900', letterSpacing: 1 },
-  arrow: { color: colors.white, fontSize: 16, fontWeight: '800' },
-  dailyCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#182F4A', borderWidth: 1, borderColor: '#725B2B', borderRadius: 15, padding: 10, marginTop: 10 },
-  dailyBadge: { width: 36, height: 36, borderRadius: 11, backgroundColor: '#3B3425', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  dailyBadgeText: { color: colors.gold, fontSize: 9, fontWeight: '900' },
-  dailyCopy: { flex: 1 },
-  dailyTitle: { color: colors.gold, fontSize: 12, fontWeight: '900', letterSpacing: 0.7 },
-  dailyText: { color: colors.muted, fontSize: 10, lineHeight: 15, marginTop: 4 },
-  dailyArrow: { color: colors.gold, fontSize: 22, fontWeight: '700', marginLeft: 8 },
-  footer: { alignItems: 'center', marginTop: 10 },
-  footerText: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 },
-  version: { color: '#7186A1', fontSize: 8, fontWeight: '700', letterSpacing: 1, marginTop: 7 },
+  gear: { position: 'absolute', backgroundColor: 'rgba(5,22,48,0.55)', alignItems: 'center', justifyContent: 'center' },
+  card: { borderWidth: 1, borderColor: kk.cardBorder, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
 });
