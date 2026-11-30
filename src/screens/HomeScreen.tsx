@@ -138,33 +138,47 @@ export default function HomeScreen({ initialTab = 'home', onTabChange, locale, x
           ))}
         </View>
 
-        </> : activeTab === 'challenges' ? <View style={styles.challengePanel}>
-          <Pressable onPress={() => changeTab('home')} style={styles.challengeBack} accessibilityRole="button" accessibilityLabel={({it:'Torna alla Home',en:'Back to Home',es:'Volver al inicio',fr:"Retour à l'accueil",de:'Zurück zur Startseite'} as const)[locale]}>
-            <Text style={styles.challengeBackText}>←  {({it:'TORNA ALLA HOME',en:'BACK TO HOME',es:'VOLVER AL INICIO',fr:'RETOUR À L’ACCUEIL',de:'ZURÜCK ZUM START'} as const)[locale]}</Text>
-          </Pressable>
-          <Text style={styles.challengeEyebrow}>{tabLabels.challenges}</Text>
-          <Text style={styles.challengeTitle}>{({it:'OGNI PARTITA CONTA',en:'EVERY MATCH COUNTS',es:'CADA PARTIDO CUENTA',fr:'CHAQUE MATCH COMPTE',de:'JEDES SPIEL ZÄHLT'} as const)[locale]}</Text>
-          <Text style={styles.challengeDescription}>{({it:'Completa le missioni e guadagna XP bonus giocando alle modalità di Kit & Kick.',en:'Complete missions and earn bonus XP by playing Kit & Kick modes.',es:'Completa misiones y gana XP extra jugando a Kit & Kick.',fr:'Terminez des missions et gagnez des XP bonus en jouant à Kit & Kick.',de:'Schließe Missionen ab und verdiene Bonus-XP beim Spielen von Kit & Kick.'} as const)[locale]}</Text>
-          <Pressable disabled={dailyDone} onPress={() => changeTab('play')} style={({ pressed }) => [styles.challengeItem, dailyDone && styles.challengeItemCompleted, pressed && !dailyDone && styles.modeCardPressed]} accessibilityRole="button" accessibilityState={{ disabled: dailyDone }} accessibilityLabel={dailyDone ? ({it:'Missione giornaliera completata: bonus di 5 XP accreditato',en:'Daily mission completed: 5 XP bonus awarded',es:'Misión diaria completada: bonus de 5 XP acreditado',fr:'Mission quotidienne terminée : bonus de 5 XP crédité',de:'Tagesmission abgeschlossen: 5 XP Bonus gutgeschrieben'} as const)[locale] : ({it:'Scegli una modalità per la missione giornaliera',en:'Choose a mode for the daily mission',es:'Elegir un modo para la misión diaria',fr:'Choisir un mode pour la mission quotidienne',de:'Modus für die Tagesmission wählen'} as const)[locale]}>
-            <Text style={styles.challengeIcon}>⚡</Text>
-            <View style={styles.challengeCopy}>
-              <Text style={styles.challengeItemTitle}>{({it:'Missione giornaliera',en:'Daily mission',es:'Misión diaria',fr:'Mission quotidienne',de:'Tagesmission'} as const)[locale]}</Text>
-              <Text style={styles.challengeItemDetail}>{({it:'Completa 1 quiz oggi',en:'Complete 1 quiz today',es:'Completa 1 quiz hoy',fr:'Terminez 1 quiz aujourd’hui',de:'Schließe heute 1 Quiz ab'} as const)[locale]}</Text>
-              <View style={styles.challengeTrack}><View style={[styles.challengeFill, { width: dailyDone ? '100%' : '0%' }]} /></View><Text style={styles.challengeProgressText}>{dailyDone ? '1/1' : '0/1'} {({it:'quiz completati',en:'quizzes completed',es:'quizzes completados',fr:'quiz terminés',de:'Quiz abgeschlossen'} as const)[locale]}</Text>
+        </> : activeTab === 'challenges' ? <>
+          <View style={styles.challengeHeader}>
+            <View style={styles.challengeHeaderCopy}>
+              <Text style={styles.challengeEyebrow}>{tabLabels.challenges}</Text>
+              <Text style={styles.challengeTitle}>{({it:'LE TUE SFIDE',en:'YOUR CHALLENGES',es:'TUS RETOS',fr:'VOS DÉFIS',de:'DEINE HERAUSFORDERUNGEN'} as const)[locale]}</Text>
+              <Text style={styles.challengeDescription}>{({it:'Ogni partita è un’occasione per conquistare nuovi XP.',en:'Every match is a chance to earn more XP.',es:'Cada partido es una oportunidad para ganar más XP.',fr:'Chaque match est une occasion de gagner des XP.',de:'Jedes Spiel ist eine Chance, mehr XP zu verdienen.'} as const)[locale]}</Text>
             </View>
-            <View style={styles.challengeRewardBlock}><Text style={styles.challengeReward}>+5 XP</Text><Text style={styles.challengeStatus}>{dailyDone ? '✓' : '0/1'}</Text><Text style={styles.challengeSelect}>{dailyDone ? ({it:'BONUS ACCREDITATO',en:'BONUS AWARDED',es:'BONO ACREDITADO',fr:'BONUS CRÉDITÉ',de:'BONUS GUTGESCHRIEBEN'} as const)[locale] : ({it:'SCEGLI ›',en:'SELECT ›',es:'ELEGIR ›',fr:'CHOISIR ›',de:'WÄHLEN ›'} as const)[locale]}</Text></View>
-          </Pressable>
-          <Pressable onPress={() => changeTab('play')} style={({ pressed }) => [styles.challengeItem, pressed && styles.modeCardPressed]} accessibilityRole="button" accessibilityLabel={({it:'Scegli una modalità per l’obiettivo settimanale',en:'Choose a mode for the weekly objective',es:'Elegir un modo para el objetivo semanal',fr:'Choisir un mode pour l’objectif hebdomadaire',de:'Modus für das Wochenziel wählen'} as const)[locale]}>
-            <Text style={styles.challengeIcon}>🏆</Text>
-            <View style={styles.challengeCopy}>
-              <Text style={styles.challengeItemTitle}>{({it:'Obiettivo settimanale',en:'Weekly objective',es:'Objetivo semanal',fr:'Objectif hebdomadaire',de:'Wochenziel'} as const)[locale]}</Text>
-              <Text style={styles.challengeItemDetail}>{({it:'Completa 5 quiz questa settimana',en:'Complete 5 quizzes this week',es:'Completa 5 quizzes esta semana',fr:'Terminez 5 quiz cette semaine',de:'Schließe diese Woche 5 Quizze ab'} as const)[locale]}</Text>
-              <View style={styles.challengeTrack}><View style={[styles.challengeFill, { width: `${weeklyDone ? 100 : weeklyCount * 20}%` }]} /></View><Text style={styles.challengeProgressText}>{weeklyCount}/5 {({it:'quiz completati questa settimana',en:'quizzes completed this week',es:'quizzes completados esta semana',fr:'quiz terminés cette semaine',de:'Quiz diese Woche abgeschlossen'} as const)[locale]}</Text>
+            <View style={styles.challengeTrophy}><Text style={styles.challengeTrophyIcon}>🏆</Text></View>
+          </View>
+
+          <Pressable disabled={dailyDone} onPress={() => changeTab('play')} style={({ pressed }) => [styles.dailyMissionCard, dailyDone && styles.challengeItemCompleted, pressed && !dailyDone && styles.modeCardPressed]} accessibilityRole="button" accessibilityState={{ disabled: dailyDone }} accessibilityLabel={dailyDone ? ({it:'Missione giornaliera completata: bonus di 5 XP accreditato',en:'Daily mission completed: 5 XP bonus awarded',es:'Misión diaria completada: bonus de 5 XP acreditado',fr:'Mission quotidienne terminée : bonus de 5 XP crédité',de:'Tagesmission abgeschlossen: 5 XP Bonus gutgeschrieben'} as const)[locale] : ({it:'Scegli una modalità per la missione giornaliera',en:'Choose a mode for the daily mission',es:'Elegir un modo para la misión diaria',fr:'Choisir un mode pour la mission quotidienne',de:'Modus für die Tagesmission wählen'} as const)[locale]}>
+            <View style={styles.dailyMissionTop}>
+              <View style={styles.dailyMissionBadge}><Text style={styles.dailyMissionBadgeIcon}>▦</Text><Text style={styles.dailyMissionBadgeText}>{({it:'SFIDA DEL GIORNO',en:'DAILY CHALLENGE',es:'RETO DEL DÍA',fr:'DÉFI DU JOUR',de:'TAGESHERAUSFORDERUNG'} as const)[locale]}</Text></View>
+              <Text style={styles.dailyMissionReward}>+5 XP</Text>
             </View>
-            <View style={styles.challengeRewardBlock}><Text style={styles.challengeReward}>+20 XP</Text><Text style={styles.challengeStatus}>{weeklyDone ? '✓' : `${weeklyCount}/5`}</Text><Text style={styles.challengeSelect}>{({it:'SCEGLI ›',en:'SELECT ›',es:'ELEGIR ›',fr:'CHOISIR ›',de:'WÄHLEN ›'} as const)[locale]}</Text></View>
+            <Text style={styles.dailyMissionTitle}>{({it:'La missione di oggi',en:'Today’s challenge',es:'El reto de hoy',fr:'Le défi du jour',de:'Die heutige Herausforderung'} as const)[locale]}</Text>
+            <Text style={styles.dailyMissionDetail}>{({it:'Completa 1 quiz oggi',en:'Complete 1 quiz today',es:'Completa 1 quiz hoy',fr:'Terminez 1 quiz aujourd’hui',de:'Schließe heute 1 Quiz ab'} as const)[locale]}</Text>
+            <View style={styles.dailyMissionProgressRow}>
+              <Text style={styles.dailyMissionCount}>{dailyDone ? '1/1' : '0/1'}</Text>
+              <Text style={styles.dailyMissionProgressLabel}>{({it:'QUIZ COMPLETATI',en:'QUIZZES COMPLETED',es:'QUIZZES COMPLETADOS',fr:'QUIZ TERMINÉS',de:'QUIZ ABGESCHLOSSEN'} as const)[locale]}</Text>
+            </View>
+            <View style={styles.dailyMissionTrack}><View style={[styles.dailyMissionFill, { width: dailyDone ? '100%' : '0%' }]} /></View>
+            <View style={[styles.dailyMissionButton, dailyDone && styles.dailyMissionButtonDone]}><Text style={styles.dailyMissionButtonText}>{dailyDone ? ({it:'✓  BONUS ACCREDITATO',en:'✓  BONUS AWARDED',es:'✓  BONO ACREDITADO',fr:'✓  BONUS CRÉDITÉ',de:'✓  BONUS GUTGESCHRIEBEN'} as const)[locale] : ({it:'GIOCA ORA  →',en:'PLAY NOW  →',es:'JUGAR AHORA  →',fr:'JOUER  →',de:'JETZT SPIELEN  →'} as const)[locale]}</Text></View>
           </Pressable>
-          <Text style={styles.challengeNote}>{({it:'Le ricompense vengono aggiunte automaticamente al termine del quiz.',en:'Rewards are added automatically when a quiz ends.',es:'Las recompensas se añaden automáticamente al terminar el quiz.',fr:'Les récompenses sont ajoutées automatiquement à la fin du quiz.',de:'Belohnungen werden nach Abschluss eines Quiz automatisch gutgeschrieben.'} as const)[locale]}</Text>
-        </View> : <>
+
+          <View style={styles.weeklyHeading}>
+            <Text style={styles.weeklyHeadingTitle}>{({it:'MISSIONI SETTIMANALI',en:'WEEKLY MISSIONS',es:'MISIONES SEMANALES',fr:'MISSIONS HEBDOMADAIRES',de:'WÖCHENTLICHE MISSIONEN'} as const)[locale]}</Text>
+            <Text style={styles.weeklyHeadingMeta}>{({it:'1 OBIETTIVO',en:'1 OBJECTIVE',es:'1 OBJETIVO',fr:'1 OBJECTIF',de:'1 ZIEL'} as const)[locale]}</Text>
+          </View>
+          <Pressable onPress={() => changeTab('play')} style={({ pressed }) => [styles.weeklyMissionCard, pressed && styles.modeCardPressed]} accessibilityRole="button" accessibilityLabel={({it:'Scegli una modalità per l’obiettivo settimanale',en:'Choose a mode for the weekly objective',es:'Elegir un modo para el objetivo semanal',fr:'Choisir un mode pour l’objectif hebdomadaire',de:'Modus für das Wochenziel wählen'} as const)[locale]}>
+            <View style={styles.weeklyMissionIcon}><Text style={styles.weeklyMissionIconText}>🏅</Text></View>
+            <View style={styles.weeklyMissionCopy}>
+              <Text style={styles.weeklyMissionTitle}>{({it:'Sempre in campo',en:'Always on the pitch',es:'Siempre en el campo',fr:'Toujours sur le terrain',de:'Immer auf dem Platz'} as const)[locale]}</Text>
+              <Text style={styles.weeklyMissionDetail}>{({it:'Completa 5 quiz questa settimana',en:'Complete 5 quizzes this week',es:'Completa 5 quizzes esta semana',fr:'Terminez 5 quiz cette semaine',de:'Schließe diese Woche 5 Quizze ab'} as const)[locale]}</Text>
+              <View style={styles.weeklyMissionTrack}><View style={[styles.weeklyMissionFill, { width: `${weeklyDone ? 100 : weeklyCount * 20}%` }]} /></View>
+              <Text style={styles.weeklyMissionCount}>{weeklyCount}/5 {({it:'quiz completati',en:'quizzes completed',es:'quizzes completados',fr:'quiz terminés',de:'Quiz abgeschlossen'} as const)[locale]}</Text>
+            </View>
+            <View style={styles.weeklyMissionReward}><Text style={styles.weeklyMissionXp}>+20</Text><Text style={styles.weeklyMissionXpLabel}>XP</Text><Text style={styles.weeklyMissionArrow}>›</Text></View>
+          </Pressable>
+          <View style={styles.challengeInfo}><Text style={styles.challengeInfoIcon}>✦</Text><Text style={styles.challengeInfoText}>{({it:'Le ricompense vengono accreditate automaticamente al completamento dei quiz.',en:'Rewards are credited automatically when you complete quizzes.',es:'Las recompensas se acreditan automáticamente al completar los quizzes.',fr:'Les récompenses sont créditées automatiquement à la fin des quiz.',de:'Belohnungen werden nach Abschluss der Quizze automatisch gutgeschrieben.'} as const)[locale]}</Text></View>
+        </> : <>
         <Pressable onPress={() => changeTab('challenges')} accessibilityRole="button" accessibilityLabel={t.dailyChallenge} style={({ pressed }) => [styles.dailyCard, pressed && styles.modeCardPressed]}>
           <View style={styles.dailyBadge}><Text style={styles.dailyBadgeText}>{t.daily}</Text></View>
           <View style={styles.dailyCopy}>
@@ -259,31 +273,53 @@ const styles = StyleSheet.create({
   factTitle: { color: colors.white, fontSize: 14, lineHeight: 19, fontWeight: '900', marginTop: 8 },
   factDescription: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 6 },
   factSource: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 0.6, marginTop: 10 },
-  challengeTrack: { height: 5, borderRadius: 4, backgroundColor: '#203A56', marginTop: 8, overflow: 'hidden' },
-  challengeFill: { height: 5, borderRadius: 4, backgroundColor: colors.gold },
-  challengeRewardBlock: { alignItems: 'flex-end', marginLeft: 8, minWidth: 42 },
-  challengeStatus: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', marginTop: 5 },
-  challengePanel: { backgroundColor: '#102746', borderRadius: 20, borderWidth: 1, borderColor: '#294968', padding: 17, minHeight: 280 },
-  challengeBack: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 10, borderRadius: 9, backgroundColor: '#1A3553', marginBottom: 13 },
-  challengeBackText: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 0.7 },
-  challengeEyebrow: { color: colors.gold, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 },
-  challengeTitle: { color: colors.white, fontSize: 20, lineHeight: 25, fontWeight: '900', marginTop: 9 },
-  challengeDescription: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 7, marginBottom: 15 },
-  challengeItem: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 13, backgroundColor: colors.surface, borderWidth: 1, borderColor: '#294968', marginTop: 8 },
-  challengeItemCompleted: { opacity: 0.72, borderColor: colors.gold },
-  challengeIcon: { fontSize: 22, marginRight: 11 },
-  challengeCopy: { flex: 1 },
-  challengeItemTitle: { color: colors.white, fontSize: 12, fontWeight: '900' },
-  challengeItemDetail: { color: colors.muted, fontSize: 10, lineHeight: 14, marginTop: 4 },
-  challengeReward: { color: colors.gold, fontSize: 11, fontWeight: '900', marginLeft: 8 },
-  challengeProgressText: { color: colors.muted, fontSize: 8, fontWeight: '700', marginTop: 4 },
-  challengeSelect: { color: colors.iceBlue, fontSize: 7, fontWeight: '900', marginTop: 5, letterSpacing: 0.5 },
-  challengeNote: { color: colors.iceBlue, fontSize: 10, fontWeight: '700', marginTop: 15, textAlign: 'center' },
-  tabBar: { flexDirection: 'row', backgroundColor: '#081426', borderTopWidth: 1, borderTopColor: '#29415D', paddingTop: 8, paddingBottom: 7 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 48 },
-  tabIcon: { color: colors.muted, fontSize: 19, fontWeight: '800' },
+  challengeHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 5, marginBottom: 18 },
+  challengeHeaderCopy: { flex: 1, paddingRight: 12 },
+  challengeEyebrow: { color: '#78D9A2', fontSize: 10, fontWeight: '900', letterSpacing: 1.7 },
+  challengeTitle: { color: colors.white, fontSize: 25, lineHeight: 30, fontWeight: '900', marginTop: 5 },
+  challengeDescription: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 6 },
+  challengeTrophy: { width: 58, height: 58, borderRadius: 19, backgroundColor: '#1C3A46', borderWidth: 1, borderColor: '#376D5A', alignItems: 'center', justifyContent: 'center' },
+  challengeTrophyIcon: { fontSize: 29 },
+  dailyMissionCard: { backgroundColor: '#153B3A', borderRadius: 19, borderWidth: 1, borderColor: '#397B61', padding: 16, marginBottom: 23 },
+  dailyMissionTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  dailyMissionBadge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#245B49', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 6, gap: 6 },
+  dailyMissionBadgeIcon: { color: '#A8F0C1', fontSize: 13, fontWeight: '900' },
+  dailyMissionBadgeText: { color: '#B9F2CC', fontSize: 8, fontWeight: '900', letterSpacing: 0.8 },
+  dailyMissionReward: { color: '#B9F2CC', fontSize: 15, fontWeight: '900' },
+  dailyMissionTitle: { color: colors.white, fontSize: 20, fontWeight: '900', marginTop: 16 },
+  dailyMissionDetail: { color: '#C1D8D0', fontSize: 11, marginTop: 5 },
+  dailyMissionProgressRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 17 },
+  dailyMissionCount: { color: colors.white, fontSize: 19, fontWeight: '900' },
+  dailyMissionProgressLabel: { color: '#A9C9BD', fontSize: 8, fontWeight: '900', letterSpacing: 0.9 },
+  dailyMissionTrack: { height: 7, borderRadius: 5, backgroundColor: '#28534A', marginTop: 7, overflow: 'hidden' },
+  dailyMissionFill: { height: 7, borderRadius: 5, backgroundColor: '#8EE6AE' },
+  dailyMissionButton: { minHeight: 43, borderRadius: 11, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
+  dailyMissionButtonDone: { backgroundColor: '#285B4A', borderWidth: 1, borderColor: '#76C99A' },
+  dailyMissionButtonText: { color: colors.midnightNavy, fontSize: 10, fontWeight: '900', letterSpacing: 0.8 },
+  weeklyHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 9 },
+  weeklyHeadingTitle: { color: colors.white, fontSize: 12, fontWeight: '900', letterSpacing: 0.8 },
+  weeklyHeadingMeta: { color: colors.iceBlue, fontSize: 8, fontWeight: '900', letterSpacing: 0.7 },
+  weeklyMissionCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#142C48', borderRadius: 15, borderWidth: 1, borderColor: '#31506C', padding: 13 },
+  weeklyMissionIcon: { width: 43, height: 43, borderRadius: 13, backgroundColor: '#283D59', alignItems: 'center', justifyContent: 'center', marginRight: 11 },
+  weeklyMissionIconText: { fontSize: 22 },
+  weeklyMissionCopy: { flex: 1 },
+  weeklyMissionTitle: { color: colors.white, fontSize: 12, fontWeight: '900' },
+  weeklyMissionDetail: { color: colors.muted, fontSize: 10, lineHeight: 14, marginTop: 4 },
+  weeklyMissionTrack: { height: 5, borderRadius: 4, backgroundColor: '#263F5B', marginTop: 8, overflow: 'hidden' },
+  weeklyMissionFill: { height: 5, borderRadius: 4, backgroundColor: colors.gold },
+  weeklyMissionCount: { color: colors.muted, fontSize: 8, fontWeight: '700', marginTop: 4 },
+  weeklyMissionReward: { alignItems: 'center', marginLeft: 8, minWidth: 34 },
+  weeklyMissionXp: { color: colors.gold, fontSize: 16, fontWeight: '900' },
+  weeklyMissionXpLabel: { color: colors.gold, fontSize: 8, fontWeight: '900', letterSpacing: 0.8 },
+  weeklyMissionArrow: { color: colors.iceBlue, fontSize: 18, fontWeight: '900', marginTop: 2 },
+  challengeInfo: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 17, paddingHorizontal: 4 },
+  challengeInfoIcon: { color: colors.gold, fontSize: 15, fontWeight: '900' },
+  challengeInfoText: { flex: 1, color: colors.muted, fontSize: 9, lineHeight: 14 },
+  tabBar: { flexDirection: 'row', backgroundColor: '#081426', borderTopWidth: 1, borderTopColor: '#29415D', paddingTop: 7, paddingBottom: 8, paddingHorizontal: 5 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 52 },
+  tabIcon: { color: colors.muted, fontSize: 20, fontWeight: '800', width: 34, height: 29, textAlign: 'center', textAlignVertical: 'center', overflow: 'hidden', borderRadius: 10 },
   tabLabel: { color: colors.muted, fontSize: 8, fontWeight: '900', letterSpacing: 0.6 },
-  tabActive: { color: colors.gold },
+  tabActive: { color: colors.gold, backgroundColor: '#26364A' },
   footer: { alignItems: 'center', marginTop: 10 },
   footerText: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 },
   version: { color: '#7186A1', fontSize: 8, fontWeight: '700', letterSpacing: 1, marginTop: 7 },
