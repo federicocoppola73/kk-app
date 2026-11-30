@@ -260,16 +260,36 @@ export default function App() {
     return <SettingsScreen locale={activeLocale} nickname={userProfile?.nickname ?? authUser.displayName ?? 'Player'} authUser={authUser} selectedLocale={locale} onChangeLocale={changeLocale} onBack={() => setScreen('home')} />;
   }
   if (screen === 'playerQuiz') {
-    return <QuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />;
+    return (
+      <>
+        <QuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />
+        {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
+      </>
+    );
   }
   if (screen === 'clubQuiz') {
-    return <ClubQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />;
+    return (
+      <>
+        <ClubQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />
+        {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
+      </>
+    );
   }
   if (screen === 'stadiumQuiz') {
-    return <StadiumQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />;
+    return (
+      <>
+        <StadiumQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />
+        {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
+      </>
+    );
   }
   if (screen === 'careerQuiz') {
-    return <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />;
+    return (
+      <>
+        <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} onDailyReward={handleDailyReward} />
+        {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
+      </>
+    );
   }
   return (
     <>
