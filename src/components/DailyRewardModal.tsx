@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { SupportedLocale } from '../i18n/locales';
 import type { DailyRewardResult } from '../services/dailyRewards';
 
@@ -22,6 +22,9 @@ const dayRewards = {
 export default function DailyRewardModal({ reward, locale, onClose }: { reward: DailyRewardResult; locale: SupportedLocale; onClose: () => void }) {
   const scale = useRef(new Animated.Value(0.86)).current;
   const opacity = useRef(new Animated.Value(0)).current;
+  const rewardScale = useRef(new Animated.Value(0.75)).current;
+  const xpProgress = useRef(new Animated.Value(0)).current;
+  const [displayedXp, setDisplayedXp] = React.useState(0);
   const t = copy[locale];
   const rewards = dayRewards[locale];
   const isItalian = locale === 'it';
@@ -33,7 +36,17 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
       Animated.spring(scale, { toValue: 1, useNativeDriver: true, damping: 14, stiffness: 150 }),
       Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }),
     ]).start();
-  }, [opacity, scale]);
+
+    const listenerId = xpProgress.addListener(({ value }) => setDisplayedXp(Math.round(value)));
+    Animated.sequence([
+      Animated.delay(180),
+      Animated.parallel([
+        Animated.spring(rewardScale, { toValue: 1, useNativeDriver: true, damping: 9, stiffness: 170 }),
+        Animated.timing(xpProgress, { toValue: reward.xpAwarded, duration: 950, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+      ]),
+    ]).start();
+    return () => xpProgress.removeListener(listenerId);
+  }, [opacity, scale, rewardScale, xpProgress, reward.xpAwarded]);
 
   const rewardLine = [
     reward.xpAwarded > 0 ? `+${reward.xpAwarded} ${t.xp}` : '',
@@ -54,7 +67,17 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
 
             <View style={styles.rewardCard}>
               <Text style={styles.dayLabel}>{t.day} {reward.day} / 7</Text>
-              <Text style={styles.rewardValue}>{rewardLine}</Text>
+              <Animated.View style={[styles.rewardHighlight, { transform: [{ scale: rewardScale }] }]}>
+                {reward.xpAwarded > 0 && (
+                  <View style={styles.xpCelebration}>
+                    <Text style={styles.xpSpark}>✦</Text>
+                    <Animated.Text style={styles.xpNumber}>+{displayedXp}</Animated.Text>
+                    <Text style={styles.xpLabel}>{t.xp}</Text>
+                    <Text style={styles.xpSpark}>✦</Text>
+                  </View>
+                )}
+                {reward.hintKind && <Text style={styles.rewardValue}>{reward.hintKind === 'fiftyFifty' ? `+1 ${t.hint50}` : `+1 ${t.hintAnswer}`}</Text>}
+              </Animated.View>
             </View>
 
             <Text style={styles.sectionTitle}>{t.progress}</Text>
@@ -73,11 +96,6 @@ export default function DailyRewardModal({ reward, locale, onClose }: { reward: 
 
             <Text style={styles.sectionTitle}>{t.fact}</Text>
             <View style={styles.factCard}>
-              <Image
-                source={reward.fact.imageUrl ? { uri: reward.fact.imageUrl } : require('../../assets/brand/icon.png')}
-                style={styles.factImage}
-                resizeMode="cover"
-              />
               <View style={styles.factCopy}>
                 <Text style={styles.factDate}>{reward.fact.eventDate}</Text>
                 <Text style={styles.factTitle}>{factTitle}</Text>
@@ -109,7 +127,12 @@ const styles = StyleSheet.create({
   subtitle: { color: '#A8BBD0', fontSize: 11, marginTop: 4 },
   rewardCard: { backgroundColor: '#173451', borderColor: '#D8A93B', borderWidth: 1, borderRadius: 16, padding: 14, alignItems: 'center', marginBottom: 16 },
   dayLabel: { color: '#F3C75B', fontSize: 10, fontWeight: '900', letterSpacing: 1.2 },
-  rewardValue: { color: '#FFFFFF', fontSize: 19, lineHeight: 25, fontWeight: '900', textAlign: 'center', marginTop: 5 },
+  rewardHighlight: { alignItems: 'center', width: '100%', marginTop: 7 },
+  xpCelebration: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingVertical: 5 },
+  xpSpark: { color: '#FFE28A', fontSize: 22, fontWeight: '900' },
+  xpNumber: { color: '#FFE28A', fontSize: 36, lineHeight: 42, fontWeight: '900', textAlign: 'center', textShadowColor: 'rgba(255, 202, 71, 0.55)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 12 },
+  xpLabel: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  rewardValue: { color: '#FFFFFF', fontSize: 16, lineHeight: 22, fontWeight: '900', textAlign: 'center', marginTop: 5 },
   sectionTitle: { color: '#8FCDF0', fontSize: 10, fontWeight: '900', letterSpacing: 1.2, marginBottom: 8, marginTop: 3 },
   daysGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 15, gap: 6 },
   dayCell: { width: '23.5%', minHeight: 58, borderRadius: 10, borderWidth: 1, borderColor: '#29445F', backgroundColor: '#132A43', padding: 7 },
@@ -119,13 +142,12 @@ const styles = StyleSheet.create({
   dayNumberDone: { color: '#F3C75B' },
   dayReward: { color: '#A9B8C9', fontSize: 8, lineHeight: 11, marginTop: 4, fontWeight: '700' },
   dayRewardDone: { color: '#FFFFFF' },
-  factCard: { borderRadius: 15, borderWidth: 1, borderColor: '#29445F', overflow: 'hidden', backgroundColor: '#132A43' },
-  factImage: { width: '100%', height: 128, backgroundColor: '#1C3B5A' },
-  factCopy: { padding: 12 },
-  factDate: { color: '#F3C75B', fontSize: 9, fontWeight: '900', letterSpacing: 1 },
-  factTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '900', marginTop: 5 },
-  factDescription: { color: '#B3C2D2', fontSize: 11, lineHeight: 17, marginTop: 6 },
-  source: { color: '#8FCDF0', fontSize: 9, fontWeight: '900', letterSpacing: 0.7, marginTop: 9 },
+  factCard: { borderRadius: 15, borderWidth: 1, borderColor: '#3B5D7D', overflow: 'hidden', backgroundColor: '#132A43' },
+  factCopy: { padding: 17 },
+  factDate: { color: '#F3C75B', fontSize: 11, fontWeight: '900', letterSpacing: 1.1 },
+  factTitle: { color: '#FFFFFF', fontSize: 20, lineHeight: 26, fontWeight: '900', marginTop: 8 },
+  factDescription: { color: '#D1DCE8', fontSize: 16, lineHeight: 25, marginTop: 11 },
+  source: { color: '#8FCDF0', fontSize: 11, fontWeight: '900', letterSpacing: 0.7, marginTop: 13 },
   tomorrow: { color: '#A8BBD0', fontSize: 10, textAlign: 'center', lineHeight: 15, marginTop: 14 },
   closeButton: { backgroundColor: '#1687D9', borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
   closeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900', letterSpacing: 1 },
