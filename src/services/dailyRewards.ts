@@ -52,7 +52,6 @@ export async function claimDailyReward(): Promise<DailyRewardResult | null> {
   const randomDaySevenHint: DailyHintKind = Math.random() < 0.5 ? 'fiftyFifty' : 'revealAnswer';
   const stateRef = doc(db, 'users', uid, 'gameState', GAME_STATE_ID);
   const profileRef = doc(db, 'users', uid);
-  const leaderboardRef = doc(db, 'leaderboard', uid);
 
   return runTransaction(db, async (transaction) => {
     const [stateSnapshot, profileSnapshot] = await Promise.all([
