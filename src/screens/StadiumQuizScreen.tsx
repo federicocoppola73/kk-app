@@ -43,10 +43,11 @@ function createRound(): QuizQuestion[] {
     const sameCountry = shuffle(otherStadiums.filter(
       (candidate) => candidate.country === stadium.country && candidate.city !== stadium.city,
     ));
-    const distractors = [...sameCity, ...sameCountry].slice(0, 3);
+    const otherCountries = shuffle(otherStadiums.filter((candidate) => candidate.country !== stadium.country));
+    const distractors = [...sameCity, ...sameCountry, ...otherCountries].slice(0, 5);
 
     // Never serve a question with fewer than three geographically valid distractors.
-    if (distractors.length !== 3) return [];
+    if (distractors.length !== 5) return [];
     return [{ stadium, options: shuffle([stadium, ...distractors]) }];
   });
 }
@@ -305,13 +306,13 @@ const styles = StyleSheet.create({
   revealButtonText: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
   revealComplete: { color: '#55D9A2', fontSize: 9, fontWeight: '900' },
   instruction: { color: colors.muted, fontSize: 9, fontWeight: '900', letterSpacing: 0.8, marginBottom: 7 },
-  answers: { gap: 6 },
-  answerButton: { minHeight: 42, borderRadius: 11, borderWidth: 1, borderColor: '#29415D', backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 11 },
+  answers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  answerButton: { width: '48%', minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: '#29415D', backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, paddingVertical: 8 },
   answerSelected: { borderColor: colors.iceBlue },
   answerCorrect: { borderColor: '#35C98A', backgroundColor: '#123C3A' },
   answerWrong: { borderColor: '#E36A6A', backgroundColor: '#422B3A' },
-  answerIndex: { color: colors.iceBlue, fontSize: 10, fontWeight: '900', width: 23 },
-  answerText: { color: colors.white, fontSize: 11, fontWeight: '700', flex: 1 },
+  answerIndex: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', width: 18 },
+  answerText: { color: colors.white, fontSize: 10, fontWeight: '700', flex: 1, flexShrink: 1 },
   answerMark: { color: colors.white, fontSize: 18, fontWeight: '900' },
   feedback: { marginTop: 10, padding: 11, borderRadius: 14, backgroundColor: '#102746', borderWidth: 1, borderColor: '#294968' },
   feedbackTitle: { fontSize: 12, fontWeight: '900', letterSpacing: 0.7 },
