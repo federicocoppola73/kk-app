@@ -1,5 +1,5 @@
 import { collection, doc, getCountFromServer, limit, onSnapshot, orderBy, query, where, type DocumentData, type DocumentReference, type Transaction } from 'firebase/firestore';
-import { db } from './firebase';
+import { auth, db } from './firebase';
 import { todayKey } from './dailyChallenge';
 
 /**
@@ -83,6 +83,13 @@ export type RoundTournamentState = Slot[];
 
 /** Reads the entries to update. Call before any write of the transaction. */
 export async function readTournamentSlots(transaction: Transaction, uid: string, now: Date = new Date()): Promise<RoundTournamentState> {
+  // Only registered accounts (email linked) take part; guests can watch but are not ranked.
+  const user = auth.currentUser;
+  if (!user || user.uid !== uid || user.isAnonymous) return [];
+  // The rules look at the email in the sign-in token, which can lag behind right after linking an email:
+  // in that case skip the tournament for this round instead of making the whole save fail.
+  const token = await user.getIdTokenResult();
+  if (typeof token.claims.email !== 'string') return [];
   const kinds: TournamentKind[] = ['week'];
   if (getPeriod('weekend', now).active) kinds.push('weekend');
   return Promise.all(kinds.map(async (kind) => {

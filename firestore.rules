@@ -383,14 +383,17 @@ service cloud.firestore {
 
       allow read: if request.auth != null;
 
+      // Only registered accounts (with an email) are ranked; guests can read the tournaments.
       allow create: if request.auth != null
         && request.auth.uid == userId
+        && request.auth.token.get('email', null) is string
         && validTournamentEntry()
         && request.resource.data.score <= 2000
         && request.resource.data.rounds == 1;
 
       allow update: if request.auth != null
         && request.auth.uid == userId
+        && request.auth.token.get('email', null) is string
         && validTournamentEntry()
         && request.resource.data.score >= resource.data.score
         && request.resource.data.score - resource.data.score <= 2000

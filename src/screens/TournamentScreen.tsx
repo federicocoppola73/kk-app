@@ -9,39 +9,39 @@ import { KText, ScreenHeaderBack, Star } from '../components/kk/parts';
 import type { TabKey } from '../components/kk/TabBar';
 import { countAhead, getPeriod, nextWeekendStart, subscribeMyEntry, subscribeTournamentTop, TOURNAMENT_PRIZES_XP, type TournamentEntry, type TournamentKind } from '../services/tournaments';
 
-type Props = { locale: SupportedLocale; uid: string; onBack: () => void; onTabPress: (tab: TabKey) => void };
+type Props = { locale: SupportedLocale; uid: string; /** False for guest accounts: they can watch but are not ranked. */ registered: boolean; onBack: () => void; onTabPress: (tab: TabKey) => void };
 
 const COPY = {
   it: {
-    title: 'TORNEI', weekend: 'WEEKEND', week: 'SETTIMANA',
+    guestTitle: 'Registrati per partecipare', guestText: 'Gli account ospite possono vedere i tornei ma non entrare in classifica né vincere XP. Collega un’email al tuo profilo per giocare.', guestButton: 'VAI AL PROFILO', title: 'TORNEI', weekend: 'WEEKEND', week: 'SETTIMANA',
     weekendRule: 'Sabato e domenica contano tutti i punti che totalizzi. Gioca quanto vuoi.',
     weekRule: 'Da lunedì a domenica contano i tuoi 5 migliori round di ogni giorno.',
     endsIn: 'Termina tra', ended: 'Concluso', nextIn: 'Prossimo weekend tra', prizes: 'PREMI', prizeNote: 'I premi in XP verranno assegnati ai primi tre a fine torneo: arrivano presto.',
     you: 'LA TUA POSIZIONE', notPlayed: 'Non hai ancora giocato in questo torneo.', pts: 'pt', ranking: 'CLASSIFICA', empty: 'Ancora nessun punteggio: sii il primo!', loadError: 'Impossibile caricare la classifica.', rounds: 'round', d: 'g', h: 'h', m: 'min',
   },
   en: {
-    title: 'TOURNAMENTS', weekend: 'WEEKEND', week: 'WEEK',
+    guestTitle: 'Sign up to take part', guestText: 'Guest accounts can watch the tournaments but cannot be ranked or win XP. Link an email to your profile to play.', guestButton: 'GO TO PROFILE', title: 'TOURNAMENTS', weekend: 'WEEKEND', week: 'WEEK',
     weekendRule: 'On Saturday and Sunday every point you score counts. Play as much as you like.',
     weekRule: 'From Monday to Sunday your 5 best rounds of each day count.',
     endsIn: 'Ends in', ended: 'Finished', nextIn: 'Next weekend in', prizes: 'PRIZES', prizeNote: 'XP prizes will be awarded to the top three at the end: coming soon.',
     you: 'YOUR POSITION', notPlayed: 'You have not played in this tournament yet.', pts: 'pts', ranking: 'LEADERBOARD', empty: 'No scores yet: be the first!', loadError: 'Unable to load the leaderboard.', rounds: 'rounds', d: 'd', h: 'h', m: 'min',
   },
   es: {
-    title: 'TORNEOS', weekend: 'FIN DE SEMANA', week: 'SEMANA',
+    guestTitle: 'Regístrate para participar', guestText: 'Las cuentas de invitado pueden ver los torneos, pero no entrar en la clasificación ni ganar XP. Vincula un correo a tu perfil para jugar.', guestButton: 'IR AL PERFIL', title: 'TORNEOS', weekend: 'FIN DE SEMANA', week: 'SEMANA',
     weekendRule: 'Sábado y domingo cuentan todos los puntos que consigas. Juega cuanto quieras.',
     weekRule: 'De lunes a domingo cuentan tus 5 mejores rondas de cada día.',
     endsIn: 'Termina en', ended: 'Terminado', nextIn: 'Próximo fin de semana en', prizes: 'PREMIOS', prizeNote: 'Los premios en XP se darán a los tres primeros al final: próximamente.',
     you: 'TU POSICIÓN', notPlayed: 'Todavía no has jugado en este torneo.', pts: 'pts', ranking: 'CLASIFICACIÓN', empty: 'Aún no hay puntuaciones: ¡sé el primero!', loadError: 'No se pudo cargar la clasificación.', rounds: 'rondas', d: 'd', h: 'h', m: 'min',
   },
   fr: {
-    title: 'TOURNOIS', weekend: 'WEEK-END', week: 'SEMAINE',
+    guestTitle: 'Inscris-toi pour participer', guestText: 'Les comptes invités peuvent voir les tournois, mais pas figurer au classement ni gagner des XP. Associe un e-mail à ton profil pour jouer.', guestButton: 'VOIR LE PROFIL', title: 'TOURNOIS', weekend: 'WEEK-END', week: 'SEMAINE',
     weekendRule: 'Samedi et dimanche, tous les points marqués comptent. Joue autant que tu veux.',
     weekRule: 'Du lundi au dimanche, tes 5 meilleures manches de chaque jour comptent.',
     endsIn: 'Se termine dans', ended: 'Terminé', nextIn: 'Prochain week-end dans', prizes: 'RÉCOMPENSES', prizeNote: 'Les XP seront attribués aux trois premiers à la fin : bientôt disponible.',
     you: 'TA POSITION', notPlayed: 'Tu n’as pas encore joué à ce tournoi.', pts: 'pts', ranking: 'CLASSEMENT', empty: 'Aucun score pour l’instant : sois le premier !', loadError: 'Impossible de charger le classement.', rounds: 'manches', d: 'j', h: 'h', m: 'min',
   },
   de: {
-    title: 'TURNIERE', weekend: 'WOCHENENDE', week: 'WOCHE',
+    guestTitle: 'Registriere dich zum Mitmachen', guestText: 'Gastkonten können die Turniere ansehen, aber nicht platziert werden oder XP gewinnen. Verknüpfe eine E-Mail mit deinem Profil, um teilzunehmen.', guestButton: 'ZUM PROFIL', title: 'TURNIERE', weekend: 'WOCHENENDE', week: 'WOCHE',
     weekendRule: 'Samstag und Sonntag zählen alle erzielten Punkte. Spiele so viel du willst.',
     weekRule: 'Von Montag bis Sonntag zählen deine 5 besten Runden pro Tag.',
     endsIn: 'Endet in', ended: 'Beendet', nextIn: 'Nächstes Wochenende in', prizes: 'PREISE', prizeNote: 'XP-Preise gehen am Ende an die ersten drei: bald verfügbar.',
@@ -65,7 +65,7 @@ function formatRemaining(ms: number, c: { d: string; h: string; m: string }): st
   return `${minutes}${c.m}`;
 }
 
-export default function TournamentScreen({ locale, uid, onBack, onTabPress }: Props) {
+export default function TournamentScreen({ locale, uid, registered, onBack, onTabPress }: Props) {
   const s = useS();
   const k = kkCopy[locale];
   const c = COPY[locale];
@@ -121,6 +121,16 @@ export default function TournamentScreen({ locale, uid, onBack, onTabPress }: Pr
         {tab('week', c.week)}
       </View>
 
+      {!registered ? (
+        <KCard style={{ marginHorizontal: s(15), marginTop: s(12), padding: s(13), borderColor: 'rgba(255,210,31,0.6)' }}>
+          <KText style={{ fontFamily: fonts.heavy, fontSize: s(17), color: kk.yellow }}>{c.guestTitle}</KText>
+          <KText style={{ marginTop: s(4), fontFamily: fonts.semi, fontSize: s(14.5), lineHeight: s(19), color: '#D3E0F2' }}>{c.guestText}</KText>
+          <Pressable onPress={() => onTabPress('profile')} accessibilityRole="button" style={{ marginTop: s(10), height: s(40), borderRadius: s(20), alignItems: 'center', justifyContent: 'center', backgroundColor: kk.yellowTop }}>
+            <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(20), color: kk.navyText }}>{c.guestButton}</KText>
+          </Pressable>
+        </KCard>
+      ) : null}
+
       <KCard style={{ marginHorizontal: s(15), marginTop: s(12), padding: s(13) }}>
         <KText style={{ fontFamily: fonts.heavy, fontSize: s(16), color: period.active ? '#7BE86D' : kk.yellow }}>{statusText}</KText>
         <KText style={{ marginTop: s(5), fontFamily: fonts.semi, fontSize: s(15), lineHeight: s(20), color: '#D3E0F2' }}>{kind === 'weekend' ? c.weekendRule : c.weekRule}</KText>
@@ -136,8 +146,8 @@ export default function TournamentScreen({ locale, uid, onBack, onTabPress }: Pr
         <KText style={{ marginTop: s(6), fontFamily: fonts.semi, fontSize: s(12.5), lineHeight: s(16), color: '#8FB0D6' }}>{c.prizeNote}</KText>
       </KCard>
 
-      <KText style={{ marginHorizontal: s(17), marginTop: s(14), marginBottom: s(6), fontFamily: fonts.condHeavy, fontSize: s(17), letterSpacing: 0.8, color: '#A9C4E4' }}>{c.you}</KText>
-      <KCard style={{ marginHorizontal: s(15), padding: s(12), flexDirection: 'row', alignItems: 'center' }}>
+      {registered ? <KText style={{ marginHorizontal: s(17), marginTop: s(14), marginBottom: s(6), fontFamily: fonts.condHeavy, fontSize: s(17), letterSpacing: 0.8, color: '#A9C4E4' }}>{c.you}</KText> : null}
+      {registered ? <KCard style={{ marginHorizontal: s(15), padding: s(12), flexDirection: 'row', alignItems: 'center' }}>
         {mine ? (
           <>
             <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(34), color: kk.yellow, minWidth: s(56) }}>{myRank ? `#${myRank}` : '…'}</KText>
@@ -151,7 +161,7 @@ export default function TournamentScreen({ locale, uid, onBack, onTabPress }: Pr
         ) : (
           <KText style={{ flex: 1, fontFamily: fonts.semi, fontSize: s(15), lineHeight: s(20), color: '#D3E0F2' }}>{c.notPlayed}</KText>
         )}
-      </KCard>
+      </KCard> : null}
 
       <KText style={{ marginHorizontal: s(17), marginTop: s(14), marginBottom: s(6), fontFamily: fonts.condHeavy, fontSize: s(17), letterSpacing: 0.8, color: '#A9C4E4' }}>{c.ranking}</KText>
       <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(12), paddingVertical: s(4) }}>
