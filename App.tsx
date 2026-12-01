@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, Image, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { setTabBadge } from './src/services/tabBadges';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { collection, doc, getCountFromServer, getDoc, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import { useFonts } from 'expo-font';
@@ -202,6 +203,9 @@ function AppContent() {
       setDuelBadge(duels.filter((duel) => duelBucket(duel, uid, now) === 'toPlay').length);
     }, () => setDuelBadge(0));
   }, [authUser?.uid]);
+
+  // The same counter is shown in red on the trophy of the tab bar, on every screen.
+  useEffect(() => { setTabBadge('challenges', duelBadge); }, [duelBadge]);
 
   useEffect(() => {
     if (!authUser) {
