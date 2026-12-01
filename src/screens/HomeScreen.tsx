@@ -31,7 +31,7 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, o
   const s = useS();
   const [showToday, setShowToday] = useState(false);
   const t = kkCopy[locale];
-  const { shownLevel, maxLevel, fraction } = levelProgress(xp, level);
+  const { shownLevel, nextLevel, xpToNext, fraction } = levelProgress(xp, level);
   const xpLabel = xp === null ? '—' : formatNumber(xp, locale);
 
   const backdrop = (
@@ -67,8 +67,8 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, o
             </View>
           </View>
           <View style={{ position: 'absolute', right: s(14), top: 0, bottom: 0, justifyContent: 'center', alignItems: 'flex-end' }}>
-            <KText style={{ fontFamily: fonts.semi, fontSize: s(16), lineHeight: s(21), color: '#9FB4D0' }}>{t.level}</KText>
-            <KText style={{ fontFamily: fonts.semi, fontSize: s(16), lineHeight: s(21), color: '#9FB4D0' }}>{shownLevel} {t.levelOf} {maxLevel}</KText>
+            <KText style={{ fontFamily: fonts.heavy, fontSize: s(22), lineHeight: s(25), color: kk.yellow }}>{xp === null ? '—' : `${formatNumber(xpToNext, locale)} XP`}</KText>
+            <KText style={{ fontFamily: fonts.semi, fontSize: s(15), lineHeight: s(19), color: '#9FB4D0' }}>{t.toLevel} {nextLevel}</KText>
           </View>
         </LinearGradient>
         <Pressable onPress={() => onTabPress('profile')} accessibilityRole="button" accessibilityLabel={t.tabProfile} style={{ position: 'absolute', left: s(6), top: s(-5), width: s(65), height: s(78), alignItems: 'center', justifyContent: 'center' }}>
