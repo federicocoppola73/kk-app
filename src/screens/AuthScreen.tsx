@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -18,9 +18,10 @@ import { translations } from '../i18n/translations';
 import CountryPicker from '../components/CountryPicker';
 import PasswordInput from '../components/PasswordInput';
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation';
-import { continueAsGuest, registerWithEmail, sendPasswordReset, signInWithEmail } from '../services/auth';
+import { cancelSocialSignup, completeSocialProfile, continueAsGuest, registerWithEmail, sendPasswordReset, signInWithEmail, signInWithSocialCredential } from '../services/auth';
+import { getAppleCredential, getGoogleCredential, isAppleAvailable, socialCopy } from '../services/socialAuth';
 
-type Mode = 'choice' | 'login' | 'register' | 'reset';
+type Mode = 'choice' | 'login' | 'register' | 'reset' | 'social';
 
 type Props = {
   locale: SupportedLocale;
@@ -38,6 +39,8 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [appleAvailable, setAppleAvailable] = useState(false);
+  useEffect(() => { void isAppleAvailable().then(setAppleAvailable); }, []);
 
   const copyByLocale = {
     it: { eyebrow:'BENVENUTO NEL GIOCO', title:'ENTRA IN PARTITA.', subtitle:'Accedi per salvare i tuoi progressi e scalare la classifica.', guest:'CONTINUA COME OSPITE', login:'ACCEDI', register:'CREA ACCOUNT', email:'EMAIL', nickname:'NICKNAME', nationality:'NAZIONALITÀ (FACOLTATIVA)', password:'PASSWORD', confirm:'CONFERMA PASSWORD', submitLogin:'ACCEDI', submitRegister:'CREA ACCOUNT', back:'INDIETRO', switchLogin:'Hai già un account? Accedi', switchRegister:'Non hai un account? Registrati', guestNote:'Potrai creare un account in seguito e conservare i tuoi progressi.', footer:'CONOSCI IL GIOCO. DOMINA IL GIOCO.', passwordMismatch:'Le password non coincidono.', required:'Compila tutti i campi richiesti.', genericError:'Operazione non riuscita. Controlla i dati e riprova.', resetLink:'Password dimenticata?', resetTitle:'RECUPERA PASSWORD', resetSubmit:'INVIA LINK DI RESET', resetSent:'Se l’indirizzo è associato a un account, riceverai un’email con le istruzioni per reimpostare la password.', resetBack:'TORNA AL LOGIN', },
@@ -56,6 +59,8 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
       ? String((reason as { code: unknown }).code)
       : '';
     const message = reason instanceof Error ? reason.message : '';
+    if (message === 'social-unavailable') return socialCopy[locale].unavailable;
+    if (code.includes('account-exists-with-different-credential')) return socialCopy[locale].exists;
     if (message === 'nickname-already-taken') return ({ it:'Questo nickname è già utilizzato. Scegline un altro.', en:'This nickname is already taken. Choose another one.', es:'Este apodo ya está en uso. Elige otro.', fr:'Ce pseudonyme est déjà utilisé. Choisissez-en un autre.', de:'Dieser Spitzname ist bereits vergeben. Wähle einen anderen.' } as const)[locale];
     if (message === 'nickname-invalid-length') return ({ it:'Il nickname deve contenere da 3 a 24 caratteri.', en:'Nickname must contain 3 to 24 characters.', es:'El apodo debe tener entre 3 y 24 caracteres.', fr:'Le pseudonyme doit contenir entre 3 et 24 caractères.', de:'Der Spitzname muss 3 bis 24 Zeichen lang sein.' } as const)[locale];
     if (code.includes('invalid-email')) return ({ it:'Indirizzo email non valido.', en:'Invalid email address.', es:'Dirección de correo no válida.', fr:'Adresse e-mail invalide.', de:'Ungültige E-Mail-Adresse.' } as const)[locale];
@@ -94,6 +99,37 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const runSocial = async (kind: 'google' | 'apple') => {
+    setError('');
+    setBusy(true);
+    try {
+      const credential = kind === 'google' ? await getGoogleCredential() : await getAppleCredential();
+      if (!credential) return;
+      const result = await signInWithSocialCredential(credential);
+      if (result.needsProfile) {
+        setNickname(result.suggestion);
+        setMode('social');
+      } else {
+        onAuthenticated();
+      }
+    } catch (reason) {
+      setError(friendlyError(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitSocialProfile = () => {
+    if (!nickname.trim()) { setError(copy.required); return; }
+    void run(() => completeSocialProfile(nickname, countryCode));
+  };
+
+  const cancelSocial = () => {
+    setError('');
+    void cancelSocialSignup().catch(() => undefined);
+    setMode('choice');
   };
 
   const submit = () => {
@@ -148,7 +184,31 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
               <Pressable onPress={() => { setError(''); setMode('register'); }} style={styles.outlineButton}>
                 <Text style={styles.outlineText}>{copy.register}</Text>
               </Pressable>
+              <View style={styles.orRow}><View style={styles.orLine} /><Text style={styles.orText}>{socialCopy[locale].or}</Text><View style={styles.orLine} /></View>
+              <Pressable disabled={busy} onPress={() => void runSocial('google')} style={({ pressed }) => [styles.googleButton, pressed && styles.pressed, busy && styles.disabled]}>
+                <Text style={styles.googleG}>G</Text><Text style={styles.googleText}>{socialCopy[locale].google}</Text>
+              </Pressable>
+              {appleAvailable ? (
+                <Pressable disabled={busy} onPress={() => void runSocial('apple')} style={({ pressed }) => [styles.appleButton, pressed && styles.pressed, busy && styles.disabled]}>
+                  <Text style={styles.appleMark}></Text><Text style={styles.appleText}>{socialCopy[locale].apple}</Text>
+                </Pressable>
+              ) : null}
               <Text style={styles.note}>{copy.guestNote}</Text>
+            </View>
+          ) : mode === 'social' ? (
+            <View style={styles.form}>
+              <Pressable onPress={cancelSocial} style={styles.backButton}>
+                <Text style={styles.backText}>‹  {copy.back}</Text>
+              </Pressable>
+              {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+              <Text style={styles.note}>{socialCopy[locale].intro}</Text>
+              <Text style={styles.fieldLabel}>{copy.nickname}</Text>
+              <TextInput value={nickname} onChangeText={setNickname} placeholder={copy.nickname} placeholderTextColor="#7186A1" autoCapitalize="words" maxLength={24} style={styles.input} />
+              <Text style={styles.fieldLabel}>{copy.nationality}</Text>
+              <CountryPicker locale={locale} value={countryCode} onChange={setCountryCode} />
+              <Pressable disabled={busy} onPress={submitSocialProfile} style={({ pressed }) => [styles.primaryButton, styles.formSubmit, pressed && styles.pressed, busy && styles.disabled]}>
+                {busy ? <ActivityIndicator color={colors.midnightNavy} /> : <Text style={styles.primaryText}>{copy.submitRegister}</Text>}
+              </Pressable>
             </View>
           ) : (
             <View style={styles.form}>
@@ -240,6 +300,15 @@ const styles = StyleSheet.create({
   secondaryText: { color: colors.white, fontSize: 13, fontWeight: '900', letterSpacing: 0.8 },
   outlineButton: { minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: colors.iceBlue, alignItems: 'center', justifyContent: 'center' },
   outlineText: { color: colors.iceBlue, fontSize: 13, fontWeight: '900', letterSpacing: 0.8 },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
+  orLine: { flex: 1, height: 1, backgroundColor: '#294968' },
+  orText: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 1.4 },
+  googleButton: { minHeight: 52, borderRadius: 14, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  googleG: { color: '#4285F4', fontSize: 20, fontWeight: '900' },
+  googleText: { color: '#1F1F1F', fontSize: 13, fontWeight: '900', letterSpacing: 0.6 },
+  appleButton: { minHeight: 52, borderRadius: 14, backgroundColor: '#000000', borderWidth: 1, borderColor: '#3A3A3A', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  appleMark: { color: '#FFFFFF', fontSize: 22 },
+  appleText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900', letterSpacing: 0.6 },
   note: { color: colors.muted, fontSize: 11, lineHeight: 17, textAlign: 'center', marginTop: 3 },
   form: { gap: 7, marginTop: 2 },
   backButton: { alignSelf: 'flex-start', paddingVertical: 3, marginBottom: 2 },

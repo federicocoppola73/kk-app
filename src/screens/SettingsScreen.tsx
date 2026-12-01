@@ -96,7 +96,7 @@ export default function SettingsScreen({ locale, nickname, authUser, selectedLoc
             );
           })}
         </View>
-        {!authUser.isAnonymous && authUser.email ? (
+        {!authUser.isAnonymous && authUser.email && authUser.providerData.some((provider) => provider.providerId === 'password') ? (
           <View style={styles.comingSoon}>
             <Text style={styles.section}>{passwordCopy.section}</Text>
             <Text style={styles.description}>{passwordCopy.description}</Text>

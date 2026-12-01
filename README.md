@@ -57,3 +57,9 @@ The four quiz modes (Player ID, Club ID, Stadium ID, Career Path), the end-of-ro
 - `src/data/challengeCatalog.ts` holds the catalogue of daily challenges and weekly missions; the ones of the day/week are picked by date, so nothing has to be updated by hand. Bonus XP is claimed once through `src/services/bonuses.ts`.
 - Tournaments (`src/services/tournaments.ts`): the weekend tournament counts all points scored on Saturday and Sunday; the weekly one counts the 5 best rounds of each day (Monday-Sunday). Scores are written when a round is saved and read live by `TournamentScreen`. Prizes (100/50/20 XP) still have to be paid by a scheduled Cloud Function (Blaze plan) that recomputes the ranking from `users/{uid}/results`.
 - After changing the rules in `firestore.rules`, publish them in the Firebase console.
+
+## Accesso con Google e Apple
+
+- **Google** (Android e iOS): usa `@react-native-google-signin/google-signin`, quindi **non funziona in Expo Go**: serve una build (`eas build --profile preview --platform android`). Variabile richiesta: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (ID client OAuth di tipo *Web* del progetto Firebase). Su Android serve anche l'impronta SHA-1 della build registrata in Firebase (Impostazioni progetto → app Android). In `app.json` va sostituito `iosUrlScheme` con lo schema dell'ID client iOS.
+- **Apple** (solo iOS): `expo-apple-authentication`; il pulsante compare solo se disponibile. Serve il provider Apple attivo in Firebase Authentication e la capability "Sign in with Apple" sull'App ID `com.kitkick.app`.
+- Un nuovo utente sceglie il nickname dopo l'accesso: il nome reale del provider non viene mai usato. Un ospite può collegare Google/Apple dal Profilo mantenendo progressi e UID.

@@ -14,7 +14,8 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.kitkick.app"
+      "bundleIdentifier": "com.kitkick.app",
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "com.kitkick.app",
@@ -22,6 +23,15 @@
         "foregroundImage": "./assets/brand/icon.png",
         "backgroundColor": "#0B1830"
       }
-    }
+    },
+    "plugins": [
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.SOSTITUISCI-CON-ID-CLIENT-IOS"
+        }
+      ],
+      "expo-apple-authentication"
+    ]
   }
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, Image, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
-import { collection, doc, getCountFromServer, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, getCountFromServer, getDoc, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 // Import each weight from its own folder so only these fonts are bundled.
@@ -19,6 +19,7 @@ import { getLocales } from 'expo-localization';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import appConfig from './app.json';
 import { auth, db } from './src/services/firebase';
+import { isSocialProfilePending } from './src/services/auth';
 import { ensureUserProfile, normalizeNickname, type UserProfile } from './src/services/userProfile';
 import HomeScreen from './src/screens/HomeScreen';
 import TournamentScreen from './src/screens/TournamentScreen';
@@ -98,7 +99,13 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
+    let firstEvent = true;
     const unsubscribe = onAuthStateChanged(auth, (user) => {
+      // Avvio a freddo con un account Google/Apple rimasto senza profilo (app chiusa prima di scegliere il nickname): si riparte dall'accesso.
+      if (firstEvent && user && !user.isAnonymous && !user.displayName) {
+        void getDoc(doc(db, 'users', user.uid)).then((snapshot) => { if (!snapshot.exists()) return signOut(auth); }).catch(() => undefined);
+      }
+      firstEvent = false;
       setAuthUser(user);
       setAuthReady(true);
       setScreen((current) => {
@@ -152,7 +159,7 @@ function AppContent() {
     }
 
     // Initialize/synchronize every signed-in profile, including accounts created before the leaderboard existed.
-    const shouldInitializeProfile = Boolean(authUser.displayName);
+    const shouldInitializeProfile = Boolean(authUser.displayName) && !isSocialProfilePending();
     const profileRef = doc(db, 'users', authUser.uid);
     const unsubscribe = onSnapshot(profileRef, (snapshot) => {
       if (!snapshot.exists()) {

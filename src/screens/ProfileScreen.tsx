@@ -15,7 +15,8 @@ import { formatNumber } from '../utils/format';
 import type { SupportedLocale } from '../i18n/locales';
 import { db } from '../services/firebase';
 import type { UserProfile } from '../services/userProfile';
-import { refreshEmailVerified, registerWithEmail, resendVerificationEmail } from '../services/auth';
+import { linkSocialToGuest, refreshEmailVerified, registerWithEmail, resendVerificationEmail } from '../services/auth';
+import { getAppleCredential, getGoogleCredential, isAppleAvailable, socialCopy } from '../services/socialAuth';
 import PasswordInput from '../components/PasswordInput';
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation';
 import CountryPicker from '../components/CountryPicker';
@@ -72,6 +73,8 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
   const [emailVerified, setEmailVerified] = useState(authUser.emailVerified);
   const [verifyBusy, setVerifyBusy] = useState(false);
+  const [appleAvailable, setAppleAvailable] = useState(false);
+  useEffect(() => { void isAppleAvailable().then(setAppleAvailable); }, []);
   const [verifyMessage, setVerifyMessage] = useState('');
 
   useEffect(() => {
@@ -172,6 +175,33 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
       setCountryError(message === 'country-already-set' ? labels.countryLocked : labels.countryError);
     } finally {
       setCountrySaving(false);
+    }
+  };
+
+  const submitSocialLink = async (kind: 'google' | 'apple') => {
+    setRegistrationError('');
+    if (!registrationNickname.trim()) {
+      setRegistrationError(labels.required);
+      return;
+    }
+    setRegistrationBusy(true);
+    try {
+      const credential = kind === 'google' ? await getGoogleCredential() : await getAppleCredential();
+      if (!credential) return;
+      await linkSocialToGuest(credential, registrationNickname, registrationCountryCode ?? userProfile?.countryCode ?? null);
+      setRegistrationSuccess(true);
+      setShowRegistration(false);
+    } catch (reason) {
+      const code = typeof reason === 'object' && reason !== null && 'code' in reason ? String((reason as { code: unknown }).code) : '';
+      const message = reason instanceof Error ? reason.message : '';
+      if (message === 'social-unavailable') setRegistrationError(socialCopy[locale].unavailable);
+      else if (message === 'nickname-already-taken') setRegistrationError(labels.nicknameTaken);
+      else if (message === 'nickname-invalid-length') setRegistrationError(labels.nicknameLength);
+      else if (code.includes('credential-already-in-use') || code.includes('email-already-in-use') || code.includes('account-exists-with-different-credential')) setRegistrationError(socialCopy[locale].exists);
+      else if (code.includes('network-request-failed')) setRegistrationError(labels.network);
+      else setRegistrationError(labels.generic);
+    } finally {
+      setRegistrationBusy(false);
     }
   };
 
@@ -331,6 +361,25 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
               {registrationBusy ? <ActivityIndicator color={kk.navyText} /> : <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(24), color: kk.navyText }}>{labels.linkAccount}</KText>}
             </LinearGradient>
           </Pressable>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: s(10), marginTop: s(14) }}>
+            <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(96,150,215,0.35)' }} />
+            <KText style={{ fontFamily: fonts.heavy, fontSize: s(13), letterSpacing: 1, color: '#8FB0D6' }}>{socialCopy[locale].or}</KText>
+            <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(96,150,215,0.35)' }} />
+          </View>
+          <Pressable disabled={registrationBusy} onPress={() => void submitSocialLink('google')} accessibilityRole="button" style={{ marginTop: s(12), opacity: registrationBusy ? 0.6 : 1 }}>
+            <View style={{ height: s(46), borderRadius: s(23), backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: s(10) }}>
+              <KText style={{ fontFamily: fonts.heavy, fontSize: s(22), color: '#4285F4' }}>G</KText>
+              <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), letterSpacing: 0.6, color: '#1F1F1F' }}>{socialCopy[locale].google}</KText>
+            </View>
+          </Pressable>
+          {appleAvailable ? (
+            <Pressable disabled={registrationBusy} onPress={() => void submitSocialLink('apple')} accessibilityRole="button" style={{ marginTop: s(10), opacity: registrationBusy ? 0.6 : 1 }}>
+              <View style={{ height: s(46), borderRadius: s(23), backgroundColor: '#000000', borderWidth: 1, borderColor: '#3A3A3A', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: s(10) }}>
+                <KText style={{ fontFamily: fonts.heavy, fontSize: s(22), color: '#FFFFFF' }}>{'\uF8FF'}</KText>
+                <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), letterSpacing: 0.6, color: '#FFFFFF' }}>{socialCopy[locale].apple}</KText>
+              </View>
+            </Pressable>
+          ) : null}
           <Pressable disabled={registrationBusy} onPress={() => { setShowRegistration(false); setRegistrationError(''); }} style={{ alignItems: 'center', paddingTop: s(12) }}>
             <KText style={{ fontFamily: fonts.bold, fontSize: s(16), color: '#55B8FF' }}>{labels.cancel}</KText>
           </Pressable>
