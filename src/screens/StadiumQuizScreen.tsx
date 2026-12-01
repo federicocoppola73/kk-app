@@ -8,6 +8,9 @@ import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
 import { useQuizExitConfirmation } from '../hooks/useQuizExitConfirmation';
 import { auth } from '../services/firebase';
+import { useChallengeRound } from '../hooks/useChallengeRound';
+import type { DailyTemplate } from '../data/challengeCatalog';
+import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
 import { stadiums, type Stadium } from '../data/stadiums';
 
@@ -16,7 +19,7 @@ const REVEAL_INTERVAL_MS = 4000;
 const POINTS_BY_CLUE = [200, 160, 120, 80, 40];
 
 type QuizQuestion = { stadium: Stadium; options: Stadium[] };
-type Props = { locale: SupportedLocale; onBack: () => void };
+type Props = { locale: SupportedLocale; onBack: () => void; daily?: DailyTemplate | null };
 type Clue = { icon: string; label: string; value: string };
 
 function shuffle<T>(items: T[]): T[] {
@@ -56,7 +59,8 @@ function getClues(stadium: Stadium, t: typeof translations.en, locale: Supported
   ];
 }
 
-export default function StadiumQuizScreen({ locale, onBack }: Props) {
+export default function StadiumQuizScreen({ locale, onBack, daily = null }: Props) {
+  const challenge = useChallengeRound(daily, locale);
   const t = translations[locale];
   const [questions, setQuestions] = useState<QuizQuestion[]>(createRound);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -93,7 +97,9 @@ export default function StadiumQuizScreen({ locale, onBack }: Props) {
       points: totalPoints,
       correctAnswers: correctCount,
       totalQuestions: questions.length,
-    }).catch((error) => {
+      hintsUsed: getRoundHints(),
+    }).then(() => challenge.settle(user.uid, { correctAnswers: correctCount, points: totalPoints }))
+    .catch((error) => {
       console.warn('Unable to save completed quiz result:', error);
       setSaveFailed(true);
       setSaveReason(String((error as { code?: string; message?: string })?.code ?? (error as Error)?.message ?? error));
@@ -122,6 +128,7 @@ export default function StadiumQuizScreen({ locale, onBack }: Props) {
     setCountdownKey((value) => value + 1);
     setQuestions(nextRound);
     resultIdRef.current = null;
+    challenge.reset();
     setQuestionIndex(0);
     setSelectedAnswer(null);
     setHiddenOptionIds([]);
@@ -165,7 +172,7 @@ export default function StadiumQuizScreen({ locale, onBack }: Props) {
             <AnswerGrid answers={question.options.filter((answer) => !hiddenOptionIds.includes(answer.id)).map((answer) => ({ id: answer.id, label: answer.name }))} selectedId={selectedAnswer} correctId={question.stadium.id} onSelect={setSelectedAnswer} />
           </>
         ) : (
-          <QuizResult saveFailedText={saveFailed ? `${kkCopy[locale].saveFailed} (${saveReason})` : null} title={t.resultTitle} scoreLabel={t.resultScore} correct={correctCount} total={ROUND_LENGTH} points={totalPoints} pointsLabel={t.pointsLabel} xp={calculateQuizXp(correctCount)} correctLabel={t.correctAnswers} playAgainLabel={t.playAgain} homeLabel={t.backHome} onPlayAgain={restart} onHome={handleBack} />
+          <QuizResult bonus={challenge.banner} saveFailedText={saveFailed ? `${kkCopy[locale].saveFailed} (${saveReason})` : null} title={t.resultTitle} scoreLabel={t.resultScore} correct={correctCount} total={ROUND_LENGTH} points={totalPoints} pointsLabel={t.pointsLabel} xp={calculateQuizXp(correctCount)} correctLabel={t.correctAnswers} playAgainLabel={t.playAgain} homeLabel={t.backHome} onPlayAgain={restart} onHome={handleBack} />
         )}
         {!showResult ? <DemoNotice text={t.stadiumDemoNotice} /> : null}
       </QuizFrame>

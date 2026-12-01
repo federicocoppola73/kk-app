@@ -93,15 +93,15 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, d
             <LinearGradient colors={['rgba(3,22,52,0.92)', 'rgba(3,22,52,0.6)', 'rgba(3,22,52,0)']} locations={[0, 0.5, 0.72]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
             <DailyBadge label={t.dailyBadge} width={216} height={43} fontSize={22} radius={s(17)} />
             <View style={{ paddingLeft: s(17), paddingTop: s(52), paddingBottom: s(8), paddingRight: s(160) }}>
-              <KText style={{ fontFamily: fonts.bold, fontSize: s(26), lineHeight: s(28), color: kk.white }}>{pickText(dailyChallenge.title, locale)}</KText>
-              {dailyChallenge.subtitle ? <KText style={{ fontFamily: fonts.semi, fontSize: s(15), lineHeight: s(19), color: kk.soft, marginTop: s(3) }}>{pickText(dailyChallenge.subtitle, locale)}</KText> : null}
+              <KText style={{ fontFamily: fonts.bold, fontSize: s(24), lineHeight: s(26), color: kk.white }}>{pickText(dailyChallenge.title, locale)}</KText>
+              {dailyChallenge.subtitle ? <KText numberOfLines={1} style={{ fontFamily: fonts.semi, fontSize: s(14), lineHeight: s(17), color: kk.soft, marginTop: s(2) }}>{pickText(dailyChallenge.subtitleShort ?? dailyChallenge.subtitle, locale)}</KText> : null}
               {dailyChallenge.rewardXp ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: s(4) }}>
                   <Star size={s(22)} />
                   <KText style={{ fontFamily: fonts.heavy, fontSize: s(26), color: kk.yellow, marginLeft: s(5) }}>+{dailyChallenge.rewardXp} XP</KText>
                 </View>
               ) : null}
-              {dailyDone ? <DoneButton label={t.dailyDone} width={218} height={53} fontSize={26} style={{ marginTop: s(8) }} /> : <PlayButton label={t.playNow} width={218} height={53} onPress={() => onPlayDaily(dailyChallenge.mode)} style={{ marginTop: s(8) }} />}
+              {dailyDone ? <DoneButton label={t.dailyDone} width={218} height={48} fontSize={26} style={{ marginTop: s(6) }} /> : <PlayButton label={t.playNow} width={218} height={48} onPress={() => onPlayDaily(dailyChallenge.mode)} style={{ marginTop: s(6) }} />}
             </View>
           </View>
         </LinearGradient>

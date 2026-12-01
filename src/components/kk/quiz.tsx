@@ -212,6 +212,8 @@ type ResultProps = {
   title: string; scoreLabel: string; correct: number; total: number;
   points: number; pointsLabel: string; xp: number; correctLabel: string;
   saveFailedText?: string | null;
+  /** Outcome of the daily challenge, when the round was played as one. */
+  bonus?: { ok: boolean; text: string } | null;
   playAgainLabel: string; homeLabel: string; onPlayAgain: () => void; onHome: () => void;
 };
 
@@ -229,6 +231,11 @@ export function QuizResult(p: ResultProps) {
           <KText numberOfLines={1} style={{ flexShrink: 0, marginLeft: s(6), marginBottom: s(6), fontFamily: fonts.condHeavy, fontSize: s(36), lineHeight: s(42), color: kk.white }}>{String(p.total)}</KText>
         </View>
       </KCard>
+      {p.bonus ? (
+        <KCard style={{ marginHorizontal: s(15), marginTop: s(10), paddingVertical: s(10), paddingHorizontal: s(14), alignItems: 'center', borderColor: p.bonus.ok ? 'rgba(110,230,100,0.8)' : 'rgba(255,210,31,0.6)' }}>
+          <KText style={{ textAlign: 'center', fontFamily: fonts.bold, fontSize: s(16), lineHeight: s(21), color: p.bonus.ok ? '#7BE86D' : kk.yellow }}>{p.bonus.text}</KText>
+        </KCard>
+      ) : null}
       <View style={{ flexDirection: 'row', marginHorizontal: s(15), marginTop: s(10) }}>
         <KCard style={{ flex: 1, marginRight: s(5), paddingVertical: s(10), alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}><Star size={s(26)} /><KText style={{ marginLeft: s(6), fontFamily: fonts.condHeavy, fontSize: s(34), color: kk.yellow }}>{p.points}</KText></View>

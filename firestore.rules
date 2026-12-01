@@ -13,11 +13,6 @@ service cloud.firestore {
           correctAnswers == 9 ? 40 : 50;
       }
 
-      // Bonus XP of the daily challenge (the result is stored with challenge == 'daily').
-      function dailyBonus(result) {
-        return result.get('challenge', '') == 'daily' ? 50 : 0;
-      }
-
       function nicknameReservationMatches() {
         let reservationPath = /databases/$(database)/documents/nicknames/$(request.resource.data.nicknameKey);
         return existsAfter(reservationPath)
@@ -41,7 +36,7 @@ service cloud.firestore {
           && result.correctAnswers >= 0
           && result.correctAnswers <= 10
           && request.resource.data.xp is int
-          && request.resource.data.xp == resource.data.xp + xpFor(result.correctAnswers) + dailyBonus(result)
+          && request.resource.data.xp == resource.data.xp + xpFor(result.correctAnswers)
           && request.resource.data.points is int
           && request.resource.data.points == resource.data.get('points', 0) + result.points
           && request.resource.data.level is int
@@ -71,6 +66,25 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['xp', 'level', 'updatedAt'])
           && request.resource.data.xp is int
           && request.resource.data.xp == resource.data.xp + dailyState.get('dailyXpAwarded', 0)
+          && request.resource.data.level is int
+          && request.resource.data.level >= 1
+          && request.resource.data.xp >= xpStart(request.resource.data.level)
+          && request.resource.data.xp < xpStart(request.resource.data.level + 1)
+          && request.resource.data.updatedAt == request.time;
+      }
+
+      // XP from a one-time bonus (daily challenge / weekly mission): users/{uid}/bonuses/{bonusId}
+      // is created in the same transaction and can never be written twice.
+      function validBonusAward() {
+        let bonusPath = /databases/$(database)/documents/users/$(userId)/bonuses/$(request.resource.data.lastAwardedBonusId);
+        return request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['xp', 'level', 'lastAwardedBonusId', 'updatedAt'])
+          && request.resource.data.lastAwardedBonusId is string
+          && request.resource.data.lastAwardedBonusId.size() > 0
+          && !exists(bonusPath)
+          && existsAfter(bonusPath)
+          && request.resource.data.xp is int
+          && request.resource.data.xp == resource.data.xp + getAfter(bonusPath).data.xp
           && request.resource.data.level is int
           && request.resource.data.level >= 1
           && request.resource.data.xp >= xpStart(request.resource.data.level)
@@ -176,6 +190,7 @@ service cloud.firestore {
         && (
           validDailyXpAward()
           || validXpAward()
+          || validBonusAward()
           || validPointsMigration()
           || validGuestNicknameChange()
           || validIdentityLock()
@@ -254,6 +269,27 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      match /bonuses/{bonusId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+
+        allow create: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['kind', 'xp', 'createdAt'])
+          && request.resource.data.keys().hasAll(['kind', 'xp', 'createdAt'])
+          && request.resource.data.xp is int
+          && request.resource.data.xp >= 1
+          && request.resource.data.xp <= 100
+          && request.resource.data.createdAt == request.time
+          && (
+            (request.resource.data.kind == 'daily'
+              && bonusId.matches('^daily_[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+            || (request.resource.data.kind == 'weekly'
+              && bonusId.matches('^weekly_[0-9]{4}-[0-9]{2}-[0-9]{2}_[a-z0-9-]+$'))
+          );
+
+        allow update, delete: if false;
+      }
+
       match /results/{resultId} {
         allow read: if request.auth != null && request.auth.uid == userId;
 
@@ -265,13 +301,12 @@ service cloud.firestore {
           ])
           && request.resource.data.keys().hasOnly([
             'mode', 'points', 'correctAnswers',
-            'totalQuestions', 'verification', 'completedAt', 'challenge'
+            'totalQuestions', 'verification', 'completedAt', 'hintsUsed'
           ])
-          && (!('challenge' in request.resource.data)
-            ? !resultId.matches('daily_.*')
-            : (request.resource.data.challenge == 'daily'
-              && request.resource.data.mode == 'player'
-              && resultId.matches('daily_[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+          && (!('hintsUsed' in request.resource.data)
+            || (request.resource.data.hintsUsed is int
+              && request.resource.data.hintsUsed >= 0
+              && request.resource.data.hintsUsed <= 50))
           && request.resource.data.mode in [
             'player', 'club', 'career', 'stadium'
           ]

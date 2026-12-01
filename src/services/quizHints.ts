@@ -22,9 +22,20 @@ export function subscribeHintInventory(onValue: (value: HintInventory) => void, 
   }, (error) => onError?.(error));
 }
 
+let hintsUsedInRound = 0;
+/** Hints used since the last reset; the quiz screens reset it when a round starts and save it with the result. */
+export const resetRoundHints = () => { hintsUsedInRound = 0; };
+export const getRoundHints = () => hintsUsedInRound;
+
 export async function consumeHint(kind: HintKind): Promise<boolean> {
   const uid = auth.currentUser?.uid;
   if (!uid) return false;
+  const consumed = await consumeHintTransaction(uid, kind);
+  if (consumed) hintsUsedInRound += 1;
+  return consumed;
+}
+
+function consumeHintTransaction(uid: string, kind: HintKind): Promise<boolean> {
   return runTransaction(db, async (transaction) => {
     const ref = inventoryRef(uid);
     const snapshot = await transaction.get(ref);
