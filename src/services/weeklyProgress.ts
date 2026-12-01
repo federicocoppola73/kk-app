@@ -16,13 +16,15 @@ export function startOfWeek(now: Date = new Date()): Date {
  * Live weekly counters derived from the user's saved quiz results (the same data as the Profile history).
  * Results still waiting for the server timestamp are counted as "now".
  */
-export function subscribeWeeklyStats(uid: string, onValue: (stats: WeeklyStats) => void, onError?: (error: Error) => void) {
+export function subscribeWeeklyStats(uid: string, onValue: (stats: WeeklyStats, dailyResultIds: string[]) => void, onError?: (error: Error) => void) {
   const since = startOfWeek().getTime();
   const resultsQuery = query(collection(db, 'users', uid, 'results'), orderBy('completedAt', 'desc'));
   return onSnapshot(resultsQuery, (snapshot) => {
     const stats: WeeklyStats = { ...EMPTY_WEEKLY_STATS };
+    const dailyIds: string[] = [];
     snapshot.docs.forEach((item) => {
       const data = item.data();
+      if (item.id.startsWith('daily_')) dailyIds.push(item.id);
       const completed = data.completedAt instanceof Timestamp ? data.completedAt.toDate().getTime() : Date.now();
       if (completed < since) return;
       const correct = typeof data.correctAnswers === 'number' ? data.correctAnswers : 0;
@@ -30,6 +32,6 @@ export function subscribeWeeklyStats(uid: string, onValue: (stats: WeeklyStats) 
       stats.correctAnswers += correct;
       if (data.mode === 'player') stats.playerCorrect += correct;
     });
-    onValue(stats);
+    onValue(stats, dailyIds);
   }, onError);
 }

@@ -13,6 +13,11 @@ service cloud.firestore {
           correctAnswers == 9 ? 40 : 50;
       }
 
+      // Bonus XP of the daily challenge (the result is stored with challenge == 'daily').
+      function dailyBonus(result) {
+        return result.get('challenge', '') == 'daily' ? 50 : 0;
+      }
+
       function nicknameReservationMatches() {
         let reservationPath = /databases/$(database)/documents/nicknames/$(request.resource.data.nicknameKey);
         return existsAfter(reservationPath)
@@ -36,7 +41,7 @@ service cloud.firestore {
           && result.correctAnswers >= 0
           && result.correctAnswers <= 10
           && request.resource.data.xp is int
-          && request.resource.data.xp == resource.data.xp + xpFor(result.correctAnswers)
+          && request.resource.data.xp == resource.data.xp + xpFor(result.correctAnswers) + dailyBonus(result)
           && request.resource.data.points is int
           && request.resource.data.points == resource.data.get('points', 0) + result.points
           && request.resource.data.level is int
@@ -260,8 +265,13 @@ service cloud.firestore {
           ])
           && request.resource.data.keys().hasOnly([
             'mode', 'points', 'correctAnswers',
-            'totalQuestions', 'verification', 'completedAt'
+            'totalQuestions', 'verification', 'completedAt', 'challenge'
           ])
+          && (!('challenge' in request.resource.data)
+            ? !resultId.matches('daily_.*')
+            : (request.resource.data.challenge == 'daily'
+              && request.resource.data.mode == 'player'
+              && resultId.matches('daily_[0-9]{4}-[0-9]{2}-[0-9]{2}')))
           && request.resource.data.mode in [
             'player', 'club', 'career', 'stadium'
           ]

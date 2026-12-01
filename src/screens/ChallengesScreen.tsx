@@ -7,7 +7,7 @@ import { kkCopy } from '../i18n/kkCopy';
 import { pickText, type DailyChallenge, type Mission, type MissionIcon, type QuizMode } from '../data/challenges';
 import KKScreen from '../components/kk/KKScreen';
 import { img } from '../components/kk/images';
-import { Art, DailyBadge, KText, PlayButton, ScreenHeaderBack, Star } from '../components/kk/parts';
+import { Art, DailyBadge, DoneButton, KText, PlayButton, ScreenHeaderBack, Star } from '../components/kk/parts';
 import type { TabKey } from '../components/kk/TabBar';
 
 type Props = {
@@ -17,6 +17,7 @@ type Props = {
   missions: Mission[];
   /** Show the "weekend tournament" banner. */
   showTournament?: boolean;
+  dailyDone?: boolean;
   onPlayDaily: (mode: QuizMode) => void;
   /** Called when a weekly mission is tapped. */
   onOpenMission: (mission: Mission) => void;
@@ -27,7 +28,7 @@ type Props = {
 
 const missionIcons: Record<MissionIcon, number> = { trophy: img.missionTrophy, scout: img.missionScout, fire: img.missionFire };
 
-export default function ChallengesScreen({ locale, dailyChallenge, missions, showTournament = true, onPlayDaily, onOpenMission, onBack, onOpenLeaderboard, onTabPress }: Props) {
+export default function ChallengesScreen({ locale, dailyChallenge, missions, showTournament = true, dailyDone = false, onPlayDaily, onOpenMission, onBack, onOpenLeaderboard, onTabPress }: Props) {
   const s = useS();
   const t = kkCopy[locale];
 
@@ -64,7 +65,7 @@ export default function ChallengesScreen({ locale, dailyChallenge, missions, sho
                   <KText style={{ fontFamily: fonts.heavy, fontSize: s(26), color: kk.yellow, marginLeft: s(4) }}>+{dailyChallenge.rewardXp} XP</KText>
                 </View>
               ) : null}
-              <PlayButton label={t.playNow} width={182} height={50} fontSize={26} onPress={() => onPlayDaily(dailyChallenge.mode)} style={{ marginTop: s(11) }} />
+              {dailyDone ? <DoneButton label={t.dailyDone} width={182} height={50} fontSize={24} style={{ marginTop: s(11) }} /> : <PlayButton label={t.playNow} width={182} height={50} fontSize={26} onPress={() => onPlayDaily(dailyChallenge.mode)} style={{ marginTop: s(11) }} />}
             </View>
           </View>
         </View>

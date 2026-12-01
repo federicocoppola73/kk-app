@@ -39,6 +39,7 @@ import StatisticsScreen from './src/screens/StatisticsScreen';
 import { EMPTY_WEEKLY_STATS, subscribeWeeklyStats, type WeeklyStats } from './src/services/weeklyProgress';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import { resolveLocale, type SupportedLocale } from './src/i18n/locales';
+import { dailyResultId, todayKey } from './src/services/dailyChallenge';
 import { claimDailyReward, type DailyRewardResult } from './src/services/dailyRewards';
 import DailyRewardModal from './src/components/DailyRewardModal';
 
@@ -74,6 +75,8 @@ function AppContent() {
   const [globalPointsRank, setGlobalPointsRank] = useState<number | null>(null);
   const [nationalPointsRank, setNationalPointsRank] = useState<number | null>(null);
   const [weeklyStats, setWeeklyStats] = useState<WeeklyStats>(EMPTY_WEEKLY_STATS);
+  const [dailyResultIds, setDailyResultIds] = useState<string[]>([]);
+  const [dailyRun, setDailyRun] = useState(false);
   const [leaderboardFrom, setLeaderboardFrom] = useState<'profile' | 'challenges'>('profile');
   const [leaderboardScope, setLeaderboardScope] = useState<'global' | 'national'>('global');
   const [leaderboardMetric, setLeaderboardMetric] = useState<'xp' | 'points'>('xp');
@@ -256,8 +259,8 @@ function AppContent() {
   }, [authUser?.uid, userProfile?.points, userProfile?.countryCode]);
 
   useEffect(() => {
-    if (!authUser) { setWeeklyStats(EMPTY_WEEKLY_STATS); return; }
-    return subscribeWeeklyStats(authUser.uid, setWeeklyStats, (error) => console.warn('Unable to load weekly progress:', error));
+    if (!authUser) { setWeeklyStats(EMPTY_WEEKLY_STATS); setDailyResultIds([]); return; }
+    return subscribeWeeklyStats(authUser.uid, (stats, dailyIds) => { setWeeklyStats(stats); setDailyResultIds(dailyIds); }, (error) => console.warn('Unable to load weekly progress:', error));
   }, [authUser?.uid]);
 
   useEffect(() => {
@@ -286,7 +289,14 @@ function AppContent() {
 
   const activeLocale = locale ?? resolveLocale(getLocales()[0]?.languageCode);
   const quizScreens: Record<QuizMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz' };
-  const startMode = (mode: QuizMode) => setScreen(quizScreens[mode]);
+  const startMode = (mode: QuizMode) => { setDailyRun(false); setScreen(quizScreens[mode]); };
+  const dailyDone = dailyResultIds.includes(dailyResultId(todayKey()));
+  const dailyChallenge = { ...SAMPLE_DAILY_CHALLENGE, progress: { current: dailyDone ? 1 : 0, total: 1 } };
+  const startDaily = () => {
+    if (dailyDone) return;
+    setDailyRun(true);
+    setScreen(quizScreens[SAMPLE_DAILY_CHALLENGE.mode]);
+  };
   const goTab = (tab: TabKey) => setScreen(tab);
   const openLeaderboard = (metric: 'xp' | 'points', scope: 'global' | 'national', from: 'profile' | 'challenges' = 'profile') => { setLeaderboardFrom(from); setLeaderboardMetric(metric); setLeaderboardScope(scope); setScreen('leaderboard'); };
 
@@ -318,7 +328,7 @@ function AppContent() {
     return <SettingsScreen locale={activeLocale} nickname={userProfile?.nickname ?? authUser.displayName ?? 'Player'} authUser={authUser} selectedLocale={locale} onChangeLocale={changeLocale} onBack={() => setScreen('home')} />;
   }
   if (screen === 'playerQuiz') {
-    return <QuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
+    return <QuizScreen locale={activeLocale} daily={dailyRun} onBack={() => { setDailyRun(false); setScreen('home'); }} />;
   }
   if (screen === 'clubQuiz') {
     return <ClubQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
@@ -330,14 +340,14 @@ function AppContent() {
     return <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
   }
   if (screen === 'challenges') {
-    return <ChallengesScreen locale={activeLocale} dailyChallenge={SAMPLE_DAILY_CHALLENGE} missions={SAMPLE_WEEKLY_MISSIONS.map((mission) => (mission.metric ? { ...mission, current: Math.min(mission.target, weeklyStats[mission.metric]) } : mission))} onPlayDaily={startMode} onOpenMission={(mission) => { if (mission.mode) startMode(mission.mode); else setScreen('play'); }} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global', 'challenges')} onTabPress={goTab} />;
+    return <ChallengesScreen locale={activeLocale} dailyChallenge={dailyChallenge} dailyDone={dailyDone} missions={SAMPLE_WEEKLY_MISSIONS.map((mission) => (mission.metric ? { ...mission, current: Math.min(mission.target, weeklyStats[mission.metric]) } : mission))} onPlayDaily={startDaily} onOpenMission={(mission) => { if (mission.mode) startMode(mission.mode); else setScreen('play'); }} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global', 'challenges')} onTabPress={goTab} />;
   }
   if (screen === 'play') {
     return <PlayScreen locale={activeLocale} hints={hints} onStartMode={startMode} onBack={() => setScreen('home')} onTabPress={goTab} />;
   }
   return (
     <>
-      <HomeScreen locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} hints={hints} dailyChallenge={SAMPLE_DAILY_CHALLENGE} onPlayDaily={startMode} onOpenSettings={() => setScreen('settings')} onTabPress={goTab} />
+      <HomeScreen locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} hints={hints} dailyChallenge={dailyChallenge} dailyDone={dailyDone} onPlayDaily={startDaily} onOpenSettings={() => setScreen('settings')} onTabPress={goTab} />
       {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
     </>
   );

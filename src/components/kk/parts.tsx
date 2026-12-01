@@ -44,6 +44,16 @@ export function Star({ size }: { size: number }) {
 }
 
 /** Green "SFIDA DEL GIORNO" badge, attached to the top-left corner of the daily card. */
+/** Replaces the PLAY button once the daily challenge has been completed. */
+export function DoneButton({ label, width, height = 54, fontSize = 24, style }: { label: string; width: number; height?: number; fontSize?: number; style?: StyleProp<ViewStyle> }) {
+  const s = useS();
+  return (
+    <View style={[{ width: s(width), height: s(height), borderRadius: s(height / 2), backgroundColor: 'rgba(70,215,57,0.18)', borderWidth: 1.5, borderColor: 'rgba(110,230,100,0.8)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }, style]}>
+      <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(fontSize), color: '#7BE86D', letterSpacing: 0.3 }}>✓  {label}</KText>
+    </View>
+  );
+}
+
 export function DailyBadge({ label, width, height, fontSize, radius }: { label: string; width: number; height: number; fontSize: number; radius: number }) {
   const s = useS();
   return (

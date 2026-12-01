@@ -7,6 +7,7 @@ import {
 import { db } from './firebase';
 import { syncLeaderboardEntry } from './userProfile';
 import { levelFromXp } from '../utils/level';
+import { DAILY_BONUS_XP } from './dailyChallenge';
 
 export type QuizMode = 'player' | 'club' | 'career' | 'stadium';
 
@@ -15,6 +16,8 @@ export type CompletedQuizResult = {
   points: number;
   correctAnswers: number;
   totalQuestions: number;
+  /** Set when the round was played as the daily challenge (adds DAILY_BONUS_XP, once per day). */
+  challenge?: 'daily';
 };
 
 export type RecordQuizResultOutcome = 'created' | 'already-exists';
@@ -66,7 +69,7 @@ export async function recordCompletedQuiz(
     throw new Error('A user ID and result ID are required.');
   }
 
-  const { mode, points, correctAnswers, totalQuestions } = result;
+  const { mode, points, correctAnswers, totalQuestions, challenge } = result;
 
   if (
     !['player', 'club', 'career', 'stadium'].includes(mode) ||
@@ -84,7 +87,7 @@ export async function recordCompletedQuiz(
 
   const resultRef = doc(db, 'users', uid, 'results', resultId);
   const profileRef = doc(db, 'users', uid);
-  const xpAwarded = calculateQuizXp(correctAnswers);
+  const xpAwarded = calculateQuizXp(correctAnswers) + (challenge === 'daily' ? DAILY_BONUS_XP : 0);
 
   return runTransaction(db, async (transaction) => {
     const existing = await transaction.get(resultRef);
@@ -109,6 +112,7 @@ export async function recordCompletedQuiz(
       correctAnswers,
       totalQuestions,
       verification: 'unverified',
+      ...(challenge === 'daily' ? { challenge } : {}),
       completedAt: serverTimestamp(),
     });
 

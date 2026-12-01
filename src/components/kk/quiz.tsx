@@ -95,19 +95,40 @@ export function ClueHeader({ left, points, pointsLabel }: { left: string; points
 
 export type ClueItem = { key: string; icon: string; label: string; value: string; revealed: boolean };
 
+/** Values longer than this are shown on their own full-width line (role, curiosity...), so they are never cut. */
+const LONG_CLUE_CHARS = 22;
+
 export function CluePanel({ clues }: { clues: ClueItem[] }) {
   const s = useS();
   return (
     <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(12), paddingVertical: s(4) }}>
-      {clues.map((clue, i) => (
-        <View key={clue.key} style={{ flexDirection: 'row', alignItems: 'center', minHeight: s(38), paddingVertical: s(4), borderBottomWidth: i === clues.length - 1 ? 0 : 1, borderBottomColor: 'rgba(120,170,230,0.16)' }}>
+      {clues.map((clue, i) => {
+        const stacked = clue.revealed && clue.value.length > LONG_CLUE_CHARS;
+        const iconBubble = (
           <View style={{ width: s(28), height: s(28), borderRadius: s(14), backgroundColor: '#0F3A6B', borderWidth: 1, borderColor: clue.revealed ? 'rgba(255,210,31,0.5)' : 'rgba(120,150,190,0.4)', alignItems: 'center', justifyContent: 'center', opacity: clue.revealed ? 1 : 0.6 }}>
             <KText style={{ fontSize: s(14) }}>{clue.revealed ? clue.icon : '🔒'}</KText>
           </View>
-          <KText numberOfLines={2} style={{ width: s(108), marginLeft: s(11), fontFamily: fonts.bold, fontSize: s(12), letterSpacing: 0.4, color: '#8FB0D6', textTransform: 'uppercase' }}>{clue.label}</KText>
-          <KText numberOfLines={2} style={{ flex: 1, textAlign: 'right', fontFamily: clue.revealed ? fonts.bold : fonts.semi, fontSize: s(17), letterSpacing: clue.revealed ? 0 : 3, color: clue.revealed ? kk.white : '#5F7FA6' }}>{clue.revealed ? clue.value : '● ● ● ●'}</KText>
-        </View>
-      ))}
+        );
+        const rowStyle = { minHeight: s(38), paddingVertical: s(5), borderBottomWidth: i === clues.length - 1 ? 0 : 1, borderBottomColor: 'rgba(120,170,230,0.16)' } as const;
+        if (stacked) {
+          return (
+            <View key={clue.key} style={rowStyle}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {iconBubble}
+                <KText numberOfLines={1} style={{ flex: 1, marginLeft: s(11), fontFamily: fonts.bold, fontSize: s(12), letterSpacing: 0.4, color: '#8FB0D6', textTransform: 'uppercase' }}>{clue.label}</KText>
+              </View>
+              <KText style={{ marginTop: s(4), marginLeft: s(39), fontFamily: fonts.bold, fontSize: s(15.5), lineHeight: s(20), color: kk.white }}>{clue.value}</KText>
+            </View>
+          );
+        }
+        return (
+          <View key={clue.key} style={[rowStyle, { flexDirection: 'row', alignItems: 'center' }]}>
+            {iconBubble}
+            <KText numberOfLines={2} style={{ width: s(108), marginLeft: s(11), fontFamily: fonts.bold, fontSize: s(12), letterSpacing: 0.4, color: '#8FB0D6', textTransform: 'uppercase' }}>{clue.label}</KText>
+            <KText numberOfLines={2} style={{ flex: 1, textAlign: 'right', fontFamily: clue.revealed ? fonts.bold : fonts.semi, fontSize: s(17), letterSpacing: clue.revealed ? 0 : 3, color: clue.revealed ? kk.white : '#5F7FA6' }}>{clue.revealed ? clue.value : '● ● ● ●'}</KText>
+          </View>
+        );
+      })}
     </KCard>
   );
 }

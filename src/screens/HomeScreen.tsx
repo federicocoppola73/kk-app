@@ -9,7 +9,7 @@ import { levelProgress } from '../utils/level';
 import { formatNumber } from '../utils/format';
 import KKScreen from '../components/kk/KKScreen';
 import { img } from '../components/kk/images';
-import { Art, Chevron, DailyBadge, KText, PlayButton, Star } from '../components/kk/parts';
+import { Art, Chevron, DailyBadge, DoneButton, KText, PlayButton, Star } from '../components/kk/parts';
 import type { TabKey } from '../components/kk/TabBar';
 import TodayModal from '../components/kk/TodayModal';
 
@@ -22,12 +22,14 @@ type Props = {
   hints: HintCounts;
   /** Null hides the daily-challenge card. */
   dailyChallenge: DailyChallenge | null;
+  /** True once today's daily challenge has been completed. */
+  dailyDone?: boolean;
   onPlayDaily: (mode: QuizMode) => void;
   onOpenSettings: () => void;
   onTabPress: (tab: TabKey) => void;
 };
 
-export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, onPlayDaily, onOpenSettings, onTabPress }: Props) {
+export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, dailyDone = false, onPlayDaily, onOpenSettings, onTabPress }: Props) {
   const s = useS();
   const [showToday, setShowToday] = useState(false);
   const t = kkCopy[locale];
@@ -99,7 +101,7 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, o
                   <KText style={{ fontFamily: fonts.heavy, fontSize: s(26), color: kk.yellow, marginLeft: s(5) }}>+{dailyChallenge.rewardXp} XP</KText>
                 </View>
               ) : null}
-              <PlayButton label={t.playNow} width={218} height={53} onPress={() => onPlayDaily(dailyChallenge.mode)} style={{ marginTop: s(8) }} />
+              {dailyDone ? <DoneButton label={t.dailyDone} width={218} height={53} fontSize={26} style={{ marginTop: s(8) }} /> : <PlayButton label={t.playNow} width={218} height={53} onPress={() => onPlayDaily(dailyChallenge.mode)} style={{ marginTop: s(8) }} />}
             </View>
           </View>
         </LinearGradient>

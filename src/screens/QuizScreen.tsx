@@ -8,6 +8,7 @@ import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
 import { useQuizExitConfirmation } from '../hooks/useQuizExitConfirmation';
 import { auth } from '../services/firebase';
+import { DAILY_BONUS_XP, dailyResultId } from '../services/dailyChallenge';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
 import { playerIdPlayers, type PlayerIdPlayer } from '../data/playerIdClues';
 
@@ -16,7 +17,7 @@ const REVEAL_INTERVAL_MS = 4000;
 const POINTS_BY_CLUE = [200, 160, 120, 80, 40];
 
 type QuizQuestion = { player: PlayerIdPlayer; options: PlayerIdPlayer[] };
-type Props = { locale: SupportedLocale; onBack: () => void };
+type Props = { locale: SupportedLocale; onBack: () => void; /** Round played as the daily challenge (bonus XP, once per day). */ daily?: boolean };
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -72,7 +73,8 @@ function getClues(player: PlayerIdPlayer, t: typeof translations.en, locale: Sup
   }));
 }
 
-export default function QuizScreen({ locale, onBack }: Props) {
+export default function QuizScreen({ locale, onBack, daily = false }: Props) {
+  const [isDaily, setIsDaily] = useState(daily);
   const t = translations[locale];
   const [questions, setQuestions] = useState<QuizQuestion[]>(createRound);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -101,7 +103,7 @@ export default function QuizScreen({ locale, onBack }: Props) {
       return;
     }
 
-    const resultId = resultIdRef.current ?? createQuizResultId(user.uid);
+    const resultId = resultIdRef.current ?? (isDaily ? dailyResultId() : createQuizResultId(user.uid));
     resultIdRef.current = resultId;
 
     void recordCompletedQuiz(user.uid, resultId, {
@@ -109,6 +111,7 @@ export default function QuizScreen({ locale, onBack }: Props) {
       points: totalPoints,
       correctAnswers: correctCount,
       totalQuestions: ROUND_LENGTH,
+      ...(isDaily ? { challenge: 'daily' as const } : {}),
     }).catch((error) => {
       console.warn('Unable to save completed quiz result:', error);
       setSaveFailed(true);
@@ -135,6 +138,7 @@ export default function QuizScreen({ locale, onBack }: Props) {
     setCountdownKey((value) => value + 1);
     setQuestions(createRound());
     resultIdRef.current = null;
+    setIsDaily(false);
     setQuestionIndex(0);
     setSelectedAnswer(null);
     setHiddenOptionIds([]);
@@ -176,7 +180,7 @@ export default function QuizScreen({ locale, onBack }: Props) {
             <AnswerGrid answers={question.options.filter((answer) => !hiddenOptionIds.includes(answer.id)).map((answer) => ({ id: answer.id, label: answer.displayName }))} selectedId={selectedAnswer} correctId={question.player.id} onSelect={setSelectedAnswer} />
           </>
         ) : (
-          <QuizResult saveFailedText={saveFailed ? `${kkCopy[locale].saveFailed} (${saveReason})` : null} title={t.resultTitle} scoreLabel={t.resultScore} correct={correctCount} total={ROUND_LENGTH} points={totalPoints} pointsLabel={t.pointsLabel} xp={calculateQuizXp(correctCount)} correctLabel={t.correctAnswers} playAgainLabel={t.playAgain} homeLabel={t.backHome} onPlayAgain={restart} onHome={handleBack} />
+          <QuizResult saveFailedText={saveFailed ? `${kkCopy[locale].saveFailed} (${saveReason})` : null} title={t.resultTitle} scoreLabel={t.resultScore} correct={correctCount} total={ROUND_LENGTH} points={totalPoints} pointsLabel={t.pointsLabel} xp={calculateQuizXp(correctCount) + (isDaily ? DAILY_BONUS_XP : 0)} correctLabel={t.correctAnswers} playAgainLabel={t.playAgain} homeLabel={t.backHome} onPlayAgain={restart} onHome={handleBack} />
         )}
         {!showResult ? <DemoNotice text={t.playerDemoNotice} /> : null}
       </QuizFrame>
