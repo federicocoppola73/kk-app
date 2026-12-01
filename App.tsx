@@ -300,7 +300,7 @@ function AppContent() {
     return <MatchHistoryScreen locale={activeLocale} authUser={authUser} onBack={() => setScreen('profile')} />;
   }
   if (screen === 'profile') {
-    return <ProfileScreen locale={activeLocale} authUser={authUser} userProfile={userProfile} onBack={() => setScreen('home')} onViewAllHistory={() => setScreen('matchHistory')} onViewStatistics={() => setScreen('statistics')} rank={globalRank} nationalRank={nationalRank} pointsGlobalRank={globalPointsRank} pointsNationalRank={nationalPointsRank} onOpenLeaderboard={openLeaderboard} onSignOut={() => { void signOut(auth).catch((error) => console.warn('Unable to sign out:', error)); }} />;
+    return <ProfileScreen locale={activeLocale} authUser={authUser} userProfile={userProfile} onBack={() => setScreen('home')} onTabPress={goTab} onViewAllHistory={() => setScreen('matchHistory')} onViewStatistics={() => setScreen('statistics')} rank={globalRank} nationalRank={nationalRank} pointsGlobalRank={globalPointsRank} pointsNationalRank={nationalPointsRank} onOpenLeaderboard={openLeaderboard} onSignOut={() => { void signOut(auth).catch((error) => console.warn('Unable to sign out:', error)); }} />;
   }
   if (screen === 'statistics') {
     return <StatisticsScreen locale={activeLocale} authUser={authUser} onBack={() => setScreen('profile')} />;

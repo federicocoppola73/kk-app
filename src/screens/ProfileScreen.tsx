@@ -1,8 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, TextInput, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { User } from 'firebase/auth';
 import { collection, onSnapshot, orderBy, query, Timestamp } from 'firebase/firestore';
-import { colors } from '../theme/colors';
+import { kk, fonts, useS } from '../theme/kk';
+import KKScreen from '../components/kk/KKScreen';
+import { KCard } from '../components/kk/quiz';
+import { KText, ScreenHeaderBack } from '../components/kk/parts';
+import { img } from '../components/kk/images';
+import type { TabKey } from '../components/kk/TabBar';
+import { kkCopy } from '../i18n/kkCopy';
+import { levelProgress } from '../utils/level';
+import { formatNumber } from '../utils/format';
 import type { SupportedLocale } from '../i18n/locales';
 import { db } from '../services/firebase';
 import type { UserProfile } from '../services/userProfile';
@@ -16,6 +25,7 @@ type Props = {
   authUser: User;
   userProfile: UserProfile | null;
   onBack: () => void;
+  onTabPress: (tab: TabKey) => void;
   onSignOut: () => void;
   onViewAllHistory: () => void;
   onViewStatistics: () => void;
@@ -43,7 +53,7 @@ const MODE_LABELS: Record<string, Record<SupportedLocale, string>> = {
   stadium:{it:'Stadium Quiz',en:'Stadium Quiz',es:'Quiz de estadios',fr:'Quiz des stades',de:'Stadion-Quiz'},
 };
 
-export default function ProfileScreen({ locale, authUser, userProfile, onBack, onSignOut, onViewAllHistory, onViewStatistics, rank, nationalRank, pointsGlobalRank, pointsNationalRank, onOpenLeaderboard }: Props) {
+export default function ProfileScreen({ locale, authUser, userProfile, onBack, onTabPress, onSignOut, onViewAllHistory, onViewStatistics, rank, nationalRank, pointsGlobalRank, pointsNationalRank, onOpenLeaderboard }: Props) {
   const [results, setResults] = useState<MatchResult[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState(false);
@@ -156,233 +166,174 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
     }
   };
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="light-content" />
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <Pressable onPress={onBack} style={styles.back}>
-          <Text style={styles.backText}>‹  {labels.back}</Text>
+  const s = useS();
+  const k = kkCopy[locale];
+  const { shownLevel, maxLevel, fraction } = levelProgress(userProfile?.xp ?? null, userProfile?.level ?? null);
+  const num = (n: number) => formatNumber(n, locale);
+  const rankText = (value: number | null) => (value === null ? '—' : `#${value}`);
+
+  const SectionTitle = ({ icon, text, action }: { icon?: number; text: string; action?: { label: string; onPress: () => void } }) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: s(13), marginTop: s(16), marginBottom: s(8) }}>
+      {icon ? <Image source={icon} resizeMode="contain" style={{ width: s(26), height: s(26), marginRight: s(9) }} /> : null}
+      <KText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ flex: 1, fontFamily: fonts.condHeavyItalic, fontSize: s(24), color: kk.white, textTransform: 'uppercase' }}>{text}</KText>
+      {action ? (
+        <Pressable onPress={action.onPress} hitSlop={8}>
+          <KText style={{ fontFamily: fonts.heavy, fontSize: s(14), letterSpacing: 0.8, color: '#55B8FF', textTransform: 'uppercase' }}>{action.label}</KText>
         </Pressable>
+      ) : null}
+    </View>
+  );
+  const Tile = ({ value, label, onPress }: { value: string; label: string; onPress?: () => void }) => (
+    <Pressable disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} style={{ flex: 1 }}>
+      <KCard style={{ paddingVertical: s(9), paddingHorizontal: s(6), alignItems: 'center' }}>
+        <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(30), lineHeight: s(32), color: kk.yellow }}>{value}</KText>
+        <KText numberOfLines={2} style={{ fontFamily: fonts.heavy, fontSize: s(12), letterSpacing: 0.6, color: '#8FB0D6', marginTop: s(2), textAlign: 'center', textTransform: 'uppercase' }}>{label}</KText>
+      </KCard>
+    </Pressable>
+  );
+  const Row = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: 'row', marginHorizontal: s(15), columnGap: s(8), marginBottom: s(8) }}>{children}</View>;
+  const fieldLabel = { fontFamily: fonts.heavy, fontSize: s(13), letterSpacing: 0.8, color: '#8FB0D6', marginTop: s(10), marginBottom: s(4), textTransform: 'uppercase' as const };
+  const inputStyle = { height: s(44), borderRadius: s(14), borderWidth: 1, borderColor: 'rgba(96,150,215,0.45)', backgroundColor: 'rgba(4,28,60,0.8)', paddingHorizontal: s(14), color: kk.white, fontFamily: fonts.semi, fontSize: s(16) };
+  const modeArt = (mode: string) => (mode === 'player' ? img.modePlayer : mode === 'club' ? img.modeClub : mode === 'stadium' ? img.modeStadium : img.modeCareer);
+  const errorStyle = { fontFamily: fonts.bold, fontSize: s(14), color: '#FF6A5F', marginTop: s(8) };
+  const hintStyle = { fontFamily: fonts.semi, fontSize: s(13), lineHeight: s(17), color: '#8FB0D6', marginTop: s(6) };
 
-        <Text style={styles.eyebrow}>KIT & KICK</Text>
-        <Text style={styles.title}>{labels.title}</Text>
+  return (
+    <KKScreen locale={locale} activeTab="profile" onTabPress={onTabPress}>
+      <View style={{ height: s(50), flexDirection: 'row', alignItems: 'center', paddingHorizontal: s(10), marginTop: s(2) }}>
+        <ScreenHeaderBack onPress={onBack} label={labels.back} />
+        <KText style={{ flex: 1, textAlign: 'center', fontFamily: fonts.condHeavyItalic, fontSize: s(29), color: kk.white, textTransform: 'uppercase' }}>{labels.title}</KText>
+        <View style={{ width: s(40) }} />
+      </View>
 
-        <View style={styles.identityCard}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{nickname.slice(0, 1).toUpperCase()}</Text>
+      <KCard style={{ marginHorizontal: s(15), marginTop: s(6), padding: s(14), flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ width: s(74), height: s(74), borderRadius: s(37), borderWidth: 3, borderColor: kk.yellow, backgroundColor: '#134C8E', alignItems: 'center', justifyContent: 'center' }}>
+          <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(38), color: kk.white }}>{nickname.slice(0, 1).toUpperCase()}</KText>
+        </View>
+        <View style={{ flex: 1, marginLeft: s(14) }}>
+          <KText numberOfLines={1} style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(30), lineHeight: s(32), color: kk.white }}>{nickname}</KText>
+          <KText numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: s(14), color: '#8FB0D6', marginTop: s(2) }}>
+            {userProfile?.countryCode ? `${getCountryName(userProfile.countryCode, locale)} · ` : ''}{authUser.isAnonymous ? labels.guest : labels.registered}
+          </KText>
+          {!!email && <KText numberOfLines={1} style={{ fontFamily: fonts.semi, fontSize: s(13), color: '#8FB0D6' }}>{email}</KText>}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: s(6) }}>
+            <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), color: kk.white }}>{k.level} {shownLevel} {k.levelOf} {maxLevel}</KText>
+            <KText style={{ fontFamily: fonts.bold, fontSize: s(14), color: '#8FB0D6' }}>{userProfile ? `${num(userProfile.xp)} XP` : '—'}</KText>
           </View>
-          <View style={styles.identityCopy}>
-            <Text style={styles.nickname}>{nickname}</Text>
-            <Text style={styles.accountType}>{authUser.isAnonymous ? labels.guest : labels.registered}</Text>
-            {!!email && <Text style={styles.email}>{email}</Text>}
+          <View style={{ height: s(9), borderRadius: s(5), backgroundColor: kk.track, overflow: 'hidden', marginTop: s(5) }}>
+            <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ width: `${fraction * 100}%`, height: '100%', borderRadius: s(5) }} />
           </View>
         </View>
+      </KCard>
 
-        <Text style={styles.section}>{labels.nationalitySaved}</Text>
-        <View style={styles.infoCard}>
-          {userProfile?.countryCode ? (
-            <Text style={styles.infoText}>{getCountryName(userProfile.countryCode, locale)}</Text>
-          ) : (
+      {authUser.isAnonymous && !showRegistration && !registrationSuccess ? (
+        <KCard style={{ marginHorizontal: s(15), marginTop: s(10), padding: s(12), flexDirection: 'row', alignItems: 'center', borderColor: 'rgba(255,210,31,0.6)' }}>
+          <View style={{ flex: 1, paddingRight: s(10) }}>
+            <KText numberOfLines={3} style={{ fontFamily: fonts.heavy, fontSize: s(16), lineHeight: s(19), color: kk.white, textTransform: 'uppercase' }}>{labels.createAccount}</KText>
+          </View>
+          <Pressable onPress={() => { setRegistrationError(''); setShowRegistration(true); }} accessibilityRole="button">
+            <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ height: s(36), paddingHorizontal: s(16), borderRadius: s(18), alignItems: 'center', justifyContent: 'center' }}>
+              <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(19), color: kk.navyText }}>{labels.linkAccount}</KText>
+            </LinearGradient>
+          </Pressable>
+        </KCard>
+      ) : null}
+      {registrationSuccess ? <KText style={{ marginHorizontal: s(15), marginTop: s(10), fontFamily: fonts.bold, fontSize: s(15), color: kk.green }}>{labels.linked}</KText> : null}
+      {authUser.isAnonymous && showRegistration ? (
+        <KCard style={{ marginHorizontal: s(15), marginTop: s(10), padding: s(14) }}>
+          <KText style={hintStyle}>{labels.guestInfo}</KText>
+          <KText style={fieldLabel}>{labels.nicknameLabel}</KText>
+          <TextInput value={registrationNickname} onChangeText={setRegistrationNickname} placeholder={labels.nicknameLabel} placeholderTextColor="#7186A1" autoCapitalize="words" maxLength={24} style={inputStyle} />
+          {!userProfile?.countryCode && (
             <>
-              <Text style={styles.hint}>{labels.chooseCountry}</Text>
-              <CountryPicker locale={locale} value={null} onChange={(code) => void saveCountry(code)} />
-              {countrySaving && <ActivityIndicator color={colors.gold} style={{ marginTop: 10 }} />}
-              {!!countryError && <Text style={styles.error}>{countryError}</Text>}
+              <KText style={fieldLabel}>{labels.nationalityLabel}</KText>
+              <CountryPicker locale={locale} value={registrationCountryCode} onChange={setRegistrationCountryCode} />
             </>
           )}
-        </View>
+          <KText style={fieldLabel}>{labels.emailLabel}</KText>
+          <TextInput value={registrationEmail} onChangeText={setRegistrationEmail} placeholder="name@example.com" placeholderTextColor="#7186A1" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={inputStyle} />
+          <KText style={fieldLabel}>{labels.passwordLabel}</KText>
+          <TextInput value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry style={inputStyle} />
+          <KText style={fieldLabel}>{labels.confirmLabel}</KText>
+          <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry style={inputStyle} />
+          <Pressable disabled={registrationBusy} onPress={() => void submitRegistration()} accessibilityRole="button" style={{ marginTop: s(14), opacity: registrationBusy ? 0.6 : 1 }}>
+            <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ height: s(48), borderRadius: s(24), alignItems: 'center', justifyContent: 'center' }}>
+              {registrationBusy ? <ActivityIndicator color={kk.navyText} /> : <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(24), color: kk.navyText }}>{labels.linkAccount}</KText>}
+            </LinearGradient>
+          </Pressable>
+          <Pressable disabled={registrationBusy} onPress={() => { setShowRegistration(false); setRegistrationError(''); }} style={{ alignItems: 'center', paddingTop: s(12) }}>
+            <KText style={{ fontFamily: fonts.bold, fontSize: s(16), color: '#55B8FF' }}>{labels.cancel}</KText>
+          </Pressable>
+        </KCard>
+      ) : null}
+      {!!registrationError && <KText accessibilityRole="alert" style={[errorStyle, { marginHorizontal: s(15) }]}>{registrationError}</KText>}
 
-        <Text style={styles.section}>{labels.progression}</Text>
-        <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{userProfile?.xp.toLocaleString() ?? '—'}</Text>
-            <Text style={styles.statLabel}>{labels.xp}</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{userProfile?.level ?? '—'}</Text>
-            <Text style={styles.statLabel}>{labels.level}</Text>
-          </View>
-        </View>
-        <View style={styles.pointsTotalCard}>
-          <Text style={styles.statLabel}>{labels.points}</Text>
-          <Text style={styles.statValue}>{totalPoints.toLocaleString()}</Text>
-        </View>
+      {!userProfile?.countryCode ? (
+        <>
+          <SectionTitle text={labels.nationalitySaved} />
+          <KCard style={{ marginHorizontal: s(15), padding: s(12) }}>
+            <KText style={hintStyle}>{labels.chooseCountry}</KText>
+            <View style={{ marginTop: s(8) }}><CountryPicker locale={locale} value={null} onChange={(code) => void saveCountry(code)} /></View>
+            {countrySaving && <ActivityIndicator color={kk.yellow} style={{ marginTop: s(10) }} />}
+            {!!countryError && <KText style={errorStyle}>{countryError}</KText>}
+          </KCard>
+        </>
+      ) : null}
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.section}>{labels.statistics}</Text>
-          <Pressable onPress={onViewStatistics} style={styles.viewAllButton}>
-            <Text style={styles.viewAllText}>{labels.details + '  ›'}</Text>
-          </Pressable>
-        </View>
-        <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{results.length}</Text>
-            <Text style={styles.statLabel}>{labels.matches}</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{totalCorrectAnswers.toLocaleString()}</Text>
-            <Text style={styles.statLabel}>{labels.correctAnswers}</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{accuracy}%</Text>
-            <Text style={styles.statLabel}>{labels.accuracy}</Text>
-          </View>
-        </View>
-        <View style={styles.rankGrid}>
-          <Pressable onPress={() => onOpenLeaderboard('xp', 'global')} style={styles.rankCard} accessibilityRole="button">
-            <Text style={styles.statValue}>{rank === null ? '—' : `#${rank}`}</Text>
-            <Text style={styles.statLabel}>XP · {labels.global}  ›</Text>
-          </Pressable>
-          <Pressable onPress={() => onOpenLeaderboard('xp', 'national')} style={styles.rankCard} accessibilityRole="button">
-            <Text style={styles.statValue}>{nationalRank === null ? '—' : `#${nationalRank}`}</Text>
-            <Text style={styles.statLabel}>XP · {labels.national}  ›</Text>
-          </Pressable>
-          <Pressable onPress={() => onOpenLeaderboard('points', 'global')} style={styles.rankCard} accessibilityRole="button">
-            <Text style={styles.statValue}>{pointsGlobalRank === null ? '—' : `#${pointsGlobalRank}`}</Text>
-            <Text style={styles.statLabel}>{labels.points} · {labels.global}  ›</Text>
-          </Pressable>
-          <Pressable onPress={() => onOpenLeaderboard('points', 'national')} style={styles.rankCard} accessibilityRole="button">
-            <Text style={styles.statValue}>{pointsNationalRank === null ? '—' : `#${pointsNationalRank}`}</Text>
-            <Text style={styles.statLabel}>{labels.points} · {labels.national}  ›</Text>
-          </Pressable>
-        </View>
+      <SectionTitle icon={img.iconStar} text={labels.statistics} action={{ label: labels.details, onPress: onViewStatistics }} />
+      <Row>
+        <Tile value={num(totalPoints)} label={labels.points} />
+        <Tile value={String(results.length)} label={labels.matches} />
+        <Tile value={`${accuracy}%`} label={labels.accuracy} />
+      </Row>
+      <Row>
+        <Tile value={rankText(rank)} label={`XP · ${labels.global}`} onPress={() => onOpenLeaderboard('xp', 'global')} />
+        <Tile value={rankText(nationalRank)} label={`XP · ${labels.national}`} onPress={() => onOpenLeaderboard('xp', 'national')} />
+      </Row>
+      <Row>
+        <Tile value={rankText(pointsGlobalRank)} label={`${labels.points} · ${labels.global}`} onPress={() => onOpenLeaderboard('points', 'global')} />
+        <Tile value={rankText(pointsNationalRank)} label={`${labels.points} · ${labels.national}`} onPress={() => onOpenLeaderboard('points', 'national')} />
+      </Row>
 
-        <Text style={styles.section}>{labels.history}</Text>
-        {historyLoading ? (
-          <View style={styles.infoCard}><Text style={styles.infoText}>{labels.loading}</Text></View>
-        ) : historyError ? (
-          <View style={styles.infoCard}><Text style={styles.infoText}>{labels.loadError}</Text></View>
-        ) : results.length === 0 ? (
-          <View style={styles.infoCard}><Text style={styles.infoText}>{labels.empty}</Text></View>
-        ) : (
-          results.slice(0, 5).map((result) => (
-            <View key={result.id} style={styles.matchCard}>
-              <View style={styles.matchTop}>
-                <Text style={styles.matchMode}>{modeName(result.mode)}</Text>
-                <Text style={styles.matchPoints}>{result.points} {labels.pointsUnit}</Text>
+      <SectionTitle icon={img.iconClock} text={labels.history.split(/\s[-–•]\s/)[0]} action={!historyLoading && !historyError && results.length > 5 ? { label: labels.viewAll, onPress: onViewAllHistory } : undefined} />
+      {historyLoading || historyError || results.length === 0 ? (
+        <KCard style={{ marginHorizontal: s(15), padding: s(14) }}>
+          <KText style={{ fontFamily: fonts.semi, fontSize: s(15), color: '#8FB0D6' }}>{historyLoading ? labels.loading : historyError ? labels.loadError : labels.empty}</KText>
+        </KCard>
+      ) : (
+        <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(14), paddingVertical: s(2) }}>
+          {results.slice(0, 5).map((result, index, list) => (
+            <View key={result.id} style={{ flexDirection: 'row', alignItems: 'center', minHeight: s(48), borderBottomWidth: index === list.length - 1 ? 0 : 1, borderBottomColor: 'rgba(120,170,230,0.16)' }}>
+              <Image source={modeArt(result.mode)} resizeMode="cover" style={{ width: s(30), height: s(30), borderRadius: s(9) }} />
+              <View style={{ flex: 1, marginLeft: s(10) }}>
+                <KText numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: s(16), color: kk.white }}>{modeName(result.mode)}</KText>
+                <KText numberOfLines={1} style={{ fontFamily: fonts.semi, fontSize: s(13), color: '#8FB0D6' }}>
+                  {result.correctAnswers}/{result.totalQuestions} {labels.correct}{result.completedAt ? `  ·  ${result.completedAt.toLocaleDateString(locale === 'en' ? 'en-GB' : locale)}` : ''}
+                </KText>
               </View>
-              <Text style={styles.matchMeta}>
-                {result.correctAnswers}/{result.totalQuestions} {labels.correct}
-                {result.completedAt ? `  ·  ${result.completedAt.toLocaleDateString(locale === 'en' ? 'en-GB' : locale)}` : ''}
-              </Text>
-              <Text style={styles.verification}>{labels.unverified}</Text>
+              <KText style={{ fontFamily: fonts.heavy, fontSize: s(16), color: kk.yellow }}>{num(result.points)} {labels.pointsUnit}</KText>
             </View>
-          ))
-        )}
-        {!historyLoading && !historyError && results.length > 5 && (
-          <Pressable onPress={onViewAllHistory} style={styles.viewAllButton}>
-            <Text style={styles.viewAllText}>{labels.viewAll}  ›</Text>
-          </Pressable>
-        )}
+          ))}
+        </KCard>
+      )}
 
-        <Text style={styles.section}>{labels.account}</Text>
-        <View style={styles.infoCard}>
-          <Text style={styles.infoText}>{authUser.isAnonymous ? labels.guest : labels.registered}</Text>
-          {!!email && <Text style={styles.email}>{email}</Text>}
-          {authUser.isAnonymous && (
-            <>
-              <Text style={styles.hint}>{labels.guestInfo}</Text>
-              {registrationSuccess ? (
-                <Text style={styles.success}>{labels.linked}</Text>
-              ) : !showRegistration ? (
-                <Pressable onPress={() => { setRegistrationError(''); setShowRegistration(true); }} style={styles.createAccountButton}>
-                  <Text style={styles.createAccountText}>{labels.createAccount}</Text>
-                </Pressable>
-              ) : (
-                <View style={styles.registrationForm}>
-                  <Text style={styles.fieldLabel}>{labels.nicknameLabel}</Text>
-                  <TextInput value={registrationNickname} onChangeText={setRegistrationNickname} placeholder={labels.nicknameLabel} placeholderTextColor="#7186A1" autoCapitalize="words" maxLength={24} style={styles.input} />
-                  {!userProfile?.countryCode && (
-                    <>
-                      <Text style={styles.fieldLabel}>{labels.nationalityLabel}</Text>
-                      <CountryPicker locale={locale} value={registrationCountryCode} onChange={setRegistrationCountryCode} />
-                    </>
-                  )}
-                  <Text style={styles.fieldLabel}>{labels.emailLabel}</Text>
-                  <TextInput value={registrationEmail} onChangeText={setRegistrationEmail} placeholder="name@example.com" placeholderTextColor="#7186A1" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={styles.input} />
-                  <Text style={styles.fieldLabel}>{labels.passwordLabel}</Text>
-                  <TextInput value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry style={styles.input} />
-                  <Text style={styles.fieldLabel}>{labels.confirmLabel}</Text>
-                  <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry style={styles.input} />
-                  <Pressable disabled={registrationBusy} onPress={() => void submitRegistration()} style={[styles.createAccountButton, registrationBusy && styles.disabled]}>
-                    {registrationBusy ? <ActivityIndicator color={colors.midnightNavy} /> : <Text style={styles.createAccountText}>{labels.linkAccount}</Text>}
-                  </Pressable>
-                  <Pressable disabled={registrationBusy} onPress={() => { setShowRegistration(false); setRegistrationError(''); }} style={styles.cancelButton}>
-                    <Text style={styles.cancelText}>{labels.cancel}</Text>
-                  </Pressable>
-                </View>
-              )}
-              {!!registrationError && <Text accessibilityRole="alert" style={styles.error}>{registrationError}</Text>}
-              <Text style={styles.hint}>{labels.signOutHint}</Text>
-            </>
-          )}
-          <Pressable
-            onPress={() => Alert.alert(
-              labels.signOutConfirmTitle,
-              authUser.isAnonymous ? labels.guestSignOutConfirmMessage : labels.signOutConfirmMessage,
-              [
-                { text: labels.cancel, style: 'cancel' },
-                { text: labels.confirmSignOut, style: 'destructive', onPress: onSignOut },
-              ],
-              { cancelable: true },
-            )}
-            style={styles.signOutButton}
-          >
-            <Text style={styles.signOutText}>{labels.signOut}</Text>
-          </Pressable>
-        </View>
-
-        <Text style={styles.footer}>{labels.footer}</Text>
-      </ScrollView>
-    </SafeAreaView>
+      <Pressable
+        onPress={() => Alert.alert(
+          labels.signOutConfirmTitle,
+          authUser.isAnonymous ? labels.guestSignOutConfirmMessage : labels.signOutConfirmMessage,
+          [
+            { text: labels.cancel, style: 'cancel' },
+            { text: labels.confirmSignOut, style: 'destructive', onPress: onSignOut },
+          ],
+          { cancelable: true },
+        )}
+        accessibilityRole="button"
+        style={{ alignItems: 'center', paddingTop: s(20), paddingBottom: s(6) }}
+      >
+        <KText style={{ fontFamily: fonts.bold, fontSize: s(17), color: '#FF6A5F', textTransform: 'uppercase' }}>{labels.signOut}</KText>
+      </Pressable>
+      {authUser.isAnonymous ? <KText style={[hintStyle, { textAlign: 'center', marginHorizontal: s(24) }]}>{labels.signOutHint}</KText> : null}
+      <KText style={[hintStyle, { textAlign: 'center', marginHorizontal: s(24), marginTop: s(10), color: '#7186A1' }]}>{labels.footer}</KText>
+    </KKScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.midnightNavy },
-  container: { flexGrow: 1, padding: 22, paddingTop: (StatusBar.currentHeight ?? 0) + 12, paddingBottom: 56 },
-  back: { alignSelf: 'flex-start', paddingVertical: 8, marginBottom: 24 },
-  backText: { color: colors.iceBlue, fontSize: 14, fontWeight: '800' },
-  eyebrow: { color: colors.iceBlue, fontSize: 10, fontWeight: '900', letterSpacing: 2 },
-  title: { color: colors.white, fontSize: 30, fontWeight: '900', marginTop: 6, marginBottom: 22 },
-  identityCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 16, backgroundColor: '#102746', borderWidth: 1, borderColor: '#294968', marginBottom: 26 },
-  avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.electricBlue, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: colors.white, fontSize: 25, fontWeight: '900' },
-  identityCopy: { flex: 1 },
-  nickname: { color: colors.white, fontSize: 18, fontWeight: '900' },
-  accountType: { color: colors.iceBlue, fontSize: 11, fontWeight: '800', marginTop: 4 },
-  email: { color: colors.muted, fontSize: 11, marginTop: 5 },
-  section: { color: colors.gold, fontSize: 12, fontWeight: '900', letterSpacing: 1, marginBottom: 10, marginTop: 4 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 10 },
-  rankGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 24 },
-  rankCard: { flexBasis: '47%', flexGrow: 1, minHeight: 94, aspectRatio: 1.55, borderRadius: 13, padding: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: '#294968', justifyContent: 'center' },
-  pointsTotalCard: { minHeight: 66, borderRadius: 13, paddingHorizontal: 15, paddingVertical: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: '#294968', marginBottom: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  statCard: { flexGrow: 1, flexBasis: '30%', minHeight: 82, borderRadius: 13, padding: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: '#294968', justifyContent: 'center' },
-  statValue: { color: colors.white, fontSize: 23, fontWeight: '900' },
-  statLabel: { color: colors.muted, fontSize: 9, fontWeight: '800', letterSpacing: 0.6, marginTop: 6 },
-  infoCard: { padding: 15, borderRadius: 14, backgroundColor: '#102746', borderWidth: 1, borderColor: '#294968', marginBottom: 12 },
-  viewAllButton: { alignSelf: 'flex-end', paddingVertical: 10, paddingHorizontal: 4, marginBottom: 22 },
-  viewAllText: { color: colors.iceBlue, fontSize: 11, fontWeight: '900', letterSpacing: 0.8 },
-  matchCard: { padding: 14, borderRadius: 14, backgroundColor: '#102746', borderWidth: 1, borderColor: '#294968', marginBottom: 9 },
-  matchTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  matchMode: { color: colors.white, fontSize: 13, fontWeight: '900' },
-  matchPoints: { color: colors.gold, fontSize: 14, fontWeight: '900' },
-  matchMeta: { color: colors.muted, fontSize: 11, marginTop: 7 },
-  verification: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 0.8, marginTop: 8 },
-  infoText: { color: colors.white, fontSize: 12, lineHeight: 18 },
-  hint: { color: colors.muted, fontSize: 10, lineHeight: 15, marginTop: 10 },
-  createAccountButton: { minHeight: 48, borderRadius: 12, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 12 },
-  createAccountText: { color: colors.midnightNavy, fontSize: 11, fontWeight: '900', letterSpacing: 0.4, textAlign: 'center' },
-  registrationForm: { gap: 8, marginTop: 12 },
-  fieldLabel: { color: colors.gold, fontSize: 10, fontWeight: '900', letterSpacing: 1, marginTop: 4 },
-  input: { minHeight: 47, borderRadius: 12, borderWidth: 1, borderColor: '#294968', backgroundColor: colors.surface, color: colors.white, paddingHorizontal: 14, fontSize: 14 },
-  cancelButton: { alignItems: 'center', paddingVertical: 10 },
-  cancelText: { color: colors.iceBlue, fontSize: 12, fontWeight: '700' },
-  success: { color: '#91E3B0', fontSize: 12, lineHeight: 18, marginTop: 12 },
-  error: { color: '#7A3212', backgroundColor: '#FFF0D6', borderWidth: 1, borderColor: '#E8B96A', borderRadius: 10, padding: 11, fontSize: 12, fontWeight: '700', textAlign: 'center', marginTop: 12 },
-  disabled: { opacity: 0.6 },
-  signOutButton: { minHeight: 46, borderRadius: 11, borderWidth: 1, borderColor: '#A84D5B', alignItems: 'center', justifyContent: 'center', marginTop: 14 },
-  signOutText: { color: '#FF9BA5', fontSize: 11, fontWeight: '900', letterSpacing: 0.6 },
-  footer: { color: colors.iceBlue, fontSize: 9, fontWeight: '900', letterSpacing: 1.2, textAlign: 'center', marginTop: 8, paddingTop: 20 },
-});

@@ -50,3 +50,5 @@ Useful commands:
 
 ## Current status
 Home, Sfide and Gioca follow the approved mockup (`Mockup app quiz calcistico KIT & KICK.png`). The artwork in `assets/ui/` was cut from that mockup at low resolution: replace it with high-resolution exports keeping the same file names. Daily challenge, weekly missions and the "Oggi nel calcio" card still use sample/static data. The three screens pass `npm run typecheck` and were checked in a web preview against the mockup; they have not been tested on a physical device. Backend integration of challenges/missions is not implemented yet.
+
+The four quiz modes (Player ID, Club ID, Stadium ID, Career Path), the end-of-round result and the Profile screen use the same visual style (shared components in `src/components/kk/quiz.tsx`). Quiz logic, scoring and result saving are unchanged; the quiz screens have no bottom tab bar so a round is not left by accident. Each question offers six answers in a two-column grid.

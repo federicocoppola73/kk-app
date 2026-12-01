@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
+import { kk, fonts, useS } from '../theme/kk';
+import { img } from './kk/images';
+import { KText } from './kk/parts';
 import { consumeHint, subscribeHintInventory, type HintInventory } from '../services/quizHints';
 import type { SupportedLocale } from '../i18n/locales';
 
@@ -45,21 +48,21 @@ export default function QuizHelpControls({ locale, optionIds, correctAnswerId, d
       setBusy(false);
     }
   };
+  const s = useS();
+  const fiftyOff = disabled || busy || usedThisQuestion || inventory.fiftyFifty < 1;
+  const revealOff = disabled || busy || usedThisQuestion || inventory.revealAnswer < 1;
+  const pill = (off: boolean) => ({ flex: 1, height: s(44), flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, borderRadius: s(22), backgroundColor: 'rgba(10,45,86,0.9)', borderWidth: 1, borderColor: 'rgba(96,150,215,0.45)', opacity: off ? 0.4 : 1 });
+  const text = { marginLeft: s(8), fontFamily: fonts.heavy, fontSize: s(16), color: kk.white };
   return (
-    <View style={styles.row}>
-      <Pressable disabled={disabled || busy || usedThisQuestion || inventory.fiftyFifty < 1} onPress={() => void useHint('fiftyFifty')} style={[styles.button, (disabled || busy || usedThisQuestion || inventory.fiftyFifty < 1) && styles.disabled]}>
-        <Text style={styles.label}>{t.fifty} · {inventory.fiftyFifty}</Text>
+    <View style={{ flexDirection: 'row', marginHorizontal: s(15), marginTop: s(10) }}>
+      <Pressable disabled={fiftyOff} onPress={() => void useHint('fiftyFifty')} style={[pill(fiftyOff), { marginRight: s(5) }]}>
+        <Image source={img.iconScissors} resizeMode="contain" style={{ width: s(24), height: s(24) }} />
+        <KText style={text}>{t.fifty} × {inventory.fiftyFifty}</KText>
       </Pressable>
-      <Pressable disabled={disabled || busy || usedThisQuestion || inventory.revealAnswer < 1} onPress={() => void useHint('revealAnswer')} style={[styles.button, (disabled || busy || usedThisQuestion || inventory.revealAnswer < 1) && styles.disabled]}>
-        <Text style={styles.label}>{t.reveal} · {inventory.revealAnswer}</Text>
+      <Pressable disabled={revealOff} onPress={() => void useHint('revealAnswer')} style={[pill(revealOff), { marginLeft: s(5) }]}>
+        <Image source={img.iconBulb} resizeMode="contain" style={{ width: s(24), height: s(24) }} />
+        <KText style={text}>{t.reveal} × {inventory.revealAnswer}</KText>
       </Pressable>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 10, marginTop: 12, marginBottom: 8 },
-  button: { flex: 1, minHeight: 40, borderRadius: 10, borderWidth: 1, borderColor: '#4C7097', backgroundColor: '#142B49', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
-  disabled: { opacity: 0.38 },
-  label: { color: '#D9E9FA', fontSize: 12, fontWeight: '800' },
-});
