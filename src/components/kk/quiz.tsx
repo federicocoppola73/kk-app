@@ -30,20 +30,23 @@ type FrameProps = {
   question: string;
   /** Hides progress and question card (used by the result view). */
   hideBody?: boolean;
+  /** Floating card above the Android navigation area (answer feedback). */
+  footer?: React.ReactNode;
   children: React.ReactNode;
 };
 
 /** Gradient screen with header (back, mode title, points), progress bar and question card. */
-export function QuizFrame({ kind, onBack, points, index, total, question, hideBody, children }: FrameProps) {
+export function QuizFrame({ kind, onBack, points, index, total, question, hideBody, footer, children }: FrameProps) {
   const s = useS();
   const insets = useSafeAreaInsets();
   const top = Platform.OS === 'web' ? 44 : insets.top;
+  const lift = Platform.OS === 'android' ? Math.max(insets.bottom, 20) + 10 : insets.bottom;
   return (
     <View style={{ flex: 1, backgroundColor: kk.bgBottom }}>
       <StatusBar barStyle="light-content" />
       <LinearGradient colors={[kk.bgTop, kk.bgMid, kk.bgLow, kk.bgBottom]} locations={[0, 0.3, 0.55, 1]} style={StyleSheet.absoluteFill} />
       <View style={{ flex: 1, paddingTop: top }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: s(28) + insets.bottom }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: (footer ? s(190) : s(28)) + lift }}>
           <View style={{ height: s(50), flexDirection: 'row', alignItems: 'center', paddingHorizontal: s(10), marginTop: s(2) }}>
             <ScreenHeaderBack onPress={onBack} label="Back" />
             <KText style={{ flex: 1, textAlign: 'center', fontFamily: fonts.condHeavyItalic, fontSize: s(29), color: kk.white }}>{MODE_TITLE[kind]}</KText>
@@ -70,6 +73,7 @@ export function QuizFrame({ kind, onBack, points, index, total, question, hideBo
           )}
           {children}
         </ScrollView>
+        {footer ? <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: lift + s(16) }}>{footer}</View> : null}
       </View>
     </View>
   );
@@ -162,7 +166,7 @@ type FeedbackProps = { correct: boolean; title: string; detail: string; buttonLa
 export function FeedbackCard({ correct, title, detail, buttonLabel, onContinue }: FeedbackProps) {
   const s = useS();
   return (
-    <KCard style={{ marginHorizontal: s(15), marginTop: s(4), paddingVertical: s(12), paddingHorizontal: s(14), alignItems: 'center' }}>
+    <KCard style={{ marginHorizontal: s(15), paddingVertical: s(12), paddingHorizontal: s(14), alignItems: 'center', borderColor: correct ? 'rgba(88,216,42,0.7)' : 'rgba(255,93,82,0.7)', elevation: 8, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } }}>
       <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(30), lineHeight: s(32), color: correct ? kk.green : '#FF6A5F' }}>{title}</KText>
       <KText style={{ fontFamily: fonts.semi, fontSize: s(17), color: '#D3E0F2', marginTop: s(2), marginBottom: s(10), textAlign: 'center' }}>{detail}</KText>
       <YellowButton label={buttonLabel} onPress={onContinue} />
@@ -186,6 +190,7 @@ export function YellowButton({ label, onPress }: { label: string; onPress: () =>
 type ResultProps = {
   title: string; scoreLabel: string; correct: number; total: number;
   points: number; pointsLabel: string; xp: number; correctLabel: string;
+  saveFailedText?: string | null;
   playAgainLabel: string; homeLabel: string; onPlayAgain: () => void; onHome: () => void;
 };
 
@@ -212,6 +217,7 @@ export function QuizResult(p: ResultProps) {
           <KText style={{ fontFamily: fonts.heavy, fontSize: s(13), letterSpacing: 1, color: '#8FB0D6' }}>XP</KText>
         </KCard>
       </View>
+      {p.saveFailedText ? <KText style={{ textAlign: 'center', marginHorizontal: s(20), marginTop: s(12), fontFamily: fonts.bold, fontSize: s(14), lineHeight: s(18), color: '#FF6A5F' }}>{p.saveFailedText}</KText> : null}
       <KText style={{ textAlign: 'center', marginTop: s(12), fontFamily: fonts.semi, fontSize: s(14), color: '#8FB0D6' }}>{p.correctLabel}: {p.correct} / {p.total}</KText>
       <View style={{ marginHorizontal: s(15), marginTop: s(14) }}><YellowButton label={p.playAgainLabel} onPress={p.onPlayAgain} /></View>
       <Pressable onPress={p.onHome} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: s(14) }}>

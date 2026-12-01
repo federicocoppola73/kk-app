@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { kk, fonts, useS } from '../theme/kk';
@@ -11,6 +11,7 @@ import KKScreen from '../components/kk/KKScreen';
 import { img } from '../components/kk/images';
 import { Art, Chevron, DailyBadge, KText, PlayButton, Star } from '../components/kk/parts';
 import type { TabKey } from '../components/kk/TabBar';
+import TodayModal from '../components/kk/TodayModal';
 
 export type HintCounts = { fiftyFifty: number; revealAnswer: number };
 
@@ -28,6 +29,7 @@ type Props = {
 
 export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, onPlayDaily, onOpenSettings, onTabPress }: Props) {
   const s = useS();
+  const [showToday, setShowToday] = useState(false);
   const t = kkCopy[locale];
   const { shownLevel, maxLevel, fraction } = levelProgress(xp, level);
   const xpLabel = xp === null ? '—' : formatNumber(xp, locale);
@@ -69,10 +71,10 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, o
             <KText style={{ fontFamily: fonts.semi, fontSize: s(16), lineHeight: s(21), color: '#9FB4D0' }}>{shownLevel} {t.levelOf} {maxLevel}</KText>
           </View>
         </LinearGradient>
-        <View style={{ position: 'absolute', left: s(6), top: s(-5), width: s(65), height: s(78), alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={() => onTabPress('profile')} accessibilityRole="button" accessibilityLabel={t.tabProfile} style={{ position: 'absolute', left: s(6), top: s(-5), width: s(65), height: s(78), alignItems: 'center', justifyContent: 'center' }}>
           <Image source={img.shield} resizeMode="contain" style={{ width: s(65), height: s(78) }} />
           <KText style={{ position: 'absolute', fontFamily: fonts.heavy, fontSize: s(33), color: kk.white }}>{String(shownLevel).padStart(2, '0')}</KText>
-        </View>
+        </Pressable>
       </View>
 
       {/* HINTS */}
@@ -104,7 +106,7 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, o
       ) : null}
 
       {/* TODAY IN FOOTBALL */}
-      <View style={{ flexDirection: 'row', marginHorizontal: s(7), marginTop: s(16), height: s(84) }}>
+      <Pressable onPress={() => setShowToday(true)} accessibilityRole="button" accessibilityLabel={t.todayLabel} style={{ flexDirection: 'row', marginHorizontal: s(7), marginTop: s(16), height: s(84) }}>
         <Image source={img.thumbToday} resizeMode="cover" style={{ width: s(113), height: s(84), borderRadius: s(16), borderWidth: 1.5, borderColor: 'rgba(60,150,230,0.7)' }} />
         <LinearGradient colors={['#0B315C', '#07244B']} style={[styles.card, { flex: 1, marginLeft: s(8), borderRadius: s(20), paddingLeft: s(12), paddingRight: s(14), flexDirection: 'row', alignItems: 'center' }]}>
           <View style={{ flex: 1 }}>
@@ -113,7 +115,8 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, o
           </View>
           <Chevron size={s(14)} thickness={s(3.4)} />
         </LinearGradient>
-      </View>
+      </Pressable>
+      <TodayModal visible={showToday} locale={locale} onClose={() => setShowToday(false)} />
     </KKScreen>
   );
 }

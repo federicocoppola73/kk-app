@@ -20,13 +20,13 @@ export default function TabBar({ locale, active, onPress, bottomInset = 0 }: { l
   const labels: Record<TabKey, string> = { home: t.tabHome, challenges: t.tabChallenges, play: t.tabPlay, profile: t.tabProfile };
   const order: TabKey[] = ['home', 'challenges', 'play', 'profile'];
   return (
-    <View style={[styles.bar, { height: s(72) + bottomInset, paddingTop: s(7) }]}>
+    <View style={[styles.bar, { height: s(58) + bottomInset, paddingTop: s(5) }]}>
       {order.map((key) => {
         const on = key === active;
         return (
           <Pressable key={key} onPress={() => onPress(key)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={labels[key]} style={styles.item}>
-            <Image source={on ? icons[key].on : icons[key].off} resizeMode="contain" style={{ width: s(46), height: s(36) }} />
-            <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: s(16), marginTop: s(2), color: on ? kk.yellow : kk.muted }}>{labels[key]}</Text>
+            <Image source={on ? icons[key].on : icons[key].off} resizeMode="contain" style={{ width: s(38), height: s(30) }} />
+            <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: s(14), marginTop: s(1), color: on ? kk.yellow : kk.muted }}>{labels[key]}</Text>
           </Pressable>
         );
       })}

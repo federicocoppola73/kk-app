@@ -282,10 +282,11 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
 
       <SectionTitle icon={img.iconStar} text={labels.statistics} action={{ label: labels.details, onPress: onViewStatistics }} />
       <Row>
-        <Tile value={num(totalPoints)} label={labels.points} />
+        <Tile value={num(userProfile?.points ?? totalPoints)} label={labels.points} />
         <Tile value={String(results.length)} label={labels.matches} />
         <Tile value={`${accuracy}%`} label={labels.accuracy} />
       </Row>
+      <SectionTitle icon={img.iconTrophyHeader} text={k.leaderboard} />
       <Row>
         <Tile value={rankText(rank)} label={`XP · ${labels.global}`} onPress={() => onOpenLeaderboard('xp', 'global')} />
         <Tile value={rankText(nationalRank)} label={`XP · ${labels.national}`} onPress={() => onOpenLeaderboard('xp', 'national')} />

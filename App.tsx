@@ -36,6 +36,7 @@ import { flushPendingReports } from './src/services/reports';
 import ProfileScreen from './src/screens/ProfileScreen';
 import MatchHistoryScreen from './src/screens/MatchHistoryScreen';
 import StatisticsScreen from './src/screens/StatisticsScreen';
+import { EMPTY_WEEKLY_STATS, subscribeWeeklyStats, type WeeklyStats } from './src/services/weeklyProgress';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import { resolveLocale, type SupportedLocale } from './src/i18n/locales';
 import { claimDailyReward, type DailyRewardResult } from './src/services/dailyRewards';
@@ -72,6 +73,8 @@ function AppContent() {
   const [nationalRank, setNationalRank] = useState<number | null>(null);
   const [globalPointsRank, setGlobalPointsRank] = useState<number | null>(null);
   const [nationalPointsRank, setNationalPointsRank] = useState<number | null>(null);
+  const [weeklyStats, setWeeklyStats] = useState<WeeklyStats>(EMPTY_WEEKLY_STATS);
+  const [leaderboardFrom, setLeaderboardFrom] = useState<'profile' | 'challenges'>('profile');
   const [leaderboardScope, setLeaderboardScope] = useState<'global' | 'national'>('global');
   const [leaderboardMetric, setLeaderboardMetric] = useState<'xp' | 'points'>('xp');
 
@@ -113,7 +116,8 @@ function AppContent() {
         return false;
       }
 
-      if (screen === 'leaderboard' || screen === 'challenges' || screen === 'play') { setScreen('home'); return true; }
+      if (screen === 'leaderboard') { setScreen(leaderboardFrom); return true; }
+      if (screen === 'challenges' || screen === 'play') { setScreen('home'); return true; }
 
       if (screen === 'matchHistory' || screen === 'statistics') {
         setScreen('profile');
@@ -130,7 +134,7 @@ function AppContent() {
     });
 
     return () => subscription.remove();
-  }, [screen]);
+  }, [screen, leaderboardFrom]);
 
   useEffect(() => {
     if (!authUser) {
@@ -252,6 +256,11 @@ function AppContent() {
   }, [authUser?.uid, userProfile?.points, userProfile?.countryCode]);
 
   useEffect(() => {
+    if (!authUser) { setWeeklyStats(EMPTY_WEEKLY_STATS); return; }
+    return subscribeWeeklyStats(authUser.uid, setWeeklyStats, (error) => console.warn('Unable to load weekly progress:', error));
+  }, [authUser?.uid]);
+
+  useEffect(() => {
     if (!authUser) { setHints({ fiftyFifty: 0, revealAnswer: 0 }); return; }
     return subscribeHintInventory(setHints, (error) => console.warn('Unable to load hint inventory:', error));
   }, [authUser?.uid]);
@@ -279,7 +288,7 @@ function AppContent() {
   const quizScreens: Record<QuizMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz' };
   const startMode = (mode: QuizMode) => setScreen(quizScreens[mode]);
   const goTab = (tab: TabKey) => setScreen(tab);
-  const openLeaderboard = (metric: 'xp' | 'points', scope: 'global' | 'national') => { setLeaderboardMetric(metric); setLeaderboardScope(scope); setScreen('leaderboard'); };
+  const openLeaderboard = (metric: 'xp' | 'points', scope: 'global' | 'national', from: 'profile' | 'challenges' = 'profile') => { setLeaderboardFrom(from); setLeaderboardMetric(metric); setLeaderboardScope(scope); setScreen('leaderboard'); };
 
   if (screen === 'splash' || !settingsLoaded || !authReady || !fontsLoaded) {
     return (
@@ -295,7 +304,7 @@ function AppContent() {
     return <AuthScreen locale={activeLocale} onAuthenticated={() => setScreen('home')} />;
   }
 
-  if (screen === 'leaderboard') return <LeaderboardScreen locale={activeLocale} uid={authUser.uid} xp={userProfile?.xp ?? 0} points={userProfile?.points ?? 0} countryCode={userProfile?.countryCode ?? null} initialScope={leaderboardScope} initialMetric={leaderboardMetric} onBack={() => setScreen('home')} />;
+  if (screen === 'leaderboard') return <LeaderboardScreen locale={activeLocale} uid={authUser.uid} xp={userProfile?.xp ?? 0} points={userProfile?.points ?? 0} countryCode={userProfile?.countryCode ?? null} initialScope={leaderboardScope} initialMetric={leaderboardMetric} onBack={() => setScreen(leaderboardFrom)} />;
   if (screen === 'matchHistory') {
     return <MatchHistoryScreen locale={activeLocale} authUser={authUser} onBack={() => setScreen('profile')} />;
   }
@@ -321,7 +330,7 @@ function AppContent() {
     return <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
   }
   if (screen === 'challenges') {
-    return <ChallengesScreen locale={activeLocale} dailyChallenge={SAMPLE_DAILY_CHALLENGE} missions={SAMPLE_WEEKLY_MISSIONS} onPlayDaily={startMode} onOpenMission={(mission) => { if (mission.mode) startMode(mission.mode); else setScreen('play'); }} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global')} onTabPress={goTab} />;
+    return <ChallengesScreen locale={activeLocale} dailyChallenge={SAMPLE_DAILY_CHALLENGE} missions={SAMPLE_WEEKLY_MISSIONS.map((mission) => (mission.metric ? { ...mission, current: Math.min(mission.target, weeklyStats[mission.metric]) } : mission))} onPlayDaily={startMode} onOpenMission={(mission) => { if (mission.mode) startMode(mission.mode); else setScreen('play'); }} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global', 'challenges')} onTabPress={goTab} />;
   }
   if (screen === 'play') {
     return <PlayScreen locale={activeLocale} hints={hints} onStartMode={startMode} onBack={() => setScreen('home')} onTabPress={goTab} />;

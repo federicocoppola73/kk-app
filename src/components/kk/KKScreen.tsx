@@ -22,7 +22,7 @@ export default function KKScreen({ locale, activeTab, onTabPress, backdrop, chil
   // On web (preview only) there are no insets: emulate a phone status bar.
   const top = Platform.OS === 'web' ? 44 : insets.top;
   // Some Android devices report 0 even with 3-button navigation: keep a minimum gap plus a small lift.
-  const bottom = Platform.OS === 'android' ? Math.max(insets.bottom, 24) + 12 : insets.bottom;
+  const bottom = Platform.OS === 'android' ? Math.max(insets.bottom, 20) + 10 : insets.bottom;
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
@@ -31,7 +31,7 @@ export default function KKScreen({ locale, activeTab, onTabPress, backdrop, chil
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top, bottom: 0 }}>{backdrop}</View>
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: s(86) + bottom }}
+          contentContainerStyle={{ paddingBottom: s(70) + bottom }}
         >
           {children}
         </ScrollView>
