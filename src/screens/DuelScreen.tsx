@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Share, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Share, TextInput, View } from 'react-native';
 import { kk, fonts, useS } from '../theme/kk';
 import type { SupportedLocale } from '../i18n/locales';
 import { kkCopy } from '../i18n/kkCopy';
 import KKScreen from '../components/kk/KKScreen';
 import { KCard, YellowButton } from '../components/kk/quiz';
 import { KText, ScreenHeaderBack } from '../components/kk/parts';
+import { DuelConfirmModal } from '../components/kk/DuelModals';
 import type { TabKey } from '../components/kk/TabBar';
 import type { QuizMode } from '../data/challenges';
 import {
@@ -38,7 +39,7 @@ const COPY = {
     rules: 'Stesse domande per tutti e due. Chi sfida gioca per primo, l’avversario ha 24 ore per rispondere, altrimenti il duello è nullo. Vince chi ha più risposte corrette, poi più punti. Massimo 3 duelli al giorno con la stessa persona.',
     xpNote: 'La posta in XP verrà assegnata a breve: per ora i duelli contano come vittorie e sconfitte.',
     toPlay: 'DA GIOCARE', waiting: 'IN ATTESA DELL’AVVERSARIO', finished: 'CONCLUSI', expired: 'SCADUTI (NULLI)', empty: 'Nessun duello ancora. Lancia la prima sfida!',
-    openRandom: 'In attesa del primo avversario', openCode: 'Codice da condividere', stake: 'Posta', left: 'Scade tra', h: 'h', m: 'min', share: 'CONDIVIDI', playNow: 'GIOCA', inProgress: 'GIÀ INIZIATO', win: 'VITTORIA', loss: 'SCONFITTA', draw: 'PAREGGIO', voidTag: 'NULLO', vs: 'contro', from: 'da',
+    openRandom: 'In attesa del primo avversario', openCode: 'Codice da condividere', stake: 'Posta', left: 'Scade tra', h: 'h', m: 'min', share: 'CONDIVIDI', playNow: 'GIOCA', inProgress: 'GIÀ INIZIATO', win: 'VITTORIA', loss: 'SCONFITTA', draw: 'PAREGGIO', pts: 'pt', voidTag: 'NULLO', vs: 'contro', from: 'da',
     shareText: (code: string) => `Ti sfido a Kit & Kick! Apri l’app, vai su Sfide → Duelli → Entra con codice e scrivi: ${code}. Hai 24 ore.`,
     pickMode: 'MODALITÀ', pickStake: 'POSTA IN XP', pickOpp: 'AVVERSARIO', oppNick: 'Cerca per nickname', oppRandom: 'A caso', oppCode: 'Con codice', nickHint: 'Scrivi almeno 2 lettere…', noHits: 'Nessun giocatore trovato.', chosen: 'Sfidi', start: 'GIOCA IL TUO ROUND', startNote: 'Giochi tu per primo: l’avversario risponderà alle stesse domande.',
     pickOppFirst: 'Scegli un avversario.', pairLimit: `Hai già fatto ${DUELS_PER_PAIR_PER_DAY} duelli oggi con questa persona.`, codeLabel: 'CODICE DELLA SFIDA', find: 'CERCA', randomBtn: 'ACCETTA UNA SFIDA A CASO', accept: 'ACCETTA E GIOCA', notFound: 'Sfida non trovata. Controlla il codice.', randomNone: 'Nessuna sfida casuale disponibile ora. Riprova più tardi.',
@@ -51,7 +52,7 @@ const COPY = {
     rules: 'Same questions for both. The challenger plays first, the opponent has 24 hours to answer or the duel is void. Most correct answers wins, then most points. Max 3 duels a day with the same person.',
     xpNote: 'The XP stake will be awarded soon: for now duels count as wins and losses.',
     toPlay: 'TO PLAY', waiting: 'WAITING FOR OPPONENT', finished: 'FINISHED', expired: 'EXPIRED (VOID)', empty: 'No duels yet. Start the first challenge!',
-    openRandom: 'Waiting for the first opponent', openCode: 'Code to share', stake: 'Stake', left: 'Ends in', h: 'h', m: 'min', share: 'SHARE', playNow: 'PLAY', inProgress: 'ALREADY STARTED', win: 'WIN', loss: 'LOSS', draw: 'DRAW', voidTag: 'VOID', vs: 'vs', from: 'from',
+    openRandom: 'Waiting for the first opponent', openCode: 'Code to share', stake: 'Stake', left: 'Ends in', h: 'h', m: 'min', share: 'SHARE', playNow: 'PLAY', inProgress: 'ALREADY STARTED', win: 'WIN', loss: 'LOSS', draw: 'DRAW', pts: 'pts', voidTag: 'VOID', vs: 'vs', from: 'from',
     shareText: (code: string) => `I challenge you on Kit & Kick! Open the app, go to Challenges → Duels → Join with code and enter: ${code}. You have 24 hours.`,
     pickMode: 'MODE', pickStake: 'XP STAKE', pickOpp: 'OPPONENT', oppNick: 'Search by nickname', oppRandom: 'Random', oppCode: 'With code', nickHint: 'Type at least 2 letters…', noHits: 'No player found.', chosen: 'Challenging', start: 'PLAY YOUR ROUND', startNote: 'You play first: your opponent will answer the same questions.',
     pickOppFirst: 'Choose an opponent.', pairLimit: `You already played ${DUELS_PER_PAIR_PER_DAY} duels today with this person.`, codeLabel: 'CHALLENGE CODE', find: 'FIND', randomBtn: 'ACCEPT A RANDOM CHALLENGE', accept: 'ACCEPT AND PLAY', notFound: 'Challenge not found. Check the code.', randomNone: 'No random challenge available now. Try again later.',
@@ -64,7 +65,7 @@ const COPY = {
     rules: 'Mismas preguntas para los dos. Quien reta juega primero y el rival tiene 24 horas para responder; si no, el duelo es nulo. Gana quien tenga más aciertos y, después, más puntos. Máximo 3 duelos al día con la misma persona.',
     xpNote: 'La apuesta de XP se asignará pronto: por ahora los duelos cuentan como victorias y derrotas.',
     toPlay: 'POR JUGAR', waiting: 'ESPERANDO AL RIVAL', finished: 'TERMINADOS', expired: 'CADUCADOS (NULOS)', empty: 'Aún no hay duelos. ¡Lanza el primer reto!',
-    openRandom: 'Esperando al primer rival', openCode: 'Código para compartir', stake: 'Apuesta', left: 'Termina en', h: 'h', m: 'min', share: 'COMPARTIR', playNow: 'JUGAR', inProgress: 'YA INICIADO', win: 'VICTORIA', loss: 'DERROTA', draw: 'EMPATE', voidTag: 'NULO', vs: 'contra', from: 'de',
+    openRandom: 'Esperando al primer rival', openCode: 'Código para compartir', stake: 'Apuesta', left: 'Termina en', h: 'h', m: 'min', share: 'COMPARTIR', playNow: 'JUGAR', inProgress: 'YA INICIADO', win: 'VICTORIA', loss: 'DERROTA', draw: 'EMPATE', pts: 'pts', voidTag: 'NULO', vs: 'contra', from: 'de',
     shareText: (code: string) => `¡Te reto en Kit & Kick! Abre la app, ve a Retos → Duelos → Entrar con código y escribe: ${code}. Tienes 24 horas.`,
     pickMode: 'MODO', pickStake: 'APUESTA EN XP', pickOpp: 'RIVAL', oppNick: 'Buscar por apodo', oppRandom: 'Al azar', oppCode: 'Con código', nickHint: 'Escribe al menos 2 letras…', noHits: 'No se encontró ningún jugador.', chosen: 'Retas a', start: 'JUEGA TU RONDA', startNote: 'Juegas tú primero: tu rival responderá las mismas preguntas.',
     pickOppFirst: 'Elige un rival.', pairLimit: `Ya has jugado ${DUELS_PER_PAIR_PER_DAY} duelos hoy con esta persona.`, codeLabel: 'CÓDIGO DEL RETO', find: 'BUSCAR', randomBtn: 'ACEPTAR UN RETO AL AZAR', accept: 'ACEPTAR Y JUGAR', notFound: 'Reto no encontrado. Revisa el código.', randomNone: 'No hay retos al azar ahora. Inténtalo más tarde.',
@@ -77,7 +78,7 @@ const COPY = {
     rules: 'Mêmes questions pour les deux. Le challenger joue en premier, l’adversaire a 24 heures pour répondre, sinon le duel est nul. Gagne celui qui a le plus de bonnes réponses, puis le plus de points. 3 duels par jour maximum avec la même personne.',
     xpNote: 'La mise en XP sera attribuée bientôt : pour l’instant les duels comptent comme victoires et défaites.',
     toPlay: 'À JOUER', waiting: 'EN ATTENTE DE L’ADVERSAIRE', finished: 'TERMINÉS', expired: 'EXPIRÉS (NULS)', empty: 'Aucun duel pour l’instant. Lance le premier défi !',
-    openRandom: 'En attente du premier adversaire', openCode: 'Code à partager', stake: 'Mise', left: 'Se termine dans', h: 'h', m: 'min', share: 'PARTAGER', playNow: 'JOUER', inProgress: 'DÉJÀ COMMENCÉ', win: 'VICTOIRE', loss: 'DÉFAITE', draw: 'NUL', voidTag: 'NUL', vs: 'contre', from: 'de',
+    openRandom: 'En attente du premier adversaire', openCode: 'Code à partager', stake: 'Mise', left: 'Se termine dans', h: 'h', m: 'min', share: 'PARTAGER', playNow: 'JOUER', inProgress: 'DÉJÀ COMMENCÉ', win: 'VICTOIRE', loss: 'DÉFAITE', draw: 'NUL', pts: 'pts', voidTag: 'NUL', vs: 'contre', from: 'de',
     shareText: (code: string) => `Je te défie sur Kit & Kick ! Ouvre l’app, va dans Défis → Duels → Entrer avec un code et saisis : ${code}. Tu as 24 heures.`,
     pickMode: 'MODE', pickStake: 'MISE EN XP', pickOpp: 'ADVERSAIRE', oppNick: 'Chercher par pseudo', oppRandom: 'Au hasard', oppCode: 'Avec un code', nickHint: 'Écris au moins 2 lettres…', noHits: 'Aucun joueur trouvé.', chosen: 'Tu défies', start: 'JOUE TA MANCHE', startNote: 'Tu joues en premier : ton adversaire répondra aux mêmes questions.',
     pickOppFirst: 'Choisis un adversaire.', pairLimit: `Tu as déjà joué ${DUELS_PER_PAIR_PER_DAY} duels aujourd’hui avec cette personne.`, codeLabel: 'CODE DU DÉFI', find: 'CHERCHER', randomBtn: 'ACCEPTER UN DÉFI AU HASARD', accept: 'ACCEPTER ET JOUER', notFound: 'Défi introuvable. Vérifie le code.', randomNone: 'Aucun défi aléatoire disponible. Réessaie plus tard.',
@@ -90,7 +91,7 @@ const COPY = {
     rules: 'Gleiche Fragen für beide. Der Herausforderer spielt zuerst, der Gegner hat 24 Stunden Zeit, sonst ist das Duell ungültig. Es gewinnt, wer mehr richtige Antworten hat, dann mehr Punkte. Höchstens 3 Duelle pro Tag mit derselben Person.',
     xpNote: 'Der XP-Einsatz wird bald vergeben: bisher zählen Duelle als Siege und Niederlagen.',
     toPlay: 'ZU SPIELEN', waiting: 'WARTEN AUF GEGNER', finished: 'BEENDET', expired: 'ABGELAUFEN (UNGÜLTIG)', empty: 'Noch keine Duelle. Starte die erste Herausforderung!',
-    openRandom: 'Warten auf den ersten Gegner', openCode: 'Code zum Teilen', stake: 'Einsatz', left: 'Endet in', h: 'Std', m: 'Min', share: 'TEILEN', playNow: 'SPIELEN', inProgress: 'SCHON GESTARTET', win: 'SIEG', loss: 'NIEDERLAGE', draw: 'REMIS', voidTag: 'UNGÜLTIG', vs: 'gegen', from: 'von',
+    openRandom: 'Warten auf den ersten Gegner', openCode: 'Code zum Teilen', stake: 'Einsatz', left: 'Endet in', h: 'Std', m: 'Min', share: 'TEILEN', playNow: 'SPIELEN', inProgress: 'SCHON GESTARTET', win: 'SIEG', loss: 'NIEDERLAGE', draw: 'REMIS', pts: 'Pkt', voidTag: 'UNGÜLTIG', vs: 'gegen', from: 'von',
     shareText: (code: string) => `Ich fordere dich bei Kit & Kick heraus! Öffne die App, gehe zu Challenges → Duelle → Mit Code beitreten und gib ein: ${code}. Du hast 24 Stunden.`,
     pickMode: 'MODUS', pickStake: 'XP-EINSATZ', pickOpp: 'GEGNER', oppNick: 'Nach Spitzname suchen', oppRandom: 'Zufällig', oppCode: 'Mit Code', nickHint: 'Mindestens 2 Buchstaben eingeben…', noHits: 'Kein Spieler gefunden.', chosen: 'Du forderst heraus', start: 'DEINE RUNDE SPIELEN', startNote: 'Du spielst zuerst: Dein Gegner beantwortet dieselben Fragen.',
     pickOppFirst: 'Wähle einen Gegner.', pairLimit: `Du hast heute schon ${DUELS_PER_PAIR_PER_DAY} Duelle mit dieser Person gespielt.`, codeLabel: 'CODE DER HERAUSFORDERUNG', find: 'SUCHEN', randomBtn: 'ZUFÄLLIGE HERAUSFORDERUNG ANNEHMEN', accept: 'ANNEHMEN UND SPIELEN', notFound: 'Herausforderung nicht gefunden. Prüfe den Code.', randomNone: 'Gerade keine zufällige Herausforderung verfügbar. Versuche es später.',
@@ -114,6 +115,7 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [confirmCode, setConfirmCode] = useState<string | null>(null);
 
   // create
   const [mode, setMode] = useState<QuizMode>('player');
@@ -184,9 +186,14 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
     }
   };
 
-  const confirmAndRespond = (code: string) => {
-    Alert.alert(c.confirmTitle, c.confirmText, [{ text: c.cancel, style: 'cancel' }, { text: c.go, onPress: () => void respond(code) }]);
-  };
+  const confirmAndRespond = (code: string) => setConfirmCode(code);
+  const confirmModal = confirmCode ? (
+    <DuelConfirmModal
+      title={c.confirmTitle} text={c.confirmText} cancelLabel={c.cancel} goLabel={c.go}
+      onCancel={() => setConfirmCode(null)}
+      onGo={() => { const code = confirmCode; setConfirmCode(null); void respond(code); }}
+    />
+  ) : null;
 
   const startCreate = () => {
     setMessage('');
@@ -287,7 +294,12 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
             {bucket === 'finished' && outcome ? (
               <View style={{ alignItems: 'flex-end' }}>
                 <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), color }}>{outcome === 'win' ? c.win : outcome === 'loss' ? c.loss : c.draw}</KText>
-                {myScore && theirScore ? <KText style={{ fontFamily: fonts.bold, fontSize: s(14), color: '#D3E0F2' }}>{myScore.correct} - {theirScore.correct}</KText> : null}
+                {myScore && theirScore ? (
+                  <>
+                    <KText style={{ fontFamily: fonts.bold, fontSize: s(14), color: '#D3E0F2' }}>{myScore.correct} - {theirScore.correct}</KText>
+                    <KText style={{ fontFamily: fonts.semi, fontSize: s(12.5), color: '#8FB0D6' }}>{myScore.points} - {theirScore.points} {c.pts}</KText>
+                  </>
+                ) : null}
               </View>
             ) : bucket === 'expired' ? <KText style={{ fontFamily: fonts.heavy, fontSize: s(14), color: '#8FB0D6' }}>{c.voidTag}</KText>
               : bucket === 'toPlay' ? <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(22), color: kk.yellow }}>{c.playNow}</KText>
@@ -381,6 +393,7 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
         <View style={{ marginHorizontal: s(15), marginTop: s(8) }}>
           {busy ? null : <YellowButton label={c.randomBtn} onPress={() => void acceptRandom()} />}
         </View>
+        {confirmModal}
       </KKScreen>
     );
   }
@@ -402,9 +415,9 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
       </View>
 
       {registered ? (
-        <View style={{ flexDirection: 'row', marginHorizontal: s(12), marginTop: s(12), gap: s(8) }}>
-          <View style={{ flex: 1 }}><YellowButton label={c.newDuel} onPress={() => { setMessage(''); setView('create'); }} /></View>
-          <View style={{ flex: 1 }}><YellowButton label={c.join} onPress={() => { setMessage(''); setView('join'); }} /></View>
+        <View style={{ marginHorizontal: s(15), marginTop: s(12), gap: s(8) }}>
+          <YellowButton label={c.newDuel} onPress={() => { setMessage(''); setView('create'); }} />
+          <YellowButton label={c.join} onPress={() => { setMessage(''); setView('join'); }} />
         </View>
       ) : null}
       {messageBox}
@@ -423,6 +436,7 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
       {section(c.finished, buckets.finished, 'finished')}
       {section(c.expired, buckets.expired, 'expired', 5)}
       <View style={{ height: s(10) }} />
+      {confirmModal}
     </KKScreen>
   );
 }

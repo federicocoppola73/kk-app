@@ -214,6 +214,8 @@ type ResultProps = {
   saveFailedText?: string | null;
   /** Outcome of the daily challenge, when the round was played as one. */
   bonus?: { ok: boolean; text: string } | null;
+  /** Extra layer rendered above the summary (the duel result popup). */
+  overlay?: React.ReactNode;
   playAgainLabel: string; homeLabel: string; onPlayAgain: () => void; onHome: () => void;
 };
 
@@ -222,6 +224,7 @@ export function QuizResult(p: ResultProps) {
   const s = useS();
   return (
     <View>
+      {p.overlay}
       <KText style={{ marginTop: s(18), fontFamily: fonts.condHeavyItalic, fontSize: s(40), lineHeight: s(44), color: kk.white, textAlign: 'center', paddingHorizontal: s(20) }}>{p.title}</KText>
       <KCard style={{ marginHorizontal: s(15), marginTop: s(14), paddingVertical: s(14), alignItems: 'center' }}>
         <KText style={{ fontFamily: fonts.heavy, fontSize: s(14), letterSpacing: 1.2, color: '#8FB0D6' }}>{p.scoreLabel}</KText>

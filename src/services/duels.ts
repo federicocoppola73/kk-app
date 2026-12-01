@@ -60,7 +60,10 @@ export type DuelRun =
 
 export type DuelSettled =
   | { kind: 'created'; code: string; pool: DuelPool; opponentNick: string | null }
-  | { kind: 'finished'; outcome: 'win' | 'loss' | 'draw' };
+  | { kind: 'finished'; outcome: 'win' | 'loss' | 'draw'; mine: DuelResult; theirs: DuelResult; theirNick: string };
+
+/** What the opponent gets back after closing a duel: the outcome plus both scores. */
+export type DuelFinished = { outcome: 'win' | 'loss' | 'draw'; mine: DuelResult; theirs: DuelResult; theirNick: string };
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function randomText(length: number): string {
@@ -271,20 +274,27 @@ export async function startDuelAsOpponent(code: string, me: MyIdentity, myDuels:
 }
 
 /** Saves the opponent's result (also used for a forfeit) and closes the duel. */
-export async function finishDuelAsOpponent(code: string, uid: string, result: DuelResult): Promise<'win' | 'loss' | 'draw'> {
+export async function finishDuelAsOpponent(code: string, uid: string, result: DuelResult): Promise<DuelFinished> {
   const ref = doc(db, 'duels', normalizeDuelCode(code));
   return runTransaction(db, async (transaction) => {
     const snapshot = await transaction.get(ref);
     const duel = snapshot.exists() ? readDuel(snapshot.id, snapshot.data()) : null;
     if (!duel || duel.opponentUid !== uid) throw new Error('duel-not-yours');
-    if (duel.status === 'finished') return duelOutcomeFor(duel, uid) ?? 'draw';
+    if (duel.status === 'finished') {
+      return { outcome: duelOutcomeFor(duel, uid) ?? 'draw', mine: duel.opponentResult ?? result, theirs: duel.challengerResult, theirNick: duel.challengerNick };
+    }
     const winner = decideWinner(duel.challengerResult, result);
     transaction.update(ref, {
       opponentResult: { correct: result.correct, points: result.points, ...(result.forfeit ? { forfeit: true } : {}) },
       status: 'finished',
       winner,
     });
-    return winner === 'draw' ? 'draw' : winner === 'opponent' ? 'win' : 'loss';
+    return {
+      outcome: winner === 'draw' ? 'draw' as const : winner === 'opponent' ? 'win' as const : 'loss' as const,
+      mine: result,
+      theirs: duel.challengerResult,
+      theirNick: duel.challengerNick,
+    };
   });
 }
 
@@ -300,7 +310,7 @@ export async function settleDuelRound(run: DuelRun, me: MyIdentity, result: Duel
   pending = { run, me, result };
   const settled: DuelSettled = run.role === 'create'
     ? await createDuel(run, me, result)
-    : { kind: 'finished', outcome: await finishDuelAsOpponent(run.id, me.uid, result) };
+    : { kind: 'finished', ...(await finishDuelAsOpponent(run.id, me.uid, result)) };
   pending = null;
   return settled;
 }

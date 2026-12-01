@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { createElement, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { DuelResultModal } from '../components/kk/DuelModals';
 import { conditionText, meetsCondition, type DailyTemplate } from '../data/challengeCatalog';
 import type { SupportedLocale } from '../i18n/locales';
 import { claimBonus } from '../services/bonuses';
 import { dailyBonusId } from '../services/dailyChallenge';
 import { getRoundHints, resetRoundHints } from '../services/quizHints';
-import { getMyIdentity, settleDuelRound, type DuelRun, type DuelSettled } from '../services/duels';
+import { getMyIdentity, settleDuelRound, type DuelResult, type DuelRun, type DuelSettled } from '../services/duels';
 import { auth } from '../services/firebase';
 
 type State = null | 'success' | 'failed';
@@ -34,18 +35,23 @@ export function useChallengeRound(daily: DailyTemplate | null, locale: Supported
   const [state, setState] = useState<State>(null);
   const [duelActive, setDuelActive] = useState(duel !== null);
   const [duelResult, setDuelResult] = useState<DuelSettled | 'error' | null>(null);
+  const [duelMine, setDuelMine] = useState<DuelResult | null>(null);
+  const [duelModalOpen, setDuelModalOpen] = useState(false);
 
   useEffect(() => { resetRoundHints(); }, []);
 
   const settle = useCallback(async (uid: string, round: { correctAnswers: number; points: number }) => {
     if (duelActive && duel) {
+      const mine = { correct: round.correctAnswers, points: round.points };
+      setDuelMine(mine);
       try {
         const me = await getMyIdentity(uid, auth.currentUser?.displayName ?? 'Player');
-        setDuelResult(await settleDuelRound(duel, me, { correct: round.correctAnswers, points: round.points }));
+        setDuelResult(await settleDuelRound(duel, me, mine));
       } catch (error) {
         console.warn('Unable to save the duel round:', error);
         setDuelResult('error');
       }
+      setDuelModalOpen(true);
       return;
     }
     if (!active || !daily) return;
@@ -65,6 +71,7 @@ export function useChallengeRound(daily: DailyTemplate | null, locale: Supported
     // A duel is a single round: "play again" starts a normal one.
     setDuelActive(false);
     setDuelResult(null);
+    setDuelModalOpen(false);
     if (state === 'success') setActive(false);
     setState(null);
   }, [state]);
@@ -82,5 +89,9 @@ export function useChallengeRound(daily: DailyTemplate | null, locale: Supported
       ? { ok: true, text: TEXT[locale].ok(daily.rewardXp) }
       : { ok: false, text: TEXT[locale].ko(conditionText(daily.condition, locale)) });
 
-  return { settle, reset, banner, bonusXp: state === 'success' && daily ? daily.rewardXp : 0 };
+  const overlay: ReactNode = duelModalOpen && duelResult !== null
+    ? createElement(DuelResultModal, { result: duelResult, mine: duelMine, locale, onClose: () => setDuelModalOpen(false) })
+    : null;
+
+  return { settle, reset, banner, overlay, bonusXp: state === 'success' && daily ? daily.rewardXp : 0 };
 }
