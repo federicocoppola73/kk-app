@@ -16,6 +16,8 @@ import type { SupportedLocale } from '../i18n/locales';
 import { db } from '../services/firebase';
 import type { UserProfile } from '../services/userProfile';
 import { registerWithEmail } from '../services/auth';
+import PasswordInput from '../components/PasswordInput';
+import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation';
 import CountryPicker from '../components/CountryPicker';
 import { getCountryName } from '../data/countries';
 import { setUserCountry } from '../services/userProfile';
@@ -138,6 +140,14 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
       setRegistrationError(labels.required);
       return;
     }
+    if (!isValidEmail(registrationEmail)) {
+      setRegistrationError(labels.invalidEmail);
+      return;
+    }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setRegistrationError(labels.weakPassword);
+      return;
+    }
     if (password !== confirmPassword) {
       setRegistrationError(labels.mismatch);
       return;
@@ -253,9 +263,9 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
           <KText style={fieldLabel}>{labels.emailLabel}</KText>
           <TextInput value={registrationEmail} onChangeText={setRegistrationEmail} placeholder="name@example.com" placeholderTextColor="#7186A1" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={inputStyle} />
           <KText style={fieldLabel}>{labels.passwordLabel}</KText>
-          <TextInput value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry style={inputStyle} />
+          <PasswordInput value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor="#7186A1" style={inputStyle} />
           <KText style={fieldLabel}>{labels.confirmLabel}</KText>
-          <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry style={inputStyle} />
+          <PasswordInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" placeholderTextColor="#7186A1" style={inputStyle} />
           <Pressable disabled={registrationBusy} onPress={() => void submitRegistration()} accessibilityRole="button" style={{ marginTop: s(14), opacity: registrationBusy ? 0.6 : 1 }}>
             <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ height: s(48), borderRadius: s(24), alignItems: 'center', justifyContent: 'center' }}>
               {registrationBusy ? <ActivityIndicator color={kk.navyText} /> : <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(24), color: kk.navyText }}>{labels.linkAccount}</KText>}

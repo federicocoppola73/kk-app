@@ -16,6 +16,8 @@ import type { SupportedLocale } from '../i18n/locales';
 import { colors } from '../theme/colors';
 import { translations } from '../i18n/translations';
 import CountryPicker from '../components/CountryPicker';
+import PasswordInput from '../components/PasswordInput';
+import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation';
 import { continueAsGuest, registerWithEmail, sendPasswordReset, signInWithEmail } from '../services/auth';
 
 type Mode = 'choice' | 'login' | 'register' | 'reset';
@@ -45,6 +47,9 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
     de: { eyebrow:'WILLKOMMEN IM SPIEL', title:'SEI DABEI.', subtitle:'Melde dich an, um deinen Fortschritt zu speichern und in der Rangliste aufzusteigen.', guest:'ALS GAST FORTFAHREN', login:'ANMELDEN', register:'KONTO ERSTELLEN', email:'E-MAIL', nickname:'SPITZNAME', nationality:'NATIONALITÄT (OPTIONAL)', password:'PASSWORT', confirm:'PASSWORT BESTÄTIGEN', submitLogin:'ANMELDEN', submitRegister:'KONTO ERSTELLEN', back:'ZURÜCK', switchLogin:'Du hast bereits ein Konto? Anmelden', switchRegister:'Noch kein Konto? Registrieren', guestNote:'Du kannst später ein Konto erstellen und deinen Fortschritt behalten.', footer:'KENNE DAS SPIEL. BEHERRSCHE DAS SPIEL.', passwordMismatch:'Die Passwörter stimmen nicht überein.', required:'Bitte fülle alle Pflichtfelder aus.', genericError:'Der Vorgang ist fehlgeschlagen. Prüfe deine Angaben und versuche es erneut.', resetLink:'Passwort vergessen?', resetTitle:'PASSWORT ZURÜCKSETZEN', resetSubmit:'RESET-LINK SENDEN', resetSent:'Wenn die Adresse mit einem Konto verknüpft ist, erhältst du eine E-Mail mit Anweisungen zum Zurücksetzen des Passworts.', resetBack:'ZURÜCK ZUR ANMELDUNG' }
   } as const;
   const copy = { ...copyByLocale[locale], footer: t.slogan };
+
+  const invalidEmailText = ({ it:'Indirizzo email non valido.', en:'Invalid email address.', es:'Dirección de correo no válida.', fr:'Adresse e-mail invalide.', de:'Ungültige E-Mail-Adresse.' } as const)[locale];
+  const weakPasswordText = ({ it:'La password deve contenere almeno 6 caratteri.', en:'Password must be at least 6 characters.', es:'La contraseña debe tener al menos 6 caracteres.', fr:'Le mot de passe doit contenir au moins 6 caractères.', de:'Das Passwort muss mindestens 6 Zeichen enthalten.' } as const)[locale];
 
   const friendlyError = (reason: unknown) => {
     const code = typeof reason === 'object' && reason !== null && 'code' in reason
@@ -79,6 +84,7 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
     setError('');
     setNotice('');
     if (!email.trim()) { setError(copy.required); return; }
+    if (!isValidEmail(email)) { setError(invalidEmailText); return; }
     setBusy(true);
     try {
       await sendPasswordReset(email, locale);
@@ -93,6 +99,14 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
   const submit = () => {
     if (!email.trim() || !password || (mode === 'register' && !nickname.trim())) {
       setError(copy.required);
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setError(invalidEmailText);
+      return;
+    }
+    if (mode === 'register' && password.length < MIN_PASSWORD_LENGTH) {
+      setError(weakPasswordText);
       return;
     }
     if (mode === 'register' && password !== confirmPassword) {
@@ -155,11 +169,11 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
               {mode !== 'reset' && (
                 <>
                   <Text style={styles.fieldLabel}>{copy.password}</Text>
-                  <TextInput value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry textContentType={mode === 'register' ? 'newPassword' : 'password'} style={styles.input} />
+                  <PasswordInput value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor="#7186A1" textContentType={mode === 'register' ? 'newPassword' : 'password'} style={styles.input} />
                   {mode === 'register' && (
                     <>
                       <Text style={styles.fieldLabel}>{copy.confirm}</Text>
-                      <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" placeholderTextColor="#7186A1" secureTextEntry textContentType="newPassword" style={styles.input} />
+                      <PasswordInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" placeholderTextColor="#7186A1" textContentType="newPassword" style={styles.input} />
                     </>
                   )}
                 </>

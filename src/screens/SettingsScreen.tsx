@@ -5,6 +5,7 @@ import { colors } from '../theme/colors';
 import type { SupportedLocale } from '../i18n/locales';
 import { translations } from '../i18n/translations';
 import ReportProblemModal from '../components/ReportProblemModal';
+import PasswordInput from '../components/PasswordInput';
 import appConfig from '../../app.json';
 import { changeAccountPassword } from '../services/auth';
 
@@ -104,9 +105,9 @@ export default function SettingsScreen({ locale, nickname, authUser, selectedLoc
             </Pressable>
             {passwordOpen ? (
               <View style={styles.passwordForm}>
-                <TextInput value={currentPassword} onChangeText={setCurrentPassword} placeholder={passwordCopy.current} placeholderTextColor={colors.muted} secureTextEntry autoCapitalize="none" style={styles.passwordInput} />
-                <TextInput value={newPassword} onChangeText={setNewPassword} placeholder={passwordCopy.next} placeholderTextColor={colors.muted} secureTextEntry autoCapitalize="none" style={styles.passwordInput} />
-                <TextInput value={confirmNewPassword} onChangeText={setConfirmNewPassword} placeholder={passwordCopy.confirm} placeholderTextColor={colors.muted} secureTextEntry autoCapitalize="none" style={styles.passwordInput} />
+                <PasswordInput value={currentPassword} onChangeText={setCurrentPassword} placeholder={passwordCopy.current} placeholderTextColor={colors.muted} style={styles.passwordInput} />
+                <PasswordInput value={newPassword} onChangeText={setNewPassword} placeholder={passwordCopy.next} placeholderTextColor={colors.muted} style={styles.passwordInput} />
+                <PasswordInput value={confirmNewPassword} onChangeText={setConfirmNewPassword} placeholder={passwordCopy.confirm} placeholderTextColor={colors.muted} style={styles.passwordInput} />
                 <Pressable disabled={passwordBusy || !currentPassword || !newPassword || !confirmNewPassword} onPress={() => void submitPasswordChange()} style={[styles.reportButton, (passwordBusy || !currentPassword || !newPassword || !confirmNewPassword) && styles.passwordButtonDisabled]}>
                   <Text style={styles.reportButtonText}>{passwordBusy ? '…' : passwordCopy.save}</Text>
                 </Pressable>
