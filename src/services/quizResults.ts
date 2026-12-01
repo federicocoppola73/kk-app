@@ -32,10 +32,10 @@ export function calculateQuizXp(correctAnswers: number): number {
 
   if (correctAnswers <= 2) return 5;
   if (correctAnswers <= 4) return 10;
-  if (correctAnswers <= 6) return 20;
-  if (correctAnswers <= 8) return 30;
-  if (correctAnswers === 9) return 40;
-  return 50;
+  if (correctAnswers <= 6) return 15;
+  if (correctAnswers <= 8) return 20;
+  if (correctAnswers === 9) return 30;
+  return 40;
 }
 
 /**

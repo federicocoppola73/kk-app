@@ -8,9 +8,9 @@ service cloud.firestore {
       function xpFor(correctAnswers) {
         return correctAnswers <= 2 ? 5 :
           correctAnswers <= 4 ? 10 :
-          correctAnswers <= 6 ? 20 :
-          correctAnswers <= 8 ? 30 :
-          correctAnswers == 9 ? 40 : 50;
+          correctAnswers <= 6 ? 15 :
+          correctAnswers <= 8 ? 20 :
+          correctAnswers == 9 ? 30 : 40;
       }
 
       function nicknameReservationMatches() {
