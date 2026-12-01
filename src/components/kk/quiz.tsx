@@ -116,8 +116,8 @@ export function CluePanel({ clues }: { clues: ClueItem[] }) {
 export function GhostButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   const s = useS();
   return (
-    <Pressable disabled={disabled} onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ marginHorizontal: s(15), marginTop: s(10), height: s(46), borderRadius: s(23), borderWidth: 1.5, borderColor: 'rgba(255,210,31,0.8)', alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? 0.8 : 1 })}>
-      <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(21), color: kk.yellow }}>{label}</KText>
+    <Pressable disabled={disabled} onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ marginHorizontal: s(15), marginTop: s(10), height: s(40), borderRadius: s(20), borderWidth: 1.5, borderColor: 'rgba(255,210,31,0.8)', alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? 0.8 : 1 })}>
+      <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(19), color: kk.yellow }}>{label}</KText>
     </Pressable>
   );
 }
@@ -200,7 +200,10 @@ export function QuizResult(p: ResultProps) {
   return (
     <View>
       <View style={{ alignItems: 'center', marginTop: s(14) }}>
-        <Image source={img.shield} resizeMode="contain" style={{ width: s(104), height: s(104) }} />
+        <View style={{ width: s(104), height: s(104), alignItems: 'center', justifyContent: 'center' }}>
+          <Image source={img.shield} resizeMode="contain" style={{ width: s(104), height: s(104) }} />
+          <KText style={{ position: 'absolute', fontFamily: fonts.heavy, fontSize: s(44), color: kk.white }}>{p.correct}</KText>
+        </View>
         <KText style={{ marginTop: s(6), fontFamily: fonts.condHeavyItalic, fontSize: s(40), lineHeight: s(44), color: kk.white, textAlign: 'center', paddingHorizontal: s(20) }}>{p.title}</KText>
       </View>
       <KCard style={{ marginHorizontal: s(15), marginTop: s(14), paddingVertical: s(14), alignItems: 'center' }}>
@@ -238,14 +241,14 @@ export type CareerRow = { key: string; flag: string; name: string; years: string
 export function CareerTimeline({ rows, loanLabel }: { rows: CareerRow[]; loanLabel: string }) {
   const s = useS();
   return (
-    <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(14), paddingVertical: s(8) }}>
+    <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(14), paddingVertical: s(4) }}>
       {rows.map((row, i) => (
-        <View key={row.key} style={{ flexDirection: 'row', alignItems: 'center', minHeight: s(48) }}>
+        <View key={row.key} style={{ flexDirection: 'row', alignItems: 'center', minHeight: s(31) }}>
           <View style={{ width: s(38), alignItems: 'center', alignSelf: 'stretch', justifyContent: 'center' }}>
             {i > 0 ? <View style={{ position: 'absolute', top: 0, height: '50%', width: 2, backgroundColor: 'rgba(120,170,230,0.35)' }} /> : null}
             {i < rows.length - 1 ? <View style={{ position: 'absolute', bottom: 0, height: '50%', width: 2, backgroundColor: 'rgba(120,170,230,0.35)' }} /> : null}
-            <View style={{ width: s(34), height: s(34), borderRadius: s(17), backgroundColor: row.revealed ? '#134C8E' : '#0A2A52', borderWidth: 2, borderColor: row.revealed ? '#7FB6F5' : '#3D6492', alignItems: 'center', justifyContent: 'center' }}>
-              <KText style={{ fontFamily: fonts.heavy, fontSize: s(row.revealed ? 17 : 20), color: row.revealed ? kk.white : '#5F7FA6' }}>{row.revealed ? row.flag : '?'}</KText>
+            <View style={{ width: s(26), height: s(26), borderRadius: s(13), backgroundColor: row.revealed ? '#134C8E' : '#0A2A52', borderWidth: 2, borderColor: row.revealed ? '#7FB6F5' : '#3D6492', alignItems: 'center', justifyContent: 'center' }}>
+              <KText style={{ fontFamily: fonts.heavy, fontSize: s(row.revealed ? 13 : 16), color: row.revealed ? kk.white : '#5F7FA6' }}>{row.revealed ? row.flag : '?'}</KText>
             </View>
           </View>
           <View style={{ flex: 1, marginLeft: s(12), flexDirection: 'row', alignItems: 'center' }}>

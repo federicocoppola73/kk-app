@@ -78,15 +78,15 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, o
       </View>
 
       {/* HINTS */}
-      <View style={{ flexDirection: 'row', marginHorizontal: s(15), marginTop: s(10), gap: s(13) }}>
+      <View style={{ flexDirection: 'row', marginHorizontal: s(15), marginTop: s(8), gap: s(13) }}>
         <HintCard s={s} icon={img.iconScissors} title="50/50" count={hints.fiftyFifty} caption={t.hintsAvailable} />
         <HintCard s={s} icon={img.iconBulb} title={t.hintAnswer} count={hints.revealAnswer} caption={t.hintsAvailable} />
       </View>
 
       {/* DAILY CHALLENGE */}
       {dailyChallenge ? (
-        <LinearGradient colors={['#46D739', '#0EA05B', '#1B7FC4']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: s(7), marginTop: s(16), borderRadius: s(20), padding: s(2.5) }}>
-          <View style={{ minHeight: s(206), borderRadius: s(17.5), overflow: 'hidden' }}>
+        <LinearGradient colors={['#46D739', '#0EA05B', '#1B7FC4']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: s(7), marginTop: s(10), borderRadius: s(20), padding: s(2.5) }}>
+          <View style={{ minHeight: s(194), borderRadius: s(17.5), overflow: 'hidden' }}>
             <Art source={img.cardDailyHome} resizeMode="cover" />
             <LinearGradient colors={['rgba(3,22,52,0.92)', 'rgba(3,22,52,0.6)', 'rgba(3,22,52,0)']} locations={[0, 0.5, 0.72]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
             <DailyBadge label={t.dailyBadge} width={216} height={43} fontSize={22} radius={s(17)} />
@@ -106,8 +106,8 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, o
       ) : null}
 
       {/* TODAY IN FOOTBALL */}
-      <Pressable onPress={() => setShowToday(true)} accessibilityRole="button" accessibilityLabel={t.todayLabel} style={{ flexDirection: 'row', marginHorizontal: s(7), marginTop: s(16), height: s(84) }}>
-        <Image source={img.thumbToday} resizeMode="cover" style={{ width: s(113), height: s(84), borderRadius: s(16), borderWidth: 1.5, borderColor: 'rgba(60,150,230,0.7)' }} />
+      <Pressable onPress={() => setShowToday(true)} accessibilityRole="button" accessibilityLabel={t.todayLabel} style={{ flexDirection: 'row', marginHorizontal: s(7), marginTop: s(10), height: s(74) }}>
+        <Image source={img.thumbToday} resizeMode="cover" style={{ width: s(100), height: s(74), borderRadius: s(16), borderWidth: 1.5, borderColor: 'rgba(60,150,230,0.7)' }} />
         <LinearGradient colors={['#0B315C', '#07244B']} style={[styles.card, { flex: 1, marginLeft: s(8), borderRadius: s(20), paddingLeft: s(12), paddingRight: s(14), flexDirection: 'row', alignItems: 'center' }]}>
           <View style={{ flex: 1 }}>
             <KText style={{ fontFamily: fonts.heavy, fontSize: s(16.5), lineHeight: s(19), color: kk.yellow, letterSpacing: 0.2 }}>{t.todayLabel}</KText>
@@ -123,7 +123,7 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, o
 
 function HintCard({ s, icon, title, count, caption }: { s: (n: number) => number; icon: number; title: string; count: number; caption: string }) {
   return (
-    <LinearGradient colors={['#0B315C', '#07244B']} style={[styles.card, { flex: 1, height: s(80), borderRadius: s(20), flexDirection: 'row', alignItems: 'center', paddingLeft: s(14) }]}>
+    <LinearGradient colors={['#0B315C', '#07244B']} style={[styles.card, { flex: 1, height: s(70), borderRadius: s(20), flexDirection: 'row', alignItems: 'center', paddingLeft: s(14) }]}>
       <Image source={icon} resizeMode="contain" style={{ width: s(42), height: s(42) }} />
       <View style={{ marginLeft: s(14), flex: 1 }}>
         <KText numberOfLines={1} style={{ fontFamily: fonts.condHeavy, fontSize: s(23), lineHeight: s(25), color: kk.white, letterSpacing: 0.3 }}>{title}</KText>

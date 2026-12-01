@@ -53,6 +53,7 @@ export default function CareerQuizScreen({ locale, onBack }: Props) {
   const [totalPoints, setTotalPoints] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [saveReason, setSaveReason] = useState('');
   const handleBack = useQuizExitConfirmation(locale, showResult, onBack);
   const resultIdRef = useRef<string | null>(null);
   const [revealStage, setRevealStage] = useState(1);
@@ -67,6 +68,7 @@ export default function CareerQuizScreen({ locale, onBack }: Props) {
     if (!user) {
       console.warn('Quiz result was not saved because no authenticated user is available.');
       setSaveFailed(true);
+      setSaveReason('no-user');
       return;
     }
 
@@ -81,6 +83,7 @@ export default function CareerQuizScreen({ locale, onBack }: Props) {
     }).catch((error) => {
       console.warn('Unable to save completed quiz result:', error);
       setSaveFailed(true);
+      setSaveReason(String((error as { code?: string; message?: string })?.code ?? (error as Error)?.message ?? error));
     });
   }, [showResult, totalPoints, correctCount]);
 
@@ -143,9 +146,9 @@ export default function CareerQuizScreen({ locale, onBack }: Props) {
             <AnswerGrid answers={question.options.filter((answer) => !hiddenOptionIds.includes(answer.id)).map((answer) => ({ id: answer.id, label: answer.name }))} selectedId={selectedAnswer} correctId={question.player.id} onSelect={setSelectedAnswer} />
           </>
         ) : (
-          <QuizResult saveFailedText={saveFailed ? kkCopy[locale].saveFailed : null} title={t.resultTitle} scoreLabel={t.resultScore} correct={correctCount} total={ROUND_LENGTH} points={totalPoints} pointsLabel={t.pointsLabel} xp={calculateQuizXp(correctCount)} correctLabel={t.correctAnswers} playAgainLabel={t.playAgain} homeLabel={t.backHome} onPlayAgain={restart} onHome={handleBack} />
+          <QuizResult saveFailedText={saveFailed ? `${kkCopy[locale].saveFailed} (${saveReason})` : null} title={t.resultTitle} scoreLabel={t.resultScore} correct={correctCount} total={ROUND_LENGTH} points={totalPoints} pointsLabel={t.pointsLabel} xp={calculateQuizXp(correctCount)} correctLabel={t.correctAnswers} playAgainLabel={t.playAgain} homeLabel={t.backHome} onPlayAgain={restart} onHome={handleBack} />
         )}
-        <DemoNotice text={t.careerDemoNotice} />
+        {!showResult ? <DemoNotice text={t.careerDemoNotice} /> : null}
       </QuizFrame>
       <QuizCountdown key={countdownKey} locale={locale} onComplete={() => setCountdownActive(false)} />
     </>

@@ -51,7 +51,7 @@ export default function QuizHelpControls({ locale, optionIds, correctAnswerId, d
   const s = useS();
   const fiftyOff = disabled || busy || usedThisQuestion || inventory.fiftyFifty < 1;
   const revealOff = disabled || busy || usedThisQuestion || inventory.revealAnswer < 1;
-  const pill = (off: boolean) => ({ flex: 1, height: s(44), flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, borderRadius: s(22), backgroundColor: 'rgba(10,45,86,0.9)', borderWidth: 1, borderColor: 'rgba(96,150,215,0.45)', opacity: off ? 0.4 : 1 });
+  const pill = (off: boolean) => ({ flex: 1, height: s(38), flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, borderRadius: s(22), backgroundColor: 'rgba(10,45,86,0.9)', borderWidth: 1, borderColor: 'rgba(96,150,215,0.45)', opacity: off ? 0.4 : 1 });
   const text = { marginLeft: s(8), fontFamily: fonts.heavy, fontSize: s(16), color: kk.white };
   return (
     <View style={{ flexDirection: 'row', marginHorizontal: s(15), marginTop: s(10) }}>
