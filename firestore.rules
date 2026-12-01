@@ -353,6 +353,52 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Tournament scores: tournaments/{weekend_<Saturday> | week_<Monday>}/entries/{uid}.
+    // Written by the player in the same transaction that saves a round (a round is worth at most 2000 points,
+    // so a score can only grow by that much per write). Before paying prizes, recompute the final ranking
+    // from users/{uid}/results in a Cloud Function.
+    match /tournaments/{periodId}/entries/{userId} {
+      function validTournamentEntry() {
+        let leaderboardPath = /databases/$(database)/documents/leaderboard/$(userId);
+        return periodId.matches('^(weekend|week)_[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.keys().hasAll(['uid', 'nickname', 'countryCode', 'score', 'rounds', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['uid', 'nickname', 'countryCode', 'score', 'rounds', 'days', 'updatedAt'])
+          && request.resource.data.uid == userId
+          && request.resource.data.nickname is string
+          && request.resource.data.nickname.size() >= 3
+          && request.resource.data.nickname.size() <= 24
+          && (request.resource.data.countryCode == null || request.resource.data.countryCode.matches('^[A-Z]{2}$'))
+          && request.resource.data.score is int
+          && request.resource.data.score >= 0
+          && request.resource.data.score <= 1000000
+          && request.resource.data.rounds is int
+          && request.resource.data.rounds >= 1
+          && request.resource.data.rounds <= 1000
+          && (!('days' in request.resource.data) || request.resource.data.days is map)
+          && request.resource.data.updatedAt == request.time
+          && existsAfter(leaderboardPath)
+          && getAfter(leaderboardPath).data.nickname == request.resource.data.nickname
+          && getAfter(leaderboardPath).data.countryCode == request.resource.data.countryCode;
+      }
+
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && validTournamentEntry()
+        && request.resource.data.score <= 2000
+        && request.resource.data.rounds == 1;
+
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && validTournamentEntry()
+        && request.resource.data.score >= resource.data.score
+        && request.resource.data.score - resource.data.score <= 2000
+        && request.resource.data.rounds == resource.data.rounds + 1;
+
+      allow delete: if false;
+    }
+
     match /nicknames/{nicknameKey} {
       function userProfileMatchesAfter() {
         let profilePath = /databases/$(database)/documents/users/$(request.auth.uid);

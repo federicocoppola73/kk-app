@@ -52,3 +52,8 @@ Useful commands:
 Home, Sfide and Gioca follow the approved mockup (`Mockup app quiz calcistico KIT & KICK.png`). The artwork in `assets/ui/` was cut from that mockup at low resolution: replace it with high-resolution exports keeping the same file names. Daily challenge, weekly missions and the "Oggi nel calcio" card still use sample/static data. The three screens pass `npm run typecheck` and were checked in a web preview against the mockup; they have not been tested on a physical device. Backend integration of challenges/missions is not implemented yet.
 
 The four quiz modes (Player ID, Club ID, Stadium ID, Career Path), the end-of-round result and the Profile screen use the same visual style (shared components in `src/components/kk/quiz.tsx`). Quiz logic, scoring and result saving are unchanged; the quiz screens have no bottom tab bar so a round is not left by accident. Each question offers six answers in a two-column grid.
+
+## Challenges and tournaments
+- `src/data/challengeCatalog.ts` holds the catalogue of daily challenges and weekly missions; the ones of the day/week are picked by date, so nothing has to be updated by hand. Bonus XP is claimed once through `src/services/bonuses.ts`.
+- Tournaments (`src/services/tournaments.ts`): the weekend tournament counts all points scored on Saturday and Sunday; the weekly one counts the 5 best rounds of each day (Monday-Sunday). Scores are written when a round is saved and read live by `TournamentScreen`. Prizes (100/50/20 XP) still have to be paid by a scheduled Cloud Function (Blaze plan) that recomputes the ranking from `users/{uid}/results`.
+- After changing the rules in `firestore.rules`, publish them in the Firebase console.

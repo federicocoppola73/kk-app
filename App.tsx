@@ -21,6 +21,7 @@ import appConfig from './app.json';
 import { auth, db } from './src/services/firebase';
 import { ensureUserProfile, normalizeNickname, type UserProfile } from './src/services/userProfile';
 import HomeScreen from './src/screens/HomeScreen';
+import TournamentScreen from './src/screens/TournamentScreen';
 import ChallengesScreen from './src/screens/ChallengesScreen';
 import PlayScreen from './src/screens/PlayScreen';
 import type { TabKey } from './src/components/kk/TabBar';
@@ -47,7 +48,7 @@ import DailyRewardModal from './src/components/DailyRewardModal';
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
 
-type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard';
+type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament';
 
 export default function App() {
   return (
@@ -122,6 +123,7 @@ function AppContent() {
       }
 
       if (screen === 'leaderboard') { setScreen(leaderboardFrom); return true; }
+      if (screen === 'tournament') { setScreen('challenges'); return true; }
       if (screen === 'challenges' || screen === 'play') { setScreen('home'); return true; }
 
       if (screen === 'matchHistory' || screen === 'statistics') {
@@ -364,8 +366,11 @@ function AppContent() {
   if (screen === 'careerQuiz') {
     return <CareerQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} onBack={() => { setDailyRun(false); setScreen('home'); }} />;
   }
+  if (screen === 'tournament') {
+    return <TournamentScreen locale={activeLocale} uid={authUser.uid} onBack={() => setScreen('challenges')} onTabPress={goTab} />;
+  }
   if (screen === 'challenges') {
-    return <ChallengesScreen locale={activeLocale} dailyChallenge={dailyChallenge} dailyDone={dailyDone} missions={weeklyMissions} onPlayDaily={startDaily} onOpenMission={(mission) => { if (mission.mode) startMode(mission.mode); else setScreen('play'); }} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global', 'challenges')} onTabPress={goTab} />;
+    return <ChallengesScreen locale={activeLocale} dailyChallenge={dailyChallenge} dailyDone={dailyDone} missions={weeklyMissions} onPlayDaily={startDaily} onOpenTournament={() => setScreen('tournament')} onOpenMission={(mission) => { if (mission.mode) startMode(mission.mode); else setScreen('play'); }} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global', 'challenges')} onTabPress={goTab} />;
   }
   if (screen === 'play') {
     return <PlayScreen locale={activeLocale} hints={hints} onStartMode={startMode} onBack={() => setScreen('home')} onTabPress={goTab} />;

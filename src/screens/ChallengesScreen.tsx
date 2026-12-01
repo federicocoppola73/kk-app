@@ -19,6 +19,7 @@ type Props = {
   showTournament?: boolean;
   dailyDone?: boolean;
   onPlayDaily: (mode: QuizMode) => void;
+  onOpenTournament: () => void;
   /** Called when a weekly mission is tapped. */
   onOpenMission: (mission: Mission) => void;
   onBack: () => void;
@@ -28,7 +29,7 @@ type Props = {
 
 const missionIcons: Record<MissionIcon, number> = { trophy: img.missionTrophy, scout: img.missionScout, fire: img.missionFire };
 
-export default function ChallengesScreen({ locale, dailyChallenge, missions, showTournament = true, dailyDone = false, onPlayDaily, onOpenMission, onBack, onOpenLeaderboard, onTabPress }: Props) {
+export default function ChallengesScreen({ locale, dailyChallenge, missions, showTournament = true, dailyDone = false, onPlayDaily, onOpenTournament, onOpenMission, onBack, onOpenLeaderboard, onTabPress }: Props) {
   const s = useS();
   const t = kkCopy[locale];
 
@@ -86,17 +87,19 @@ export default function ChallengesScreen({ locale, dailyChallenge, missions, sho
 
       {/* tournament banner */}
       {showTournament ? (
+        <Pressable onPress={onOpenTournament} accessibilityRole="button" accessibilityLabel={t.tournament} style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}>
         <View style={{ marginHorizontal: s(6), marginTop: s(15), height: s(90), borderRadius: s(20), borderWidth: 1.5, borderColor: 'rgba(190,110,255,0.75)', overflow: 'hidden' }}>
           <View style={{ flex: 1 }}>
             <Art source={img.bannerTournament} resizeMode="stretch" />
             <View style={{ position: 'absolute', left: s(134), right: s(10), top: s(10), alignItems: 'center' }}>
               <KText numberOfLines={1} style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(28), color: kk.white, textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 }}>{t.tournament}</KText>
               <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ marginTop: s(6), height: s(28), paddingHorizontal: s(22), borderRadius: s(14), alignItems: 'center', justifyContent: 'center' }}>
-                <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(19), color: kk.navyText }}>{t.comingSoon}</KText>
+                <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(19), color: kk.navyText }}>{t.tournamentCta}</KText>
               </LinearGradient>
             </View>
           </View>
         </View>
+        </Pressable>
       ) : null}
     </KKScreen>
   );

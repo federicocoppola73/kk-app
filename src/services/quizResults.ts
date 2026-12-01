@@ -7,6 +7,7 @@ import {
 import { db } from './firebase';
 import { syncLeaderboardEntry } from './userProfile';
 import { levelFromXp } from '../utils/level';
+import { readTournamentSlots, writeTournamentSlots } from './tournaments';
 
 export type QuizMode = 'player' | 'club' | 'career' | 'stadium';
 
@@ -99,12 +100,15 @@ export async function recordCompletedQuiz(
     }
 
     const profile = profileSnapshot.data();
+    const tournamentSlots = await readTournamentSlots(transaction, uid);
     const currentXp = typeof profile.xp === 'number' ? profile.xp : 0;
     const nextXp = currentXp + xpAwarded;
     const currentPoints = typeof profile.points === 'number' ? profile.points : 0;
     const nextPoints = currentPoints + points;
 
     await syncLeaderboardEntry(transaction, uid, { nickname: String(profile.nickname), nicknameKey: String(profile.nicknameKey), countryCode: typeof profile.countryCode === 'string' ? profile.countryCode : null, xp: nextXp, points: nextPoints, level: calculateLevel(nextXp) });
+
+    writeTournamentSlots(transaction, tournamentSlots, { uid, nickname: String(profile.nickname), countryCode: typeof profile.countryCode === 'string' ? profile.countryCode : null }, points, serverTimestamp);
 
     transaction.set(resultRef, {
       mode,
