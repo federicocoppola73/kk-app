@@ -21,7 +21,8 @@ export default function KKScreen({ locale, activeTab, onTabPress, backdrop, chil
   const insets = useSafeAreaInsets();
   // On web (preview only) there are no insets: emulate a phone status bar.
   const top = Platform.OS === 'web' ? 44 : insets.top;
-  const bottom = insets.bottom;
+  // Some Android devices report 0 even with 3-button navigation: keep a minimum gap plus a small lift.
+  const bottom = Platform.OS === 'android' ? Math.max(insets.bottom, 24) + 12 : insets.bottom;
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
