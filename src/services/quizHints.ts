@@ -4,7 +4,7 @@ import { auth, db } from './firebase';
 export type HintKind = 'fiftyFifty' | 'revealAnswer';
 export type HintInventory = { fiftyFifty: number; revealAnswer: number };
 
-const MAX_HINTS = 5;
+const MAX_HINTS = 10;
 const inventoryRef = (uid: string) => doc(db, 'users', uid, 'gameState', 'main');
 
 export function subscribeHintInventory(onValue: (value: HintInventory) => void, onError?: (error: Error) => void) {

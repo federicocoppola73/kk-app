@@ -6,6 +6,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { syncLeaderboardEntry } from './userProfile';
+import { levelFromXp } from '../utils/level';
 
 export type QuizMode = 'player' | 'club' | 'career' | 'stadium';
 
@@ -36,11 +37,11 @@ export function calculateQuizXp(correctAnswers: number): number {
 }
 
 /**
- * One level is earned for every 100 cumulative XP.
- * Level 1 therefore covers 0–99 XP.
+ * Level for a cumulative XP total (200 XP per level at first, growing by 50 every 5 levels).
+ * See utils/level.ts and xpStart() in firestore.rules.
  */
 export function calculateLevel(totalXp: number): number {
-  return Math.floor(totalXp / 100) + 1;
+  return levelFromXp(totalXp);
 }
 
 /**

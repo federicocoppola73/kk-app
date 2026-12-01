@@ -13,7 +13,7 @@ export type DailyRewardResult = {
   claimDate: string;
 };
 
-const MAX_HINTS = 5;
+const MAX_HINTS = 10;
 const GAME_STATE_ID = 'main';
 
 export function getRomeDateKey(date = new Date()): string {
