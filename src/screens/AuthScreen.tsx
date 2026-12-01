@@ -114,7 +114,7 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
       return;
     }
     if (mode === 'register') {
-      void run(() => registerWithEmail(email, nickname, password, countryCode));
+      void run(() => registerWithEmail(email, nickname, password, countryCode, locale));
     } else {
       void run(() => signInWithEmail(email, password));
     }

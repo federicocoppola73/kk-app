@@ -5,10 +5,12 @@ import {
   linkWithCredential,
   signInAnonymously,
   signInWithEmailAndPassword,
+  sendEmailVerification,
   sendPasswordResetEmail,
   reauthenticateWithCredential,
   updatePassword,
   updateProfile,
+  type User,
 } from 'firebase/auth';
 import { auth } from './firebase';
 import { ensureUserProfile, prepareGuestIdentity, setUserCountry } from './userProfile';
@@ -33,6 +35,7 @@ export async function registerWithEmail(
   nickname: string,
   password: string,
   countryCode: string | null = null,
+  locale?: string,
 ): Promise<void> {
   const normalizedEmail = email.trim();
   const normalizedNickname = nickname.trim().normalize('NFKC').replace(/\s+/g, ' ');
@@ -73,6 +76,7 @@ export async function registerWithEmail(
     if (normalizedCountry) {
       await setUserCountry(credential.user.uid, normalizedCountry);
     }
+    await sendVerificationBestEffort(credential.user, locale);
     return;
   }
 
@@ -91,6 +95,34 @@ export async function registerWithEmail(
   if (normalizedCountry) {
     await setUserCountry(linked.user.uid, normalizedCountry);
   }
+  await sendVerificationBestEffort(linked.user, locale);
+}
+
+/** Sends the confirmation email; a failure here must never undo a successful registration. */
+async function sendVerificationBestEffort(user: User, locale?: string): Promise<void> {
+  try {
+    if (locale) auth.languageCode = locale;
+    await sendEmailVerification(user);
+  } catch (error) {
+    console.warn('Unable to send verification email:', error);
+  }
+}
+
+/** Re-sends the confirmation email to the signed-in account. */
+export async function resendVerificationEmail(locale: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous || !user.email) throw new Error('verification-account-unavailable');
+  auth.languageCode = locale;
+  await sendEmailVerification(user);
+}
+
+/** Reloads the account from Firebase and returns whether the email is now confirmed. */
+export async function refreshEmailVerified(): Promise<boolean> {
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous) return false;
+  await user.reload();
+  if (user.emailVerified) await user.getIdToken(true);
+  return user.emailVerified;
 }
 
 

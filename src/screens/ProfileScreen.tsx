@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Image, Pressable, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { User } from 'firebase/auth';
 import { collection, onSnapshot, orderBy, query, Timestamp } from 'firebase/firestore';
@@ -15,7 +15,7 @@ import { formatNumber } from '../utils/format';
 import type { SupportedLocale } from '../i18n/locales';
 import { db } from '../services/firebase';
 import type { UserProfile } from '../services/userProfile';
-import { registerWithEmail } from '../services/auth';
+import { refreshEmailVerified, registerWithEmail, resendVerificationEmail } from '../services/auth';
 import PasswordInput from '../components/PasswordInput';
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation';
 import CountryPicker from '../components/CountryPicker';
@@ -70,6 +70,9 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
   const [registrationError, setRegistrationError] = useState('');
   const [registrationBusy, setRegistrationBusy] = useState(false);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(authUser.emailVerified);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyMessage, setVerifyMessage] = useState('');
 
   useEffect(() => {
     setHistoryLoading(true);
@@ -113,6 +116,44 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
     de:{back:'ZURÜCK',title:'MEIN PROFIL',guest:'Gastkonto',registered:'Registriertes Konto',progression:'FORTSCHRITT',xp:'GESAMTE XP',level:'LEVEL',points:'PUNKTE',statistics:'STATISTIKEN',matches:'GESPIELTE PARTIEN',correctAnswers:'RICHTIGE ANTWORTEN',accuracy:'TREFFERQUOTE',history:'SPIELVERLAUF - LETZTE 5',viewAll:'ALLE ANZEIGEN',loading:'Spielverlauf wird geladen…',loadError:'Spielverlauf konnte nicht geladen werden. Bitte später erneut versuchen.',empty:'Du hast noch keine Spiele abgeschlossen. Spiele einen Modus, um hier Ergebnisse zu sehen.',unverified:'NICHT VERIFIZIERT',correct:'richtig',account:'KONTO',signOut:'ABMELDEN',signOutConfirmTitle:'Abmeldung bestätigen',signOutConfirmMessage:'Möchtest du dich wirklich von deinem Konto abmelden?',guestSignOutConfirmMessage:'Du verwendest ein Gastkonto. Wenn du dich abmeldest, kannst du diese Identität und deinen Fortschritt möglicherweise nicht wiederherstellen. Möchtest du fortfahren?',confirmSignOut:'ABMELDEN',signOutHint:'Wenn du dich von einem Gastkonto abmeldest, kannst du diese Identität nicht automatisch wiederherstellen.',player:'Spieler',createAccount:'KONTO ERSTELLEN UND IDENTITÄT BEHALTEN',guestInfo:'Verknüpfe eine E-Mail-Adresse und ein Passwort mit deinem Gastkonto. Deine Firebase-UID und Ergebnisse bleiben erhalten.',nicknameLabel:'SPITZNAME',nationalityLabel:'NATIONALITÄT (OPTIONAL)',nationalitySaved:'NATIONALITÄT',chooseCountry:'Nationalität hinzufügen',countryError:'Nationalität konnte nicht gespeichert werden. Bitte erneut versuchen.',emailLabel:'E-MAIL',passwordLabel:'PASSWORT',confirmLabel:'PASSWORT BESTÄTIGEN',linkAccount:'KONTO VERKNÜPFEN',cancel:'ABBRECHEN',required:'Bitte fülle alle Felder aus.',mismatch:'Die Passwörter stimmen nicht überein.',linked:'Konto erstellt und verknüpft. Deine Firebase-Identität bleibt erhalten.',generic:'Registrierung fehlgeschlagen. Prüfe deine Angaben und versuche es erneut.',details:'DETAILS',global:'WELTWEIT',national:'NATIONAL',pointsUnit:'Pkt.',footer:'KENNE DAS SPIEL. BEHERRSCHE DAS SPIEL.',nicknameTaken:'Dieser Spitzname ist bereits vergeben. Wähle einen anderen.',nicknameLength:'Der Spitzname muss 3 bis 24 Zeichen lang sein.',emailTaken:'Diese E-Mail-Adresse wird bereits verwendet.',invalidEmail:'Ungültige E-Mail-Adresse.',weakPassword:'Das Passwort muss mindestens 6 Zeichen enthalten.',network:'Keine Verbindung. Überprüfe deine Internetverbindung.',countryLocked:'Die Nationalität wurde bereits festgelegt und kann nicht geändert werden.'}
   } as const)[locale];
 
+  const verifyCopy = ({
+    it: { title: 'EMAIL NON VERIFICATA', text: 'Ti abbiamo inviato un link di conferma: aprilo per verificare che l’indirizzo sia corretto. Controlla anche lo spam.', resend: 'INVIA DI NUOVO', check: 'HO VERIFICATO', sent: 'Email inviata. Controlla la posta.', pending: 'Non risulta ancora verificata.', ok: 'Email verificata!', fail: 'Operazione non riuscita. Riprova tra poco.' },
+    en: { title: 'EMAIL NOT VERIFIED', text: 'We sent you a confirmation link: open it to check the address is correct. Also look in your spam folder.', resend: 'SEND AGAIN', check: 'I VERIFIED', sent: 'Email sent. Check your inbox.', pending: 'Not verified yet.', ok: 'Email verified!', fail: 'Something went wrong. Try again shortly.' },
+    es: { title: 'CORREO NO VERIFICADO', text: 'Te hemos enviado un enlace de confirmación: ábrelo para comprobar que la dirección es correcta. Revisa también el spam.', resend: 'ENVIAR DE NUEVO', check: 'YA VERIFIQUÉ', sent: 'Correo enviado. Revisa tu bandeja.', pending: 'Todavía no está verificado.', ok: '¡Correo verificado!', fail: 'No se pudo completar. Inténtalo en un momento.' },
+    fr: { title: 'E-MAIL NON VÉRIFIÉ', text: 'Nous vous avons envoyé un lien de confirmation : ouvrez-le pour vérifier que l’adresse est correcte. Regardez aussi dans les spams.', resend: 'RENVOYER', check: 'J’AI VÉRIFIÉ', sent: 'E-mail envoyé. Vérifiez votre boîte.', pending: 'Pas encore vérifié.', ok: 'E-mail vérifié !', fail: 'Échec de l’opération. Réessayez dans un instant.' },
+    de: { title: 'E-MAIL NICHT BESTÄTIGT', text: 'Wir haben dir einen Bestätigungslink geschickt: Öffne ihn, um zu prüfen, ob die Adresse stimmt. Schau auch im Spam-Ordner nach.', resend: 'ERNEUT SENDEN', check: 'ICH HABE BESTÄTIGT', sent: 'E-Mail gesendet. Prüfe dein Postfach.', pending: 'Noch nicht bestätigt.', ok: 'E-Mail bestätigt!', fail: 'Vorgang fehlgeschlagen. Versuche es gleich erneut.' },
+} as const)[locale];
+  const showVerifyBanner = !authUser.isAnonymous && !!authUser.email && !emailVerified;
+  const checkVerified = async (silent: boolean) => {
+    try {
+      const ok = await refreshEmailVerified();
+      setEmailVerified(ok);
+      if (!silent) setVerifyMessage(ok ? verifyCopy.ok : verifyCopy.pending);
+    } catch {
+      if (!silent) setVerifyMessage(verifyCopy.fail);
+    }
+  };
+  const resendVerification = async () => {
+    setVerifyBusy(true);
+    setVerifyMessage('');
+    try {
+      await resendVerificationEmail(locale);
+      setVerifyMessage(verifyCopy.sent);
+    } catch (reason) {
+      const code = typeof reason === 'object' && reason !== null && 'code' in reason ? String((reason as { code: unknown }).code) : '';
+      setVerifyMessage(code.includes('too-many-requests') ? verifyCopy.sent : verifyCopy.fail);
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (authUser.isAnonymous || emailVerified) return;
+    void checkVerified(true);
+    const sub = AppState.addEventListener('change', (state) => { if (state === 'active') void checkVerified(true); });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authUser.uid, authUser.isAnonymous, emailVerified]);
+
   const nickname = userProfile?.nickname || authUser.displayName || labels.player;
   const email = authUser.email;
   const totalPoints = results.reduce((sum, result) => sum + result.points, 0);
@@ -154,7 +195,7 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
     }
     setRegistrationBusy(true);
     try {
-      await registerWithEmail(registrationEmail, registrationNickname, password, registrationCountryCode ?? userProfile?.countryCode ?? null);
+      await registerWithEmail(registrationEmail, registrationNickname, password, registrationCountryCode ?? userProfile?.countryCode ?? null, locale);
       setRegistrationSuccess(true);
       setShowRegistration(false);
       setPassword('');
@@ -246,6 +287,25 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
               <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(19), color: kk.navyText }}>{labels.linkAccount}</KText>
             </LinearGradient>
           </Pressable>
+        </KCard>
+      ) : null}
+      {showVerifyBanner ? (
+        <KCard style={{ marginHorizontal: s(15), marginTop: s(10), padding: s(12), borderColor: 'rgba(255,210,31,0.6)' }}>
+          <KText style={{ fontFamily: fonts.heavy, fontSize: s(16), letterSpacing: 0.8, color: kk.yellow }}>{verifyCopy.title}</KText>
+          <KText style={{ marginTop: s(4), fontFamily: fonts.semi, fontSize: s(14), lineHeight: s(19), color: '#B8CDE8' }}>{verifyCopy.text}</KText>
+          <View style={{ flexDirection: 'row', gap: s(10), marginTop: s(10) }}>
+            <Pressable disabled={verifyBusy} onPress={() => void resendVerification()} style={{ flex: 1, opacity: verifyBusy ? 0.6 : 1 }}>
+              <View style={{ height: s(40), borderRadius: s(20), borderWidth: 1.5, borderColor: '#55B8FF', alignItems: 'center', justifyContent: 'center' }}>
+                <KText style={{ fontFamily: fonts.heavy, fontSize: s(14), letterSpacing: 0.6, color: '#55B8FF' }}>{verifyCopy.resend}</KText>
+              </View>
+            </Pressable>
+            <Pressable onPress={() => void checkVerified(false)} style={{ flex: 1 }}>
+              <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ height: s(40), borderRadius: s(20), alignItems: 'center', justifyContent: 'center' }}>
+                <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(18), color: kk.navyText }}>{verifyCopy.check}</KText>
+              </LinearGradient>
+            </Pressable>
+          </View>
+          {!!verifyMessage && <KText style={{ marginTop: s(8), fontFamily: fonts.bold, fontSize: s(13), color: '#8FB0D6' }}>{verifyMessage}</KText>}
         </KCard>
       ) : null}
       {registrationSuccess ? <KText style={{ marginHorizontal: s(15), marginTop: s(10), fontFamily: fonts.bold, fontSize: s(15), color: kk.green }}>{labels.linked}</KText> : null}
