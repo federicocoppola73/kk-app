@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, Image, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Image, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { collection, doc, getCountFromServer, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import { useFonts } from 'expo-font';
@@ -26,7 +26,7 @@ import ChallengesScreen from './src/screens/ChallengesScreen';
 import PlayScreen from './src/screens/PlayScreen';
 import type { TabKey } from './src/components/kk/TabBar';
 import { subscribeHintInventory, type HintInventory } from './src/services/quizHints';
-import { pickText, type Mission, type QuizMode } from './src/data/challenges';
+import type { Mission, QuizMode } from './src/data/challenges';
 import { buildDailyChallenge, pickDailyTemplate, pickWeeklyMissions } from './src/data/challengeCatalog';
 import { claimBonus, subscribeClaimedBonuses } from './src/services/bonuses';
 import AuthScreen from './src/screens/AuthScreen';
@@ -45,6 +45,7 @@ import { resolveLocale, type SupportedLocale } from './src/i18n/locales';
 import { dailyBonusId, todayKey, weekKey, weeklyBonusId } from './src/services/dailyChallenge';
 import { claimDailyReward, type DailyRewardResult } from './src/services/dailyRewards';
 import DailyRewardModal from './src/components/DailyRewardModal';
+import MissionRewardModal, { type MissionReward } from './src/components/kk/MissionRewardModal';
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
 
@@ -80,6 +81,7 @@ function AppContent() {
   const [weeklyStats, setWeeklyStats] = useState<WeeklyStats>(EMPTY_WEEKLY_STATS);
   const [claimedBonusIds, setClaimedBonusIds] = useState<string[] | null>(null);
   const [dailyRun, setDailyRun] = useState(false);
+  const [missionRewards, setMissionRewards] = useState<MissionReward[]>([]);
   const [leaderboardFrom, setLeaderboardFrom] = useState<'profile' | 'challenges'>('profile');
   const [leaderboardScope, setLeaderboardScope] = useState<'global' | 'national'>('global');
   const [leaderboardMetric, setLeaderboardMetric] = useState<'xp' | 'points'>('xp');
@@ -320,13 +322,14 @@ function AppContent() {
       if (claimedBonusIds.includes(bonusId) || claimingBonuses.current.has(bonusId)) return;
       claimingBonuses.current.add(bonusId);
       void claimBonus(authUser.uid, bonusId, 'weekly', mission.rewardXp)
-        .then((outcome) => { if (outcome === 'claimed') Alert.alert(pickText(mission.title, activeLocale), `+${mission.rewardXp} XP`); })
+        .then((outcome) => { if (outcome === 'claimed') setMissionRewards((queue) => [...queue, { title: mission.title, xp: mission.rewardXp }]); })
         .catch((error) => { console.warn('Unable to claim weekly mission bonus:', error); claimingBonuses.current.delete(bonusId); });
     });
   }, [authUser?.uid, !!userProfile, weeklyStats, claimedBonusIds, currentWeek]);
   const goTab = (tab: TabKey) => setScreen(tab);
   const openLeaderboard = (metric: 'xp' | 'points', scope: 'global' | 'national', from: 'profile' | 'challenges' = 'profile') => { setLeaderboardFrom(from); setLeaderboardMetric(metric); setLeaderboardScope(scope); setScreen('leaderboard'); };
 
+  const renderScreen = (): React.ReactElement => {
   if (screen === 'splash' || !settingsLoaded || !authReady || !fontsLoaded) {
     return (
       <View style={styles.splash}>
@@ -379,6 +382,14 @@ function AppContent() {
     <>
       <HomeScreen locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} hints={hints} dailyChallenge={dailyChallenge} dailyDone={dailyDone} onPlayDaily={startDaily} onOpenSettings={() => setScreen('settings')} onTabPress={goTab} />
       {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
+    </>
+  );
+  };
+
+  return (
+    <>
+      {renderScreen()}
+      {missionRewards.length > 0 ? <MissionRewardModal reward={missionRewards[0]} locale={activeLocale} onClose={() => setMissionRewards((queue) => queue.slice(1))} /> : null}
     </>
   );
 }
