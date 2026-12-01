@@ -321,7 +321,7 @@ function AppContent() {
     return <CareerQuizScreen locale={activeLocale} onBack={() => setScreen('home')} />;
   }
   if (screen === 'challenges') {
-    return <ChallengesScreen locale={activeLocale} dailyChallenge={SAMPLE_DAILY_CHALLENGE} missions={SAMPLE_WEEKLY_MISSIONS} onPlayDaily={startMode} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global')} onTabPress={goTab} />;
+    return <ChallengesScreen locale={activeLocale} dailyChallenge={SAMPLE_DAILY_CHALLENGE} missions={SAMPLE_WEEKLY_MISSIONS} onPlayDaily={startMode} onOpenMission={(mission) => { if (mission.mode) startMode(mission.mode); else setScreen('play'); }} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global')} onTabPress={goTab} />;
   }
   if (screen === 'play') {
     return <PlayScreen locale={activeLocale} hints={hints} onStartMode={startMode} onBack={() => setScreen('home')} onTabPress={goTab} />;

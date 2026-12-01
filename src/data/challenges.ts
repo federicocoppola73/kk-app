@@ -26,6 +26,8 @@ export type Mission = {
   target: number;
   rewardXp: number;
   icon: MissionIcon;
+  /** Quiz mode opened when the mission is tapped. Without it the player lands on Gioca to pick a mode. */
+  mode?: QuizMode;
   /** Progress bar colour. */
   accent?: 'yellow' | 'green';
 };

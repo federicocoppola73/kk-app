@@ -18,6 +18,8 @@ type Props = {
   /** Show the "weekend tournament" banner. */
   showTournament?: boolean;
   onPlayDaily: (mode: QuizMode) => void;
+  /** Called when a weekly mission is tapped. */
+  onOpenMission: (mission: Mission) => void;
   onBack: () => void;
   onOpenLeaderboard: () => void;
   onTabPress: (tab: TabKey) => void;
@@ -25,7 +27,7 @@ type Props = {
 
 const missionIcons: Record<MissionIcon, number> = { trophy: img.missionTrophy, scout: img.missionScout, fire: img.missionFire };
 
-export default function ChallengesScreen({ locale, dailyChallenge, missions, showTournament = true, onPlayDaily, onBack, onOpenLeaderboard, onTabPress }: Props) {
+export default function ChallengesScreen({ locale, dailyChallenge, missions, showTournament = true, onPlayDaily, onOpenMission, onBack, onOpenLeaderboard, onTabPress }: Props) {
   const s = useS();
   const t = kkCopy[locale];
 
@@ -76,7 +78,7 @@ export default function ChallengesScreen({ locale, dailyChallenge, missions, sho
             <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(25), color: kk.white, marginLeft: s(10) }}>{t.weeklyMissions}</KText>
           </View>
           <View style={{ marginHorizontal: s(9), gap: s(9) }}>
-            {missions.map((mission) => <MissionRow key={mission.id} mission={mission} locale={locale} s={s} />)}
+            {missions.map((mission) => <MissionRow key={mission.id} mission={mission} locale={locale} s={s} onPress={() => onOpenMission(mission)} />)}
           </View>
         </>
       ) : null}
@@ -99,10 +101,11 @@ export default function ChallengesScreen({ locale, dailyChallenge, missions, sho
   );
 }
 
-function MissionRow({ mission, locale, s }: { mission: Mission; locale: SupportedLocale; s: (n: number) => number }) {
+function MissionRow({ mission, locale, s, onPress }: { mission: Mission; locale: SupportedLocale; s: (n: number) => number; onPress: () => void }) {
   const fraction = mission.target > 0 ? Math.max(0, Math.min(1, mission.current / mission.target)) : 0;
   const barColors: [string, string] = mission.accent === 'green' ? ['#9BF04A', '#4FD11C'] : [kk.yellowTop, kk.yellowBottom];
   return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={pickText(mission.title, locale)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
     <LinearGradient colors={['#0C3157', '#0A2748']} style={{ height: s(77), borderRadius: s(20), borderWidth: 1, borderColor: 'rgba(96,150,215,0.30)', flexDirection: 'row', overflow: 'hidden' }}>
       <View style={{ width: s(93), justifyContent: 'center', paddingLeft: s(13) }}>
         <Image source={missionIcons[mission.icon] ?? img.missionTrophy} resizeMode="cover" style={{ width: s(63), height: s(63), borderRadius: s(16) }} />
@@ -122,5 +125,6 @@ function MissionRow({ mission, locale, s }: { mission: Mission; locale: Supporte
         <KText style={{ fontFamily: fonts.heavy, fontSize: s(15.5), color: kk.yellow, marginLeft: s(3) }}>+{mission.rewardXp} XP</KText>
       </View>
     </LinearGradient>
+    </Pressable>
   );
 }
