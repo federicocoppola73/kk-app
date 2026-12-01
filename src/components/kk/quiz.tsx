@@ -223,9 +223,10 @@ export function QuizResult(p: ResultProps) {
       <KText style={{ marginTop: s(18), fontFamily: fonts.condHeavyItalic, fontSize: s(40), lineHeight: s(44), color: kk.white, textAlign: 'center', paddingHorizontal: s(20) }}>{p.title}</KText>
       <KCard style={{ marginHorizontal: s(15), marginTop: s(14), paddingVertical: s(14), alignItems: 'center' }}>
         <KText style={{ fontFamily: fonts.heavy, fontSize: s(14), letterSpacing: 1.2, color: '#8FB0D6' }}>{p.scoreLabel}</KText>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center' }}>
-          <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(62), lineHeight: s(70), paddingRight: s(6), color: kk.yellow }}>{String(p.correct)}</KText>
-          <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(34), lineHeight: s(40), paddingRight: s(6), color: kk.white }}>{'/ ' + String(p.total)}</KText>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', minWidth: s(190), paddingTop: s(4) }}>
+          <KText numberOfLines={1} style={{ flexShrink: 0, fontFamily: fonts.condHeavy, fontSize: s(62), lineHeight: s(68), color: kk.yellow }}>{String(p.correct)}</KText>
+          <KText numberOfLines={1} style={{ flexShrink: 0, marginLeft: s(8), marginBottom: s(6), fontFamily: fonts.condHeavy, fontSize: s(36), lineHeight: s(42), color: kk.white }}>{'/'}</KText>
+          <KText numberOfLines={1} style={{ flexShrink: 0, marginLeft: s(6), marginBottom: s(6), fontFamily: fonts.condHeavy, fontSize: s(36), lineHeight: s(42), color: kk.white }}>{String(p.total)}</KText>
         </View>
       </KCard>
       <View style={{ flexDirection: 'row', marginHorizontal: s(15), marginTop: s(10) }}>
