@@ -20,6 +20,9 @@ type Props = {
   dailyDone?: boolean;
   onPlayDaily: (mode: QuizMode) => void;
   onOpenTournament: () => void;
+  onOpenDuels: () => void;
+  /** Number of duels waiting for your answer. */
+  duelBadge?: number;
   /** Called when a weekly mission is tapped. */
   onOpenMission: (mission: Mission) => void;
   onBack: () => void;
@@ -27,9 +30,17 @@ type Props = {
   onTabPress: (tab: TabKey) => void;
 };
 
+const DUEL_BANNER = {
+  it: { title: 'DUELLI', text: 'Sfida un altro giocatore sulle stesse domande', cta: 'SFIDA' },
+  en: { title: 'DUELS', text: 'Challenge another player on the same questions', cta: 'CHALLENGE' },
+  es: { title: 'DUELOS', text: 'Reta a otro jugador con las mismas preguntas', cta: 'RETAR' },
+  fr: { title: 'DUELS', text: 'Défie un autre joueur sur les mêmes questions', cta: 'DÉFIER' },
+  de: { title: 'DUELLE', text: 'Fordere einen Spieler mit denselben Fragen heraus', cta: 'HERAUSFORDERN' },
+} as const;
+
 const missionIcons: Record<MissionIcon, number> = { trophy: img.missionTrophy, scout: img.missionScout, fire: img.missionFire };
 
-export default function ChallengesScreen({ locale, dailyChallenge, missions, showTournament = true, dailyDone = false, onPlayDaily, onOpenTournament, onOpenMission, onBack, onOpenLeaderboard, onTabPress }: Props) {
+export default function ChallengesScreen({ locale, dailyChallenge, missions, showTournament = true, dailyDone = false, duelBadge = 0, onPlayDaily, onOpenTournament, onOpenDuels, onOpenMission, onBack, onOpenLeaderboard, onTabPress }: Props) {
   const s = useS();
   const t = kkCopy[locale];
 
@@ -84,6 +95,25 @@ export default function ChallengesScreen({ locale, dailyChallenge, missions, sho
           </View>
         </>
       ) : null}
+
+      {/* duels banner */}
+      <Pressable onPress={onOpenDuels} accessibilityRole="button" accessibilityLabel={DUEL_BANNER[locale].title} style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}>
+        <LinearGradient colors={['#14376B', '#2A1A5E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: s(6), marginTop: s(15), minHeight: s(84), borderRadius: s(20), borderWidth: 1.5, borderColor: 'rgba(255,210,31,0.6)', flexDirection: 'row', alignItems: 'center', paddingHorizontal: s(14) }}>
+          <KText style={{ fontSize: s(38) }}>⚔️</KText>
+          <View style={{ flex: 1, marginLeft: s(12) }}>
+            <KText numberOfLines={1} style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(28), color: kk.white }}>{DUEL_BANNER[locale].title}</KText>
+            <KText numberOfLines={2} style={{ fontFamily: fonts.semi, fontSize: s(14.5), lineHeight: s(18), color: '#D3E0F2' }}>{DUEL_BANNER[locale].text}</KText>
+          </View>
+          <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ height: s(30), paddingHorizontal: s(16), borderRadius: s(15), alignItems: 'center', justifyContent: 'center' }}>
+            <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(18), color: kk.navyText }}>{DUEL_BANNER[locale].cta}</KText>
+          </LinearGradient>
+          {duelBadge > 0 ? (
+            <View style={{ position: 'absolute', top: s(-6), right: s(-2), minWidth: s(26), height: s(26), borderRadius: s(13), paddingHorizontal: s(6), backgroundColor: '#FF4D4D', borderWidth: 2, borderColor: '#0B1830', alignItems: 'center', justifyContent: 'center' }}>
+              <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), color: kk.white }}>{duelBadge}</KText>
+            </View>
+          ) : null}
+        </LinearGradient>
+      </Pressable>
 
       {/* tournament banner */}
       {showTournament ? (

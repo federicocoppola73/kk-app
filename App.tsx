@@ -23,6 +23,8 @@ import { isSocialProfilePending } from './src/services/auth';
 import { ensureUserProfile, normalizeNickname, type UserProfile } from './src/services/userProfile';
 import HomeScreen from './src/screens/HomeScreen';
 import TournamentScreen from './src/screens/TournamentScreen';
+import DuelScreen from './src/screens/DuelScreen';
+import { duelBucket, subscribeMyDuels, type DuelRun } from './src/services/duels';
 import ChallengesScreen from './src/screens/ChallengesScreen';
 import PlayScreen from './src/screens/PlayScreen';
 import type { TabKey } from './src/components/kk/TabBar';
@@ -50,7 +52,7 @@ import MissionRewardModal, { type MissionReward } from './src/components/kk/Miss
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
 
-type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament';
+type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament' | 'duels';
 
 export default function App() {
   return (
@@ -82,6 +84,8 @@ function AppContent() {
   const [weeklyStats, setWeeklyStats] = useState<WeeklyStats>(EMPTY_WEEKLY_STATS);
   const [claimedBonusIds, setClaimedBonusIds] = useState<string[] | null>(null);
   const [dailyRun, setDailyRun] = useState(false);
+  const [duelRun, setDuelRun] = useState<DuelRun | null>(null);
+  const [duelBadge, setDuelBadge] = useState(0);
   const [missionRewards, setMissionRewards] = useState<MissionReward[]>([]);
   const [leaderboardFrom, setLeaderboardFrom] = useState<'profile' | 'challenges'>('profile');
   const [leaderboardScope, setLeaderboardScope] = useState<'global' | 'national'>('global');
@@ -132,7 +136,7 @@ function AppContent() {
       }
 
       if (screen === 'leaderboard') { setScreen(leaderboardFrom); return true; }
-      if (screen === 'tournament') { setScreen('challenges'); return true; }
+      if (screen === 'tournament' || screen === 'duels') { setScreen('challenges'); return true; }
       if (screen === 'challenges' || screen === 'play') { setScreen('home'); return true; }
 
       if (screen === 'matchHistory' || screen === 'statistics') {
@@ -188,6 +192,16 @@ function AppContent() {
 
     return unsubscribe;
   }, [authUser]);
+
+  // Number of duels waiting for the player's answer (badge on the Challenges screen).
+  useEffect(() => {
+    if (!authUser) { setDuelBadge(0); return; }
+    const uid = authUser.uid;
+    return subscribeMyDuels(uid, (duels) => {
+      const now = Date.now();
+      setDuelBadge(duels.filter((duel) => duelBucket(duel, uid, now) === 'toPlay').length);
+    }, () => setDuelBadge(0));
+  }, [authUser?.uid]);
 
   useEffect(() => {
     if (!authUser) {
@@ -302,13 +316,16 @@ function AppContent() {
 
   const activeLocale = locale ?? resolveLocale(getLocales()[0]?.languageCode);
   const quizScreens: Record<QuizMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz' };
-  const startMode = (mode: QuizMode) => { setDailyRun(false); setScreen(quizScreens[mode]); };
+  const startMode = (mode: QuizMode) => { setDailyRun(false); setDuelRun(null); setScreen(quizScreens[mode]); };
+  const startDuel = (run: DuelRun) => { setDailyRun(false); setDuelRun(run); setScreen(quizScreens[run.mode]); };
+  const leaveQuiz = () => { const wasDuel = duelRun !== null; setDailyRun(false); setDuelRun(null); setScreen(wasDuel ? 'duels' : 'home'); };
   const dailyTemplate = pickDailyTemplate(todayKey());
   const dailyDone = (claimedBonusIds ?? []).includes(dailyBonusId(todayKey()));
   const dailyChallenge = buildDailyChallenge(dailyTemplate, dailyDone);
   const currentWeek = weekKey();
   const weeklyMissions: Mission[] = pickWeeklyMissions(currentWeek).map((mission) => (mission.metric ? { ...mission, current: Math.min(mission.target, weeklyStats[mission.metric]) } : mission));
   const startDaily = () => {
+    setDuelRun(null);
     if (dailyDone) return;
     setDailyRun(true);
     setScreen(quizScreens[dailyTemplate.mode]);
@@ -365,22 +382,25 @@ function AppContent() {
     return <SettingsScreen locale={activeLocale} nickname={userProfile?.nickname ?? authUser.displayName ?? 'Player'} authUser={authUser} selectedLocale={locale} onChangeLocale={changeLocale} onBack={() => setScreen('home')} />;
   }
   if (screen === 'playerQuiz') {
-    return <QuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} onBack={() => { setDailyRun(false); setScreen('home'); }} />;
+    return <QuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
   }
   if (screen === 'clubQuiz') {
-    return <ClubQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} onBack={() => { setDailyRun(false); setScreen('home'); }} />;
+    return <ClubQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
   }
   if (screen === 'stadiumQuiz') {
-    return <StadiumQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} onBack={() => { setDailyRun(false); setScreen('home'); }} />;
+    return <StadiumQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
   }
   if (screen === 'careerQuiz') {
-    return <CareerQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} onBack={() => { setDailyRun(false); setScreen('home'); }} />;
+    return <CareerQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
+  }
+  if (screen === 'duels') {
+    return <DuelScreen locale={activeLocale} uid={authUser.uid} registered={!authUser.isAnonymous} onBack={() => setScreen('challenges')} onTabPress={goTab} onPlay={startDuel} />;
   }
   if (screen === 'tournament') {
     return <TournamentScreen locale={activeLocale} uid={authUser.uid} registered={!authUser.isAnonymous} onBack={() => setScreen('challenges')} onTabPress={goTab} />;
   }
   if (screen === 'challenges') {
-    return <ChallengesScreen locale={activeLocale} dailyChallenge={dailyChallenge} dailyDone={dailyDone} missions={weeklyMissions} onPlayDaily={startDaily} onOpenTournament={() => setScreen('tournament')} onOpenMission={(mission) => { if (mission.mode) startMode(mission.mode); else setScreen('play'); }} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global', 'challenges')} onTabPress={goTab} />;
+    return <ChallengesScreen locale={activeLocale} dailyChallenge={dailyChallenge} dailyDone={dailyDone} missions={weeklyMissions} onPlayDaily={startDaily} onOpenTournament={() => setScreen('tournament')} onOpenDuels={() => setScreen('duels')} duelBadge={duelBadge} onOpenMission={(mission) => { if (mission.mode) startMode(mission.mode); else setScreen('play'); }} onBack={() => setScreen('home')} onOpenLeaderboard={() => openLeaderboard('xp', 'global', 'challenges')} onTabPress={goTab} />;
   }
   if (screen === 'play') {
     return <PlayScreen locale={activeLocale} hints={hints} onStartMode={startMode} onBack={() => setScreen('home')} onTabPress={goTab} />;

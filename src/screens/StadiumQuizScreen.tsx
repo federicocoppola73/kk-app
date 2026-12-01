@@ -9,6 +9,8 @@ import { translations } from '../i18n/translations';
 import { useQuizExitConfirmation } from '../hooks/useQuizExitConfirmation';
 import { auth } from '../services/firebase';
 import { useChallengeRound } from '../hooks/useChallengeRound';
+import { rand, withSeed } from '../utils/rng';
+import type { DuelRun } from '../services/duels';
 import type { DailyTemplate } from '../data/challengeCatalog';
 import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
@@ -19,13 +21,13 @@ const REVEAL_INTERVAL_MS = 4000;
 const POINTS_BY_CLUE = [200, 160, 120, 80, 40];
 
 type QuizQuestion = { stadium: Stadium; options: Stadium[] };
-type Props = { locale: SupportedLocale; onBack: () => void; daily?: DailyTemplate | null };
+type Props = { locale: SupportedLocale; onBack: () => void; daily?: DailyTemplate | null; duel?: DuelRun | null };
 type Clue = { icon: string; label: string; value: string };
 
 function shuffle<T>(items: T[]): T[] {
   const shuffled = [...items];
   for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled;
@@ -59,10 +61,10 @@ function getClues(stadium: Stadium, t: typeof translations.en, locale: Supported
   ];
 }
 
-export default function StadiumQuizScreen({ locale, onBack, daily = null }: Props) {
-  const challenge = useChallengeRound(daily, locale);
+export default function StadiumQuizScreen({ locale, onBack, daily = null, duel = null }: Props) {
+  const challenge = useChallengeRound(daily, locale, duel);
   const t = translations[locale];
-  const [questions, setQuestions] = useState<QuizQuestion[]>(createRound);
+  const [questions, setQuestions] = useState<QuizQuestion[]>(() => (duel ? withSeed(duel.seed, createRound) : createRound()));
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [hiddenOptionIds, setHiddenOptionIds] = useState<string[]>([]);

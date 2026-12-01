@@ -63,3 +63,11 @@ The four quiz modes (Player ID, Club ID, Stadium ID, Career Path), the end-of-ro
 - **Google** (Android e iOS): usa `@react-native-google-signin/google-signin`, quindi **non funziona in Expo Go**: serve una build (`eas build --profile preview --platform android`). Variabile richiesta: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (ID client OAuth di tipo *Web* del progetto Firebase). Su Android serve anche l'impronta SHA-1 della build registrata in Firebase (Impostazioni progetto → app Android). In `app.json` va sostituito `iosUrlScheme` con lo schema dell'ID client iOS.
 - **Apple** (solo iOS): `expo-apple-authentication`; il pulsante compare solo se disponibile. Serve il provider Apple attivo in Firebase Authentication e la capability "Sign in with Apple" sull'App ID `com.kitkick.app`.
 - Un nuovo utente sceglie il nickname dopo l'accesso: il nome reale del provider non viene mai usato. Un ospite può collegare Google/Apple dal Profilo mantenendo progressi e UID.
+
+## Duelli 1 contro 1 (fase 1)
+
+- Collezione `duels/{codice}` (il codice di 8 caratteri è anche l'ID e si può condividere). Chi sfida gioca per primo: il duello viene creato solo a round finito. L'avversario ha 24 ore (+30 minuti per finire un round già aperto); se non risponde il duello è nullo. Le domande sono identiche grazie al seme condiviso (`src/utils/rng.ts`).
+- Avversario: ricerca per nickname (invito diretto), "a caso" (primo giocatore registrato che accetta) o "con codice" (da condividere). Posta 20/30/40/50 XP, massimo 3 duelli al giorno tra le stesse due persone, solo account registrati.
+- Vince chi ha più risposte corrette, poi più punti, altrimenti pareggio. Aprire il round e uscire senza finire conta come sconfitta.
+- **Fase 2 (con Blaze, non ancora attiva)**: spostamento degli XP dal perdente al vincitore (mai sotto la soglia del livello), classifica duelli, notifiche push e chiusura automatica dei duelli scaduti. Finché `DUEL_XP_ENABLED` è `false` la posta è solo registrata.
+- Dopo ogni modifica a `firestore.rules` vanno ripubblicate.

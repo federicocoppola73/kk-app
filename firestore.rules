@@ -402,6 +402,101 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Head-to-head duels: duels/{code}. The code (8 characters) is also the document ID, so a friend can open it by code.
+    // The challenger creates the duel after playing the round; the opponent claims/starts it and later saves the result.
+    // The winner is checked here with the same logic as the app. XP stakes are not moved yet (a server step will do it).
+    match /duels/{duelId} {
+      function isRegistered() {
+        return request.auth != null && request.auth.token.get('email', null) is string;
+      }
+      function validDuelResult(result) {
+        return result is map
+          && result.keys().hasAll(['correct', 'points'])
+          && result.keys().hasOnly(['correct', 'points', 'forfeit'])
+          && result.correct is int && result.correct >= 0 && result.correct <= 10
+          && result.points is int && result.points >= 0 && result.points <= 2000
+          && (!('forfeit' in result) || result.forfeit == true);
+      }
+      function duelWinner(challenger, opponent) {
+        return challenger.correct > opponent.correct ? 'challenger'
+          : (challenger.correct < opponent.correct ? 'opponent'
+          : (challenger.points > opponent.points ? 'challenger'
+          : (challenger.points < opponent.points ? 'opponent' : 'draw')));
+      }
+      function validNewDuel() {
+        let d = request.resource.data;
+        let me = request.auth.uid;
+        return d.keys().hasOnly(['challengerUid', 'challengerNick', 'challengerCountry', 'opponentUid', 'opponentNick', 'participants', 'pool', 'status', 'mode', 'stake', 'seed', 'challengerResult', 'opponentResult', 'opponentStartedAt', 'winner', 'pairKey', 'dayKey', 'createdAt', 'expiresAt'])
+          && d.keys().hasAll(['challengerUid', 'challengerNick', 'challengerCountry', 'opponentUid', 'opponentNick', 'participants', 'pool', 'status', 'mode', 'stake', 'seed', 'challengerResult', 'opponentResult', 'opponentStartedAt', 'winner', 'pairKey', 'dayKey', 'createdAt', 'expiresAt'])
+          && duelId.matches('^[A-Z2-9]{8}$')
+          && d.challengerUid == me
+          && d.challengerNick == get(/databases/$(database)/documents/users/$(me)).data.nickname
+          && (d.challengerCountry == null || (d.challengerCountry is string && d.challengerCountry.matches('^[A-Z]{2}$')))
+          && d.mode in ['player', 'club', 'stadium', 'career']
+          && d.stake in [20, 30, 40, 50]
+          && d.seed is string && d.seed.size() == 12
+          && d.pool in ['user', 'random', 'code']
+          && validDuelResult(d.challengerResult) && !('forfeit' in d.challengerResult)
+          && d.opponentResult == null && d.opponentStartedAt == null && d.winner == null
+          && d.dayKey is string && d.dayKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.createdAt == request.time
+          && d.expiresAt is timestamp
+          && d.expiresAt > request.time + duration.value(23, 'h')
+          && d.expiresAt < request.time + duration.value(25, 'h')
+          && ((d.pool == 'user'
+                && d.status == 'pending'
+                && d.opponentUid is string && d.opponentUid != me
+                && d.opponentNick == get(/databases/$(database)/documents/leaderboard/$(d.opponentUid)).data.nickname
+                && d.participants == [me, d.opponentUid]
+                && d.pairKey is string)
+            || (d.pool != 'user'
+                && d.status == 'open'
+                && d.opponentUid == null && d.opponentNick == null
+                && d.participants == [me]
+                && d.pairKey == null));
+      }
+      // The opponent opens the round (claiming an open duel if needed).
+      function validOpponentStart() {
+        let d = request.resource.data;
+        let r = resource.data;
+        let me = request.auth.uid;
+        return d.diff(r).affectedKeys().hasOnly(['opponentUid', 'opponentNick', 'participants', 'status', 'pairKey', 'opponentStartedAt'])
+          && r.status in ['open', 'pending']
+          && r.opponentStartedAt == null
+          && request.time < r.expiresAt
+          && me != r.challengerUid
+          && (r.opponentUid == null || r.opponentUid == me)
+          && d.opponentUid == me
+          && d.opponentNick == get(/databases/$(database)/documents/users/$(me)).data.nickname
+          && d.status == 'pending'
+          && d.participants == [r.challengerUid, me]
+          && (d.pairKey == r.challengerUid + '_' + me || d.pairKey == me + '_' + r.challengerUid)
+          && d.opponentStartedAt == request.time;
+      }
+      // The opponent saves the result (or a forfeit) and closes the duel.
+      function validOpponentFinish() {
+        let d = request.resource.data;
+        let r = resource.data;
+        return d.diff(r).affectedKeys().hasOnly(['opponentResult', 'status', 'winner'])
+          && r.status == 'pending'
+          && r.opponentUid == request.auth.uid
+          && r.opponentStartedAt != null
+          && r.opponentResult == null
+          && request.time < r.expiresAt + duration.value(30, 'm')
+          && d.status == 'finished'
+          && validDuelResult(d.opponentResult)
+          && d.winner == duelWinner(r.challengerResult, d.opponentResult);
+      }
+
+      allow get: if request.auth != null;
+      allow list: if request.auth != null
+        && (request.auth.uid in resource.data.participants
+          || (resource.data.status == 'open' && resource.data.pool == 'random'));
+      allow create: if isRegistered() && validNewDuel();
+      allow update: if isRegistered() && (validOpponentStart() || validOpponentFinish());
+      allow delete: if false;
+    }
+
     match /nicknames/{nicknameKey} {
       function userProfileMatchesAfter() {
         let profilePath = /databases/$(database)/documents/users/$(request.auth.uid);
