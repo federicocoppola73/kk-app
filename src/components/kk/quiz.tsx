@@ -199,16 +199,13 @@ export function QuizResult(p: ResultProps) {
   const s = useS();
   return (
     <View>
-      <View style={{ alignItems: 'center', marginTop: s(14) }}>
-        <View style={{ width: s(104), height: s(104), alignItems: 'center', justifyContent: 'center' }}>
-          <Image source={img.shield} resizeMode="contain" style={{ width: s(104), height: s(104) }} />
-          <KText style={{ position: 'absolute', fontFamily: fonts.heavy, fontSize: s(44), color: kk.white }}>{p.correct}</KText>
-        </View>
-        <KText style={{ marginTop: s(6), fontFamily: fonts.condHeavyItalic, fontSize: s(40), lineHeight: s(44), color: kk.white, textAlign: 'center', paddingHorizontal: s(20) }}>{p.title}</KText>
-      </View>
+      <KText style={{ marginTop: s(18), fontFamily: fonts.condHeavyItalic, fontSize: s(40), lineHeight: s(44), color: kk.white, textAlign: 'center', paddingHorizontal: s(20) }}>{p.title}</KText>
       <KCard style={{ marginHorizontal: s(15), marginTop: s(14), paddingVertical: s(14), alignItems: 'center' }}>
         <KText style={{ fontFamily: fonts.heavy, fontSize: s(14), letterSpacing: 1.2, color: '#8FB0D6' }}>{p.scoreLabel}</KText>
-        <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(62), lineHeight: s(66), color: kk.yellow }}>{p.correct}<KText style={{ fontSize: s(34), color: kk.white }}> / {p.total}</KText></KText>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center' }}>
+          <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(62), lineHeight: s(70), paddingRight: s(6), color: kk.yellow }}>{String(p.correct)}</KText>
+          <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(34), lineHeight: s(40), paddingRight: s(6), color: kk.white }}>{'/ ' + String(p.total)}</KText>
+        </View>
       </KCard>
       <View style={{ flexDirection: 'row', marginHorizontal: s(15), marginTop: s(10) }}>
         <KCard style={{ flex: 1, marginRight: s(5), paddingVertical: s(10), alignItems: 'center' }}>
