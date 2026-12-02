@@ -21,6 +21,7 @@ import PasswordInput from '../components/PasswordInput';
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation';
 import CountryPicker from '../components/CountryPicker';
 import { DeleteAccountModal, deleteAccountLabel } from '../components/kk/DeleteAccountModal';
+import { ChangePasswordCard } from '../components/kk/ChangePasswordCard';
 import { getCountryName } from '../data/countries';
 import { setUserCountry } from '../services/userProfile';
 
@@ -439,6 +440,8 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
           ))}
         </KCard>
       )}
+
+      {!authUser.isAnonymous && authUser.email && authUser.providerData.some((provider) => provider.providerId === 'password') ? <ChangePasswordCard locale={locale} /> : null}
 
       <Pressable
         onPress={() => Alert.alert(
