@@ -3,7 +3,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { logger } from 'firebase-functions/v2';
 import { levelFromXp } from './level';
-import { lastFinishedPeriods, topThree, TIME_ZONE } from './periods';
+import { lastFinishedPeriods, prizesFor, topThree, TIME_ZONE } from './periods';
 
 initializeApp();
 const db = getFirestore();
@@ -24,7 +24,7 @@ export async function payPrizes(periodId: string): Promise<void> {
     const data = doc.data();
     const updated = data.updatedAt as { toMillis?: () => number } | undefined;
     return { uid: doc.id, score: typeof data.score === 'number' ? data.score : 0, updatedMs: typeof updated?.toMillis === 'function' ? updated.toMillis() : 0 };
-  }));
+  }), prizesFor(periodId));
 
   const winners: Array<{ uid: string; place: number; xp: number; score: number }> = [];
   for (const winner of ranked) {

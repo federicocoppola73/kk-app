@@ -136,7 +136,7 @@ export default function TournamentScreen({ locale, uid, registered, onBack, onTa
         <KText style={{ marginTop: s(5), fontFamily: fonts.semi, fontSize: s(15), lineHeight: s(20), color: '#D3E0F2' }}>{kind === 'weekend' ? c.weekendRule : c.weekRule}</KText>
         <KText style={{ marginTop: s(10), fontFamily: fonts.heavy, fontSize: s(13), letterSpacing: 1, color: '#8FB0D6' }}>{c.prizes}</KText>
         <View style={{ flexDirection: 'row', marginTop: s(4) }}>
-          {TOURNAMENT_PRIZES_XP.map((xp, i) => (
+          {TOURNAMENT_PRIZES_XP[kind].map((xp, i) => (
             <View key={xp} style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
               <KText style={{ fontSize: s(20) }}>{MEDALS[i]}</KText>
               <KText style={{ marginLeft: s(5), fontFamily: fonts.heavy, fontSize: s(17), color: kk.yellow }}>+{xp} XP</KText>

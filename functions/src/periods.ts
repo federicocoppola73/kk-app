@@ -2,7 +2,9 @@
  * Periodi dei tornei. Gli ID sono gli stessi dell'app: weekend_<sabato> e week_<lunedì> (AAAA-MM-GG).
  * Le date si calcolano sul fuso di Roma, non su quello (UTC) del server.
  */
-export const PRIZES_XP = [100, 50, 20];
+/** XP per i primi tre: weekend 100/50/20, settimana 250/125/50 (tenere allineato con src/services/tournaments.ts). */
+export const PRIZES_XP = { weekend: [100, 50, 20], week: [250, 125, 50] } as const;
+export const prizesFor = (periodId: string): readonly number[] => (periodId.startsWith('week_') ? PRIZES_XP.week : PRIZES_XP.weekend);
 export const TIME_ZONE = 'Europe/Rome';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -31,10 +33,10 @@ export function lastFinishedPeriods(now: Date): { weekId: string; weekendId: str
 
 /** Classifica finale: più punti prima, a parità chi ci è arrivato prima (updatedAt minore), poi uid per avere un ordine fisso. */
 export type RankedEntry = { uid: string; score: number; updatedMs: number };
-export function topThree(entries: RankedEntry[]): Array<RankedEntry & { place: number; xp: number }> {
+export function topThree(entries: RankedEntry[], prizes: readonly number[] = PRIZES_XP.weekend): Array<RankedEntry & { place: number; xp: number }> {
   return entries
     .filter((e) => e.score > 0)
     .sort((a, b) => b.score - a.score || a.updatedMs - b.updatedMs || a.uid.localeCompare(b.uid))
-    .slice(0, PRIZES_XP.length)
-    .map((e, i) => ({ ...e, place: i + 1, xp: PRIZES_XP[i] }));
+    .slice(0, prizes.length)
+    .map((e, i) => ({ ...e, place: i + 1, xp: prizes[i] }));
 }

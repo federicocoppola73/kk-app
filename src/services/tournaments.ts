@@ -13,8 +13,8 @@ import { todayKey } from './dailyChallenge';
  */
 export type TournamentKind = 'weekend' | 'week';
 
-/** XP for the first three places, to be paid at the end of the period (server step, not active yet). */
-export const TOURNAMENT_PRIZES_XP = [100, 50, 20];
+/** XP for the first three places of each tournament, paid at the end of the period by the server (keep in sync with functions/src/periods.ts). */
+export const TOURNAMENT_PRIZES_XP: Record<TournamentKind, number[]> = { weekend: [100, 50, 20], week: [250, 125, 50] };
 export const BEST_ROUNDS_PER_DAY = 5;
 export const LEADERBOARD_SIZE = 20;
 

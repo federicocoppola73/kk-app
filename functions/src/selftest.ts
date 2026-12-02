@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { levelFromXp } from './level';
-import { lastFinishedPeriods, topThree } from './periods';
+import { lastFinishedPeriods, prizesFor, topThree } from './periods';
 
 // Livelli: 1-5 costano 200 XP, 6-10 costano 250.
 assert.equal(levelFromXp(0), 1);
@@ -23,4 +23,8 @@ const top = topThree([
 ]);
 assert.deepEqual(top.map((t) => [t.uid, t.place, t.xp]), [['b', 1, 100], ['c', 2, 50], ['a', 3, 20]]);
 assert.equal(topThree([{ uid: 'z', score: 0, updatedMs: 0 }]).length, 0);
+// Premi diversi: weekend 100/50/20, settimana 250/125/50.
+assert.deepEqual(prizesFor('weekend_2026-12-05'), [100, 50, 20]);
+assert.deepEqual(prizesFor('week_2026-11-30'), [250, 125, 50]);
+assert.deepEqual(topThree([{ uid: 'a', score: 9, updatedMs: 1 }, { uid: 'b', score: 8, updatedMs: 1 }], prizesFor('week_2026-11-30')).map((t) => t.xp), [250, 125]);
 console.log('selftest ok');
