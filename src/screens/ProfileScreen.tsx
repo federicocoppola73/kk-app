@@ -54,6 +54,7 @@ const MODE_LABELS: Record<string, Record<SupportedLocale, string>> = {
   club:{it:'Club Quiz',en:'Club Quiz',es:'Quiz de clubes',fr:'Quiz des clubs',de:'Vereins-Quiz'},
   career:{it:'Career Path',en:'Career Path',es:'Trayectoria',fr:'Parcours',de:'Karriereweg'},
   stadium:{it:'Stadium Quiz',en:'Stadium Quiz',es:'Quiz de estadios',fr:'Quiz des stades',de:'Stadion-Quiz'},
+  coach:{it:'Coach Path',en:'Coach Path',es:'Entrenador',fr:'Entraîneur',de:'Trainer'},
 };
 
 export default function ProfileScreen({ locale, authUser, userProfile, onBack, onTabPress, onSignOut, onViewAllHistory, onViewStatistics, rank, nationalRank, pointsGlobalRank, pointsNationalRank, onOpenLeaderboard }: Props) {
@@ -275,7 +276,7 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
   const Row = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: 'row', marginHorizontal: s(15), columnGap: s(8), marginBottom: s(8) }}>{children}</View>;
   const fieldLabel = { fontFamily: fonts.heavy, fontSize: s(13), letterSpacing: 0.8, color: '#8FB0D6', marginTop: s(10), marginBottom: s(4), textTransform: 'uppercase' as const };
   const inputStyle = { height: s(44), borderRadius: s(14), borderWidth: 1, borderColor: 'rgba(96,150,215,0.45)', backgroundColor: 'rgba(4,28,60,0.8)', paddingHorizontal: s(14), color: kk.white, fontFamily: fonts.semi, fontSize: s(16) };
-  const modeArt = (mode: string) => (mode === 'player' ? img.modePlayer : mode === 'club' ? img.modeClub : mode === 'stadium' ? img.modeStadium : img.modeCareer);
+  const modeArt = (mode: string) => (mode === 'player' ? img.modePlayer : mode === 'club' ? img.modeClub : mode === 'stadium' ? img.modeStadium : mode === 'coach' ? img.modeCoach : img.modeCareer);
   const errorStyle = { fontFamily: fonts.bold, fontSize: s(14), color: '#FF6A5F', marginTop: s(8) };
   const hintStyle = { fontFamily: fonts.semi, fontSize: s(13), lineHeight: s(17), color: '#8FB0D6', marginTop: s(6) };
 

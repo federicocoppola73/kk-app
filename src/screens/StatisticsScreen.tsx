@@ -14,6 +14,7 @@ const MODES = [
   { id:'club', labels:{it:'CLUB',en:'CLUB',es:'CLUB',fr:'CLUB',de:'VEREIN'} },
   { id:'career', labels:{it:'CARRIERA',en:'CAREER PATH',es:'TRAYECTORIA',fr:'PARCOURS',de:'KARRIEREWEG'} },
   { id:'stadium', labels:{it:'STADIO',en:'STADIUM',es:'ESTADIO',fr:'STADE',de:'STADION'} },
+  { id:'coach', labels:{it:'ALLENATORE',en:'COACH PATH',es:'ENTRENADOR',fr:'ENTRAÎNEUR',de:'TRAINER'} },
 ] as const;
 
 const EMPTY_STATS = (): ModeStats => ({ matches: 0, correctAnswers: 0, totalQuestions: 0 });

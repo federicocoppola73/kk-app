@@ -71,3 +71,9 @@ The four quiz modes (Player ID, Club ID, Stadium ID, Career Path), the end-of-ro
 - Vince chi ha più risposte corrette, poi più punti, altrimenti pareggio. Aprire il round e uscire senza finire conta come sconfitta.
 - **Fase 2 (con Blaze, non ancora attiva)**: spostamento degli XP dal perdente al vincitore (mai sotto la soglia del livello), classifica duelli, notifiche push e chiusura automatica dei duelli scaduti. Finché `DUEL_XP_ENABLED` è `false` la posta è solo registrata.
 - Dopo ogni modifica a `firestore.rules` vanno ripubblicate.
+
+## Coach Path (quinta modalità)
+Come Career Path, ma con le carriere degli allenatori (club e nazionali): si indovina il mister dalle squadre allenate, rivelate una alla volta.
+- Dati in `src/data/coachPaths.ts` (21 allenatori di partenza): solo prima squadra, niente squadre B/giovanili né carriera da giocatore; `to: null` = incarico in corso; `national: true` mostra l'etichetta "Nazionale". Da ricontrollare e ampliare prima di ogni release (le carriere cambiano).
+- La schermata è `CareerQuizScreen` con `variant="coach"` (wrapper `CoachQuizScreen`). Modalità `coach` presente in duelli, sfida del giorno, missioni settimanali (`coachCorrect`), statistiche e cronologia.
+- **Regole Firestore da ripubblicare**: `firestore.rules` accetta ora `coach` tra le modalità dei risultati e dei duelli.

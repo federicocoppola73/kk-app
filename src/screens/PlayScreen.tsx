@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { kk, fonts, useS } from '../theme/kk';
 import type { SupportedLocale } from '../i18n/locales';
@@ -24,10 +24,14 @@ const modes: { mode: QuizMode; lines: [string, string]; art: number; border: str
   { mode: 'club', lines: ['CLUB', 'ID'], art: img.modeClub, border: 'rgba(150,235,90,0.9)', ratio: 0.96 },
   { mode: 'stadium', lines: ['STADIUM', 'ID'], art: img.modeStadium, border: 'rgba(255,205,70,0.9)', ratio: 1.03 },
   { mode: 'career', lines: ['CAREER', 'PATH'], art: img.modeCareer, border: 'rgba(205,150,255,0.9)', ratio: 1.03 },
+  { mode: 'coach', lines: ['COACH', 'PATH'], art: img.modeCoach, border: 'rgba(255,160,70,0.9)', ratio: 1.03 },
 ];
 
 export default function PlayScreen({ locale, hints, onStartMode, onBack, onTabPress }: Props) {
   const s = useS();
+  const { width: screenWidth } = useWindowDimensions();
+  // The fifth tile sits alone in the last row: same width as the others, centred.
+  const tileWidth = (screenWidth - 2 * s(17) - s(14)) / 2;
   const t = kkCopy[locale];
   const backdrop = (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -66,6 +70,9 @@ export default function PlayScreen({ locale, hints, onStartMode, onBack, onTabPr
       <View style={{ marginHorizontal: s(17), marginTop: s(2), gap: s(14) }}>
         {row(modes[0], modes[1])}
         {row(modes[2], modes[3])}
+        <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+          <ModeTile s={s} item={modes[4]} width={tileWidth} onPress={() => onStartMode(modes[4].mode)} />
+        </View>
       </View>
 
       {/* tagline */}
@@ -88,9 +95,9 @@ export default function PlayScreen({ locale, hints, onStartMode, onBack, onTabPr
   );
 }
 
-function ModeTile({ s, item, onPress }: { s: (n: number) => number; item: (typeof modes)[number]; onPress: () => void }) {
+function ModeTile({ s, item, onPress, width }: { s: (n: number) => number; item: (typeof modes)[number]; onPress: () => void; width?: number }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={item.lines.join(' ')} style={({ pressed }) => [{ flex: 1, aspectRatio: item.ratio, opacity: pressed ? 0.88 : 1 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={item.lines.join(' ')} style={({ pressed }) => [width ? { width, aspectRatio: item.ratio } : { flex: 1, aspectRatio: item.ratio }, { opacity: pressed ? 0.88 : 1 }]}>
       <View style={{ flex: 1, borderRadius: s(26), borderWidth: 2, borderColor: item.border, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 8, shadowOffset: { width: 0, height: 5 } }}>
         <View style={{ flex: 1 }}>
           <Art source={item.art} resizeMode="stretch" />

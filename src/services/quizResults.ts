@@ -9,7 +9,7 @@ import { syncLeaderboardEntry } from './userProfile';
 import { levelFromXp } from '../utils/level';
 import { readTournamentSlots, writeTournamentSlots } from './tournaments';
 
-export type QuizMode = 'player' | 'club' | 'career' | 'stadium';
+export type QuizMode = 'player' | 'club' | 'career' | 'stadium' | 'coach';
 
 export type CompletedQuizResult = {
   mode: QuizMode;
@@ -73,7 +73,7 @@ export async function recordCompletedQuiz(
   const hintsUsed = Number.isSafeInteger(result.hintsUsed) ? Math.max(0, Math.min(50, result.hintsUsed as number)) : 0;
 
   if (
-    !['player', 'club', 'career', 'stadium'].includes(mode) ||
+    !['player', 'club', 'career', 'stadium', 'coach'].includes(mode) ||
     !Number.isSafeInteger(points) ||
     points < 0 ||
     points > 2000 ||

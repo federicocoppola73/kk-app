@@ -38,6 +38,7 @@ import QuizScreen from './src/screens/QuizScreen';
 import ClubQuizScreen from './src/screens/ClubQuizScreen';
 import StadiumQuizScreen from './src/screens/StadiumQuizScreen';
 import CareerQuizScreen from './src/screens/CareerQuizScreen';
+import CoachQuizScreen from './src/screens/CoachQuizScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import { flushPendingReports } from './src/services/reports';
 import ProfileScreen from './src/screens/ProfileScreen';
@@ -53,7 +54,7 @@ import MissionRewardModal, { type MissionReward } from './src/components/kk/Miss
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
 
-type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament' | 'duels';
+type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'coachQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament' | 'duels';
 
 export default function App() {
   return (
@@ -132,7 +133,7 @@ function AppContent() {
       }
 
       // Quiz screens own their exit confirmation and handle this event first.
-      if (screen === 'playerQuiz' || screen === 'clubQuiz' || screen === 'stadiumQuiz' || screen === 'careerQuiz') {
+      if (screen === 'playerQuiz' || screen === 'clubQuiz' || screen === 'stadiumQuiz' || screen === 'careerQuiz' || screen === 'coachQuiz') {
         return false;
       }
 
@@ -319,7 +320,7 @@ function AppContent() {
   };
 
   const activeLocale = locale ?? resolveLocale(getLocales()[0]?.languageCode);
-  const quizScreens: Record<QuizMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz' };
+  const quizScreens: Record<QuizMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz', coach: 'coachQuiz' };
   const startMode = (mode: QuizMode) => { setDailyRun(false); setDuelRun(null); setScreen(quizScreens[mode]); };
   const startDuel = (run: DuelRun) => { setDailyRun(false); setDuelRun(run); setScreen(quizScreens[run.mode]); };
   const leaveQuiz = () => { const wasDuel = duelRun !== null; setDailyRun(false); setDuelRun(null); setScreen(wasDuel ? 'duels' : 'home'); };
@@ -396,6 +397,9 @@ function AppContent() {
   }
   if (screen === 'careerQuiz') {
     return <CareerQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
+  }
+  if (screen === 'coachQuiz') {
+    return <CoachQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
   }
   if (screen === 'duels') {
     return <DuelScreen locale={activeLocale} uid={authUser.uid} registered={!authUser.isAnonymous} onBack={() => setScreen('challenges')} onTabPress={goTab} onPlay={startDuel} />;

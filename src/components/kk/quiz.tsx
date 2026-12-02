@@ -6,10 +6,10 @@ import { kk, fonts, useS } from '../../theme/kk';
 import { img } from './images';
 import { Chevron, KText, ScreenHeaderBack, Star } from './parts';
 
-export type QuizKind = 'player' | 'club' | 'stadium' | 'career';
+export type QuizKind = 'player' | 'club' | 'stadium' | 'career' | 'coach';
 
-const MODE_ART = { player: img.modePlayer, club: img.modeClub, stadium: img.modeStadium, career: img.modeCareer } as const;
-const MODE_TITLE: Record<QuizKind, string> = { player: 'PLAYER ID', club: 'CLUB ID', stadium: 'STADIUM ID', career: 'CAREER PATH' };
+const MODE_ART = { player: img.modePlayer, club: img.modeClub, stadium: img.modeStadium, career: img.modeCareer, coach: img.modeCoach } as const;
+const MODE_TITLE: Record<QuizKind, string> = { player: 'PLAYER ID', club: 'CLUB ID', stadium: 'STADIUM ID', career: 'CAREER PATH', coach: 'COACH PATH' };
 
 /** Card with the same look as the Home / Sfide cards. */
 export function KCard({ children, style }: { children: React.ReactNode; style?: object }) {
@@ -264,7 +264,7 @@ export function DemoNotice({ text }: { text: string }) {
   return <KText style={{ marginHorizontal: s(24), marginTop: s(8), textAlign: 'center', fontFamily: fonts.semi, fontSize: s(11), lineHeight: s(15), color: '#7186A1' }}>{text}</KText>;
 }
 
-export type CareerRow = { key: string; flag: string; name: string; years: string; loan: boolean; revealed: boolean };
+export type CareerRow = { key: string; flag: string; name: string; years: string; loan: boolean; revealed: boolean; /** Small badge shown instead of the loan label (e.g. national team). */ tag?: string };
 
 /** Vertical timeline of the clubs of a career; not yet revealed stops show a question mark. */
 export function CareerTimeline({ rows, loanLabel }: { rows: CareerRow[]; loanLabel: string }) {
@@ -282,9 +282,9 @@ export function CareerTimeline({ rows, loanLabel }: { rows: CareerRow[]; loanLab
           </View>
           <View style={{ flex: 1, marginLeft: s(12), flexDirection: 'row', alignItems: 'center' }}>
             <KText numberOfLines={1} style={{ flexShrink: 1, fontFamily: row.revealed ? fonts.bold : fonts.semi, fontSize: s(18), letterSpacing: row.revealed ? 0 : 2, color: row.revealed ? kk.white : '#5F7FA6' }}>{row.revealed ? row.name : '● ● ● ● ●'}</KText>
-            {row.revealed && row.loan ? (
+            {row.revealed && (row.loan || row.tag) ? (
               <View style={{ marginLeft: s(6), paddingHorizontal: s(6), paddingVertical: s(1), borderRadius: s(6), backgroundColor: kk.yellow }}>
-                <KText style={{ fontFamily: fonts.heavy, fontSize: s(11), letterSpacing: 0.8, color: kk.navyText, textTransform: 'uppercase' }}>{loanLabel}</KText>
+                <KText style={{ fontFamily: fonts.heavy, fontSize: s(11), letterSpacing: 0.8, color: kk.navyText, textTransform: 'uppercase' }}>{row.tag ?? loanLabel}</KText>
               </View>
             ) : null}
           </View>

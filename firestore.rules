@@ -308,7 +308,7 @@ service cloud.firestore {
               && request.resource.data.hintsUsed >= 0
               && request.resource.data.hintsUsed <= 50))
           && request.resource.data.mode in [
-            'player', 'club', 'career', 'stadium'
+            'player', 'club', 'career', 'stadium', 'coach'
           ]
           && request.resource.data.points is int
           && request.resource.data.points >= 0
@@ -432,7 +432,7 @@ service cloud.firestore {
           && d.challengerUid == me
           && d.challengerNick == get(/databases/$(database)/documents/users/$(me)).data.nickname
           && (d.challengerCountry == null || (d.challengerCountry is string && d.challengerCountry.matches('^[A-Z]{2}$')))
-          && d.mode in ['player', 'club', 'stadium', 'career']
+          && d.mode in ['player', 'club', 'stadium', 'career', 'coach']
           && d.stake in [20, 30, 40, 50]
           && d.seed is string && d.seed.size() == 12
           && d.pool in ['user', 'random', 'code']

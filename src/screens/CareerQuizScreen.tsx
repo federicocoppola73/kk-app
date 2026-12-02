@@ -14,14 +14,28 @@ import type { DuelRun } from '../services/duels';
 import type { DailyTemplate } from '../data/challengeCatalog';
 import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
-import { careerPlayers, type CareerPlayer } from '../data/careerPaths';
+import { careerPlayers } from '../data/careerPaths';
+import { coachPaths } from '../data/coachPaths';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
 const POINTS = [200, 160, 120, 80, 40];
 
-type Question = { player: CareerPlayer; options: CareerPlayer[] };
-type Props = { locale: SupportedLocale; onBack: () => void; daily?: DailyTemplate | null; duel?: DuelRun | null };
+type PathClub = { name: string; flag: string; from: number; to: number | null; loan?: boolean; national?: boolean };
+/** A player or a coach with the list of teams, in order. The field is called `player` in the questions for both. */
+type PathEntry = { id: string; name: string; clubs: PathClub[] };
+type Question = { player: PathEntry; options: PathEntry[] };
+type Props = { locale: SupportedLocale; onBack: () => void; daily?: DailyTemplate | null; duel?: DuelRun | null; /** 'coach' plays Coach Path with the coaches' careers. */ variant?: 'player' | 'coach' };
+
+const COACH_TEXT = {
+  it: { prompt: 'Quale allenatore ha questo percorso in panchina?', counter: 'SQUADRE RIVELATE', national: 'NAZIONALE' },
+  en: { prompt: 'Which coach has this managerial career?', counter: 'TEAMS REVEALED', national: 'NATIONAL' },
+  es: { prompt: '¿Qué entrenador tiene esta trayectoria?', counter: 'EQUIPOS REVELADOS', national: 'SELECCIÓN' },
+  fr: { prompt: 'Quel entraîneur a ce parcours ?', counter: 'ÉQUIPES RÉVÉLÉES', national: 'ÉQUIPE NAT.' },
+  de: { prompt: 'Welcher Trainer hat diese Laufbahn?', counter: 'TEAMS AUFGEDECKT', national: 'NATIONALTEAM' },
+} as const;
+
+const yearsText = (club: PathClub) => (club.to === null ? `${club.from}–` : club.to === club.from ? `${club.from}` : `${club.from}–${club.to}`);
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -32,14 +46,14 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
-function similarity(a: CareerPlayer, b: CareerPlayer): number {
+function similarity(a: PathEntry, b: PathEntry): number {
   const aClubs = new Set(a.clubs.map((club) => club.name));
   return b.clubs.reduce((score, club) => score + (aClubs.has(club.name) ? 1 : 0), 0);
 }
 
-function createRound(): Question[] {
-  return shuffle(careerPlayers).slice(0, ROUND_LENGTH).map((player) => {
-    const candidates = careerPlayers.filter((candidate) => candidate.id !== player.id)
+function createRound(pool: PathEntry[]): Question[] {
+  return shuffle(pool).slice(0, ROUND_LENGTH).map((player) => {
+    const candidates = pool.filter((candidate) => candidate.id !== player.id)
       .map((candidate) => ({ candidate, score: similarity(player, candidate) }))
       .sort((a, b) => b.score - a.score);
     const top = candidates.slice(0, Math.min(10, candidates.length));
@@ -48,10 +62,13 @@ function createRound(): Question[] {
   });
 }
 
-export default function CareerQuizScreen({ locale, onBack, daily = null, duel = null }: Props) {
+export default function CareerQuizScreen({ locale, onBack, daily = null, duel = null, variant = 'player' }: Props) {
+  const isCoach = variant === 'coach';
+  const pool: PathEntry[] = isCoach ? coachPaths : careerPlayers;
+  const coachText = COACH_TEXT[locale];
   const challenge = useChallengeRound(daily, locale, duel);
   const t = translations[locale];
-  const [questions, setQuestions] = useState<Question[]>(() => (duel ? withSeed(duel.seed, createRound) : createRound()));
+  const [questions, setQuestions] = useState<Question[]>(() => (duel ? withSeed(duel.seed, () => createRound(pool)) : createRound(pool)));
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [hiddenOptionIds, setHiddenOptionIds] = useState<string[]>([]);
@@ -82,7 +99,7 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
     resultIdRef.current = resultId;
 
     void recordCompletedQuiz(user.uid, resultId, {
-      mode: 'career',
+      mode: isCoach ? 'coach' : 'career',
       points: totalPoints,
       correctAnswers: correctCount,
       totalQuestions: ROUND_LENGTH,
@@ -124,7 +141,7 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
   const restart = () => {
     setCountdownActive(true);
     setCountdownKey((value) => value + 1);
-    setQuestions(createRound());
+    setQuestions(createRound(pool));
     resultIdRef.current = null;
     challenge.reset();
     setQuestionIndex(0);
@@ -141,13 +158,13 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
 
   return (
     <>
-      <QuizFrame kind="career" onBack={handleBack} points={totalPoints} index={questionIndex} total={ROUND_LENGTH} question={t.careerQuestionPrompt} hideBody={showResult} footer={!showResult && selectedAnswer !== null ? (
+      <QuizFrame kind={isCoach ? 'coach' : 'career'} onBack={handleBack} points={totalPoints} index={questionIndex} total={ROUND_LENGTH} question={isCoach ? coachText.prompt : t.careerQuestionPrompt} hideBody={showResult} footer={!showResult && selectedAnswer !== null ? (
         <FeedbackCard correct={isCorrect} title={isCorrect ? t.correct : t.incorrect} detail={isCorrect ? `+${potentialPoints} ${t.pointsLabel}` : `${t.correctWas} ${question.player.name}`} buttonLabel={questionIndex === ROUND_LENGTH - 1 ? t.seeResults : t.continue} onContinue={continueRound} />
       ) : null}>
         {!showResult ? (
           <>
-            <ClueHeader left={`${t.careerClueCounter}: ${revealStage}/${question.player.clubs.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} />
-            <CareerTimeline loanLabel={t.careerLoan} rows={visibleClubs.map((club, index) => ({ key: `${club.name}-${index}`, flag: club.flag, name: club.name, years: `${club.from}–${club.to}`, loan: !!club.loan, revealed: index < revealStage }))} />
+            <ClueHeader left={`${isCoach ? coachText.counter : t.careerClueCounter}: ${revealStage}/${question.player.clubs.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} />
+            <CareerTimeline loanLabel={t.careerLoan} rows={visibleClubs.map((club, index) => ({ key: `${club.name}-${index}`, flag: club.flag, name: club.name, years: yearsText(club), loan: !!club.loan, tag: club.national ? coachText.national : undefined, revealed: index < revealStage }))} />
             {selectedAnswer === null && revealStage < question.player.clubs.length ? <GhostButton label={t.revealNextClue} onPress={() => setRevealStage((stage) => Math.min(stage + 1, question.player.clubs.length))} /> : null}
             <SectionLabel text={t.selectAnswer} />
             <QuizHelpControls key={questionIndex} locale={locale} optionIds={question.options.map((answer) => answer.id)} correctAnswerId={question.player.id} disabled={selectedAnswer !== null} onFiftyFifty={setHiddenOptionIds} onRevealAnswer={setSelectedAnswer} />
@@ -157,7 +174,7 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
         ) : (
           <QuizResult overlay={challenge.overlay} bonus={challenge.banner} saveFailedText={saveFailed ? `${kkCopy[locale].saveFailed} (${saveReason})` : null} title={t.resultTitle} scoreLabel={t.resultScore} correct={correctCount} total={ROUND_LENGTH} points={totalPoints} pointsLabel={t.pointsLabel} xp={calculateQuizXp(correctCount)} correctLabel={t.correctAnswers} playAgainLabel={t.playAgain} homeLabel={t.backHome} onPlayAgain={restart} onHome={handleBack} />
         )}
-        {!showResult ? <DemoNotice text={t.careerDemoNotice} /> : null}
+        {!showResult && !isCoach ? <DemoNotice text={t.careerDemoNotice} /> : null}
       </QuizFrame>
       <QuizCountdown key={countdownKey} locale={locale} onComplete={() => setCountdownActive(false)} />
     </>

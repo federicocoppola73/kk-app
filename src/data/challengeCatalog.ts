@@ -78,6 +78,9 @@ export const DAILY_TEMPLATES: DailyTemplate[] = [
   { id: 'club-9', mode: 'club', condition: { minCorrect: 9 }, rewardXp: 70 },
   { id: 'stadium-8', mode: 'stadium', condition: { minCorrect: 8 }, rewardXp: 60 },
   { id: 'career-8', mode: 'career', condition: { minCorrect: 8 }, rewardXp: 60 },
+  { id: 'coach-6', mode: 'coach', condition: { minCorrect: 6 }, rewardXp: 40 },
+  { id: 'coach-5-nohints', mode: 'coach', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
+  { id: 'coach-8', mode: 'coach', condition: { minCorrect: 8 }, rewardXp: 60 },
   { id: 'player-points', mode: 'player', condition: { minCorrect: 6, minPoints: 900 }, rewardXp: 60 },
   { id: 'player-perfect', mode: 'player', condition: { minCorrect: 10 }, rewardXp: 100 },
 ];
@@ -87,6 +90,7 @@ const DAILY_TITLES: Record<QuizMode, Localized> = {
   club: { it: 'Riconosci i club', en: 'Spot the clubs', es: 'Reconoce los clubes', fr: 'Reconnais les clubs', de: 'Erkenne die Vereine' },
   stadium: { it: 'Riconosci gli stadi', en: 'Spot the stadiums', es: 'Reconoce los estadios', fr: 'Reconnais les stades', de: 'Erkenne die Stadien' },
   career: { it: 'Ricostruisci la carriera', en: 'Rebuild the career', es: 'Reconstruye la carrera', fr: 'Reconstitue la carrière', de: 'Rekonstruiere die Karriere' },
+  coach: { it: 'Il mister misterioso', en: 'The mystery coach', es: 'El entrenador misterioso', fr: 'L’entraîneur mystère', de: 'Der geheime Trainer' },
 };
 
 function hash(text: string): number {
@@ -139,6 +143,7 @@ const WEEKLY_GROUPS: WeeklyTemplate[][] = [
     { metric: 'clubCorrect', target: 15, rewardXp: 30, mode: 'club' },
     { metric: 'stadiumCorrect', target: 15, rewardXp: 30, mode: 'stadium' },
     { metric: 'careerCorrect', target: 12, rewardXp: 30, mode: 'career' },
+    { metric: 'coachCorrect', target: 12, rewardXp: 30, mode: 'coach' },
   ],
   [ // skill
     { metric: 'goodRounds', target: 3, rewardXp: 40 },
@@ -172,6 +177,10 @@ const METRIC_INFO: Record<MissionMetric, { icon: MissionIcon; title: Localized; 
   careerCorrect: {
     icon: 'fire', title: { it: 'Storico di carriera', en: 'Career Historian', es: 'Historiador de carreras', fr: 'Historien de carrière', de: 'Karriere-Historiker' },
     text: (l, n) => ({ it: `Ricostruisci ${n} carriere`, en: `Rebuild ${n} careers`, es: `Reconstruye ${n} carreras`, fr: `Reconstitue ${n} carrières`, de: `Rekonstruiere ${n} Karrieren` })[l],
+  },
+  coachCorrect: {
+    icon: 'scout', title: { it: 'Occhio da Mister', en: 'Coach’s Eye', es: 'Ojo de entrenador', fr: 'Œil d’entraîneur', de: 'Trainer-Blick' },
+    text: (l, n) => ({ it: `Riconosci ${n} allenatori`, en: `Spot ${n} coaches`, es: `Reconoce ${n} entrenadores`, fr: `Reconnais ${n} entraîneurs`, de: `Erkenne ${n} Trainer` })[l],
   },
   goodRounds: {
     icon: 'trophy', title: { it: 'Round solidi', en: 'Solid Rounds', es: 'Rondas sólidas', fr: 'Manches solides', de: 'Starke Runden' },
