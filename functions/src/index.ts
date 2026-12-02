@@ -48,8 +48,8 @@ export async function payPrizes(periodId: string): Promise<void> {
   logger.info('Premi pagati', { periodId, winners });
 }
 
-/** Ogni lunedì alle 00:15 (ora di Roma) chiude il weekend e la settimana appena finiti. */
-export const payTournamentPrizes = onSchedule({ schedule: '15 0 * * 1', timeZone: TIME_ZONE, region: 'europe-west1', timeoutSeconds: 300 }, async () => {
+/** Ogni lunedì alle 00:05 (ora di Roma) chiude il weekend e la settimana appena finiti. */
+export const payTournamentPrizes = onSchedule({ schedule: '5 0 * * 1', timeZone: TIME_ZONE, region: 'europe-west1', timeoutSeconds: 300 }, async () => {
   const { weekId, weekendId } = lastFinishedPeriods(new Date());
   await payPrizes(weekendId);
   await payPrizes(weekId);
