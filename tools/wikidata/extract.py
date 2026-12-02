@@ -23,18 +23,21 @@ NOT_A_CLUB = re.compile(
     r"national|under-?\d|\bU-?\d{2}\b|olympic|youth|primavera|juniors?\b|reserves?|\bB team\b|\bII\b|\bB$|\bC$|"
     r"academy|amateur|selección|seleção|nazionale|\bXI\b|all-stars?|\bwomen", re.I)
 
-def sparql(query, tries=5):
+class WikidataError(Exception):
+    pass
+
+def sparql(query, tries=3):
     url = ENDPOINT + '?format=json&query=' + urllib.parse.quote(query, safe='')
     for attempt in range(tries):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=90) as r:
                 return json.load(r)['results']['bindings']
         except Exception as e:  # 429, 504, rete...
             wait = 5 * (attempt + 1)
             print(f'  tentativo {attempt + 1} fallito ({e}); riprovo tra {wait}s', file=sys.stderr)
             time.sleep(wait)
-    raise SystemExit('Wikidata non risponde: riprova più tardi.')
+    raise WikidataError('Wikidata non risponde')
 
 def val(row, key):
     return row[key]['value'] if key in row else None
@@ -99,13 +102,36 @@ def careers_query(role, ids):
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en" . }}
 }}'''
 
+def fetch_people(args, country, a, b):
+    """Scarica un intervallo di anni di nascita; se fallisce lo divide a metà e riprova."""
+    try:
+        return sparql(players_query(args.role, country, a, b, args.min_links))
+    except WikidataError:
+        if b - a <= 1:
+            print(f'  anno {a} troppo pesante, lo salto', file=sys.stderr)
+            return []
+        m = (a + b) // 2
+        print(f'  divido {a}-{b - 1} in {a}-{m - 1} e {m}-{b - 1}', file=sys.stderr)
+        return fetch_people(args, country, a, m) + fetch_people(args, country, m, b)
+
+def fetch_careers(args, chunk):
+    """Scarica le carriere di un gruppo di persone; se fallisce lo divide a metà."""
+    try:
+        return sparql(careers_query(args.role, chunk))
+    except WikidataError:
+        if len(chunk) <= 1:
+            print(f'  carriera di {chunk[0]} troppo pesante, la salto', file=sys.stderr)
+            return []
+        h = len(chunk) // 2
+        return fetch_careers(args, chunk[:h]) + fetch_careers(args, chunk[h:])
+
 def run(args):
     people = {}
     for country in args.country:
         for a in range(args.from_year, args.to_year, args.step):
             b = min(a + args.step, args.to_year)
             print(f'{args.role} {country} nati {a}-{b - 1}…', file=sys.stderr)
-            for r in sparql(players_query(args.role, country, a, b, args.min_links)):
+            for r in fetch_people(args, country, a, b):
                 pid = qid(val(r, 'p'))
                 p = people.setdefault(pid, dict(id=pid, name=val(r, 'pLabel'), birthYear=year(val(r, 'birth')),
                                                  nationality=val(r, 'natIso') or '', position=val(r, 'posLabel') or '',
@@ -119,7 +145,7 @@ def run(args):
     for i in range(0, len(ids), args.batch):
         chunk = ids[i:i + args.batch]
         rows_by = {}
-        for r in sparql(careers_query(args.role, chunk)):
+        for r in fetch_careers(args, chunk):
             rows_by.setdefault(qid(val(r, 'p')), []).append(r)
         for pid in chunk:
             career = clean_career(rows_by.get(pid, []))
@@ -165,10 +191,10 @@ if __name__ == '__main__':
     ap.add_argument('--country', action='append', default=[], help='QID del Paese del club (ripetibile)')
     ap.add_argument('--from-year', type=int, default=1930, help='anno di nascita minimo')
     ap.add_argument('--to-year', type=int, default=2008, help='anno di nascita massimo (escluso)')
-    ap.add_argument('--step', type=int, default=5, help='anni di nascita per ogni richiesta')
+    ap.add_argument('--step', type=int, default=2, help='anni di nascita per ogni richiesta')
     ap.add_argument('--min-links', type=int, default=5, help='lingue minime della pagina Wikipedia')
     ap.add_argument('--min-clubs', type=int, default=3, help='club senior minimi per tenere una carriera')
-    ap.add_argument('--batch', type=int, default=40)
+    ap.add_argument('--batch', type=int, default=25)
     ap.add_argument('--out', default='carriere.json')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
