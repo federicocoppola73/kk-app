@@ -116,7 +116,8 @@ function AppContent() {
       setAuthReady(true);
       setScreen((current) => {
         if (current === 'splash') return current;
-        if (!user && current === 'home') return 'gate';
+        // Uscita o cancellazione account da qualsiasi schermata: si riparte sempre dall'accesso (altrimenti un nuovo account Google/Apple salta la scelta del nickname).
+        if (!user && current !== 'gate') return 'gate';
         return current;
       });
     }, () => {
