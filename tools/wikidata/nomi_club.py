@@ -33,7 +33,7 @@ PREFISSI = re.compile(
     r"real\s+club\s+deportivo\s+|club\s+de\s+f[uú]tbol\s+|sociedad\s+deportiva\s+|uni[oó]n\s+deportiva\s+|"
     r"(a\.?f\.?c\.?|f\.?c\.?|s\.?c\.?|a\.?c\.?|c\.?f\.?|s\.?s\.?|a\.?s\.?|u\.?s\.?|s\.?v\.?|b\.?s\.?c\.?)\s+)", re.I)
 SUFFISSI = re.compile(
-    r"(\s+(football\s+club|futebol\s+clube|f[uú]tbol\s+club|calcio|f\.?c\.?|c\.?f\.?|s\.?c\.?|a\.?c\.?|a\.?s\.?d\.?|s\.?p\.?a\.?|"
+    r"(\s+((?:[A-Za-z]\.){1,4}[A-Za-z]?\.?)|\s+de\s+football|\s+(football\s+club|futebol\s+clube|f[uú]tbol\s+club|calcio|f\.?c\.?|c\.?f\.?|s\.?c\.?|a\.?c\.?|a\.?s\.?d\.?|s\.?p\.?a\.?|"
     r"s\.?r\.?l\.?|e\.?v\.?|e\.?\s?v\.?|gmbh|1\d{3}|18\d{2}|19\d{2}|de\s+desportos|de\s+futebol|e\s+regatas|athletic\s+club))+$", re.I)
 
 
@@ -60,9 +60,14 @@ def abbrevia(nome):
     return n if len(n) >= 3 else prima
 
 
+def e_sigla(t):
+    """Sigle e abbreviazioni ("FCB", "HSV", "C.N.deF.") non vanno bene come nome da quiz."""
+    return bool(re.fullmatch(r"[A-Z0-9.\s]{2,6}", t)) or bool(re.search(r"[A-Za-z]\.[A-Za-z]", t))
+
+
 def scegli_breve(candidati):
     """candidati: lista di (lingua, testo) da P1813. Preferisce l'inglese, poi il piu corto in alfabeto latino."""
-    latini = [(l, t) for l, t in candidati if LATINO.match(t) and not t.startswith('http')]
+    latini = [(l, t) for l, t in candidati if LATINO.match(t) and not t.startswith('http') and not e_sigla(t)]
     if not latini:
         return None
     for l, t in latini:
