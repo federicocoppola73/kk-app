@@ -102,7 +102,7 @@ export default function QuizScreen({ locale, onBack, daily = null, duel = null }
   const [showResult, setShowResult] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [saveReason, setSaveReason] = useState('');
-  const handleBack = useQuizExitConfirmation(locale, showResult, onBack);
+  const handleBack = useQuizExitConfirmation(locale, showResult, () => { challenge.forfeitDuel(); onBack(); });
   const resultIdRef = useRef<string | null>(null);
   const [revealStage, setRevealStage] = useState(0);
   const [countdownKey, setCountdownKey] = useState(0);

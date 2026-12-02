@@ -5,7 +5,7 @@ import type { SupportedLocale } from '../i18n/locales';
 import { claimBonus } from '../services/bonuses';
 import { dailyBonusId } from '../services/dailyChallenge';
 import { getRoundHints, resetRoundHints } from '../services/quizHints';
-import { getMyIdentity, settleDuelRound, type DuelResult, type DuelRun, type DuelSettled } from '../services/duels';
+import { finishDuelAsOpponent, getMyIdentity, settleDuelRound, type DuelResult, type DuelRun, type DuelSettled } from '../services/duels';
 import { auth } from '../services/firebase';
 
 type State = null | 'success' | 'failed';
@@ -65,6 +65,16 @@ export function useChallengeRound(daily: DailyTemplate | null, locale: Supported
     }
   }, [active, daily, duel, duelActive]);
 
+  /**
+   * The player leaves a duel round without finishing it. For the one who answers the duel it is a forfeit,
+   * registered right away (not only when the duel is opened again). The challenger has nothing to lose yet.
+   */
+  const forfeitDuel = useCallback(() => {
+    const uid = auth.currentUser?.uid;
+    if (!duelActive || !duel || duel.role !== 'respond' || duelMine !== null || !uid) return;
+    finishDuelAsOpponent(duel.id, uid, { correct: 0, points: 0, forfeit: true }).catch((error) => console.warn('Unable to register the forfeit:', error));
+  }, [duel, duelActive, duelMine]);
+
   /** Call when a new round starts. A completed challenge is over; a failed one can be retried. */
   const reset = useCallback(() => {
     resetRoundHints();
@@ -93,5 +103,5 @@ export function useChallengeRound(daily: DailyTemplate | null, locale: Supported
     ? createElement(DuelResultModal, { result: duelResult, mine: duelMine, locale, onClose: () => setDuelModalOpen(false) })
     : null;
 
-  return { settle, reset, banner, overlay, bonusXp: state === 'success' && daily ? daily.rewardXp : 0 };
+  return { settle, reset, forfeitDuel, banner, overlay, bonusXp: state === 'success' && daily ? daily.rewardXp : 0 };
 }

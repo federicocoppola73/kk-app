@@ -152,7 +152,7 @@ def usable(career, min_clubs):
     """Scarta carriere 'zoppe': poche squadre o troppo poco chiare."""
     return len({c['name'] for c in career}) >= min_clubs
 
-def players_query(role, country, a, b, min_links):
+def players_query(role, country, a, b, min_links, max_links=None):
     cfg = ROLE[role]
     occupation_filter = ('VALUES ?occ { wd:Q937857 wd:Q628099 } ?p wdt:P106 ?occ .' if role == 'player' else f"?p wdt:P106 wd:{cfg['occupation']} .")
     if country:  # persone con almeno un club di quel Paese
@@ -162,7 +162,7 @@ def players_query(role, country, a, b, min_links):
     return f'''SELECT DISTINCT ?p ?pLabel ?birth ?links ?natIso ?posLabel WHERE {{
   {occupation_filter}
   ?p wdt:P569 ?birth ; wikibase:sitelinks ?links .
-  FILTER(?links >= {min_links})
+  FILTER(?links >= {min_links}{f' && ?links < {max_links}' if max_links else ''})
   FILTER(?birth >= "{a}-01-01T00:00:00Z"^^xsd:dateTime && ?birth < "{b}-01-01T00:00:00Z"^^xsd:dateTime)
   {club_filter}
   OPTIONAL {{ ?p wdt:P27 ?nat . ?nat wdt:P297 ?natIso }}
@@ -182,17 +182,24 @@ def careers_query(role, ids):
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en" . }}
 }} GROUP BY ?p ?team ?teamLabel ?start ?end ?loanLabel ?iso ?cLabel'''
 
-def fetch_people(args, country, a, b):
-    """Scarica un intervallo di anni di nascita; se fallisce lo divide a metà e riprova."""
+def fetch_people(args, country, a, b, lo=None, hi=None):
+    """Scarica un intervallo di anni di nascita; se fallisce lo divide a metà.
+    Se un anno solo è troppo pesante, lo divide per numero di lingue della pagina (poche lingue, tante, tantissime)."""
+    lo = args.min_links if lo is None else lo
     try:
-        return sparql(players_query(args.role, country, a, b, args.min_links))
+        return sparql(players_query(args.role, country, a, b, lo, hi))
     except WikidataError:
-        if b - a <= 1:
-            print(f'  anno {a} troppo pesante, lo salto', file=sys.stderr)
+        if b - a > 1:
+            m = (a + b) // 2
+            print(f'  divido {a}-{b - 1} in {a}-{m - 1} e {m}-{b - 1}', file=sys.stderr)
+            return fetch_people(args, country, a, m, lo, hi) + fetch_people(args, country, m, b, lo, hi)
+        top = hi if hi else 200
+        if top - lo <= 2:
+            print(f'  anno {a} con {lo}-{top} lingue troppo pesante, lo salto', file=sys.stderr)
             return []
-        m = (a + b) // 2
-        print(f'  divido {a}-{b - 1} in {a}-{m - 1} e {m}-{b - 1}', file=sys.stderr)
-        return fetch_people(args, country, a, m) + fetch_people(args, country, m, b)
+        mid = lo + 10 if hi is None and lo < 60 else (lo + top) // 2
+        print(f'  anno {a}: divido per lingue ({lo}-{mid - 1} e {mid}-{top - 1 if hi else "oltre"})', file=sys.stderr)
+        return fetch_people(args, country, a, b, lo, mid) + fetch_people(args, country, a, b, mid, hi)
 
 def fetch_careers(args, chunk):
     """Scarica le carriere di un gruppo di persone; se fallisce lo divide a metà."""
