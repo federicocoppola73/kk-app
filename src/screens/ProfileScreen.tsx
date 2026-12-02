@@ -20,6 +20,7 @@ import { getAppleCredential, getGoogleCredential, isAppleAvailable, socialCopy }
 import PasswordInput from '../components/PasswordInput';
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../utils/validation';
 import CountryPicker from '../components/CountryPicker';
+import { DeleteAccountModal, deleteAccountLabel } from '../components/kk/DeleteAccountModal';
 import { getCountryName } from '../data/countries';
 import { setUserCountry } from '../services/userProfile';
 
@@ -58,6 +59,7 @@ const MODE_LABELS: Record<string, Record<SupportedLocale, string>> = {
 };
 
 export default function ProfileScreen({ locale, authUser, userProfile, onBack, onTabPress, onSignOut, onViewAllHistory, onViewStatistics, rank, nationalRank, pointsGlobalRank, pointsNationalRank, onOpenLeaderboard }: Props) {
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [results, setResults] = useState<MatchResult[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState(false);
@@ -454,6 +456,10 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
         <KText style={{ fontFamily: fonts.bold, fontSize: s(17), color: '#FF6A5F', textTransform: 'uppercase' }}>{labels.signOut}</KText>
       </Pressable>
       {authUser.isAnonymous ? <KText style={[hintStyle, { textAlign: 'center', marginHorizontal: s(24) }]}>{labels.signOutHint}</KText> : null}
+      <Pressable onPress={() => setDeleteOpen(true)} accessibilityRole="button" style={{ alignItems: 'center', paddingTop: s(16), paddingBottom: s(4) }}>
+        <KText style={{ fontFamily: fonts.semi, fontSize: s(14), color: '#8FB0D6', textDecorationLine: 'underline', textTransform: 'uppercase' }}>{deleteAccountLabel(locale)}</KText>
+      </Pressable>
+      {deleteOpen ? <DeleteAccountModal locale={locale} onClose={() => setDeleteOpen(false)} /> : null}
       <KText style={[hintStyle, { textAlign: 'center', marginHorizontal: s(24), marginTop: s(10), color: '#7186A1' }]}>{labels.footer}</KText>
     </KKScreen>
   );

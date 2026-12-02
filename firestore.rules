@@ -198,7 +198,8 @@ service cloud.firestore {
           || validLegacyProfileMigration()
         );
 
-      allow delete: if false;
+      // Eliminazione dell'account: solo il proprietario cancella il proprio profilo.
+      allow delete: if request.auth != null && request.auth.uid == userId;
 
       match /gameState/{stateId} {
         function validGameStateFields() {
@@ -266,7 +267,7 @@ service cloud.firestore {
           )
           && validGameStateFields();
 
-        allow delete: if false;
+        allow delete: if request.auth != null && request.auth.uid == userId;
       }
 
       match /bonuses/{bonusId} {
@@ -287,7 +288,8 @@ service cloud.firestore {
               && bonusId.matches('^weekly_[0-9]{4}-[0-9]{2}-[0-9]{2}_[a-z0-9-]+$'))
           );
 
-        allow update, delete: if false;
+        allow update: if false;
+        allow delete: if request.auth != null && request.auth.uid == userId;
       }
 
       match /results/{resultId} {
@@ -320,7 +322,8 @@ service cloud.firestore {
           && request.resource.data.verification == 'unverified'
           && request.resource.data.completedAt == request.time;
 
-        allow update, delete: if false;
+        allow update: if false;
+        allow delete: if request.auth != null && request.auth.uid == userId;
       }
     }
 
@@ -350,7 +353,7 @@ service cloud.firestore {
       }
       allow read: if request.auth != null;
       allow create, update: if request.auth != null && request.auth.uid == userId && validPublicEntry();
-      allow delete: if false;
+      allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
     // Tournament scores: tournaments/{weekend_<Saturday> | week_<Monday>}/entries/{uid}.
@@ -399,7 +402,7 @@ service cloud.firestore {
         && request.resource.data.score - resource.data.score <= 2000
         && request.resource.data.rounds == resource.data.rounds + 1;
 
-      allow delete: if false;
+      allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
     // Head-to-head duels: duels/{code}. The code (8 characters) is also the document ID, so a friend can open it by code.
@@ -488,13 +491,33 @@ service cloud.firestore {
           && d.winner == duelWinner(r.challengerResult, d.opponentResult);
       }
 
+      // Eliminazione account: in un duello concluso il nome di chi se ne va diventa anonimo.
+      function validAnonymise() {
+        let d = request.resource.data;
+        let r = resource.data;
+        let me = request.auth.uid;
+        return r.status == 'finished'
+          && me in r.participants
+          && ((me == r.challengerUid
+                && d.diff(r).affectedKeys().hasOnly(['challengerNick', 'challengerCountry'])
+                && d.challengerNick == 'Account eliminato'
+                && d.challengerCountry == null)
+            || (me == r.opponentUid
+                && d.diff(r).affectedKeys().hasOnly(['opponentNick'])
+                && d.opponentNick == 'Account eliminato'));
+      }
+
       allow get: if request.auth != null;
       allow list: if request.auth != null
         && (request.auth.uid in resource.data.participants
           || (resource.data.status == 'open' && resource.data.pool == 'random'));
       allow create: if isRegistered() && validNewDuel();
-      allow update: if isRegistered() && (validOpponentStart() || validOpponentFinish());
-      allow delete: if false;
+      allow update: if (isRegistered() && (validOpponentStart() || validOpponentFinish()))
+        || (request.auth != null && validAnonymise());
+      // Solo i duelli non conclusi si possono cancellare (all'eliminazione dell'account); quelli conclusi restano come storico anonimo.
+      allow delete: if request.auth != null
+        && resource.data.status != 'finished'
+        && request.auth.uid in resource.data.participants;
     }
 
     match /nicknames/{nicknameKey} {
@@ -530,8 +553,8 @@ service cloud.firestore {
 
       allow delete: if request.auth != null
         && resource.data.uid == request.auth.uid
-        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
-        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.nicknameKey != nicknameKey;
+        && (!existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+          || getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.nicknameKey != nicknameKey);
     }
   }
 }
