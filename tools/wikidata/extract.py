@@ -24,6 +24,8 @@ NOT_A_CLUB_NAME = re.compile(r"national|under-?\d|\bU-?\d{2}\b|olympic|selecci[o
 # Squadre B/riserva che Wikidata classifica come club normali: si scartano solo se il giocatore ha, nello stesso periodo,
 # una squadra con la stessa prima parola del nome (es. "Real Madrid Castilla" accanto a "Real Madrid").
 B_TEAM_SUFFIX = re.compile(r"\b(B|C|D|II|III|Castilla|Atl[eè]tic|Next Gen|Futuro|Jong|Reserves?|Amateure|Juvenil|Primavera|Sub-?\d+)\b$", re.I)
+COUNTRY_FALLBACK = {'Kingdom of the Netherlands': 'NL', 'Netherlands': 'NL', 'Czechoslovakia': 'CZ', 'Soviet Union': 'SU', 'Yugoslavia': 'YU', 'West Germany': 'DE', 'East Germany': 'DE'}
+HOME_NATIONS = {'England': 'GB-ENG', 'Scotland': 'GB-SCT', 'Wales': 'GB-WLS', 'Northern Ireland': 'GB-NIR'}
 SENIOR_NATIONAL = re.compile(r"national (association )?football team$", re.I)
 MIN_YEAR, MAX_YEAR = 1880, time.gmtime().tm_year + 1
 MACRO_ROLE = {'goalkeeper': 'goalkeeper', 'defender': 'defender', 'centre-back': 'defender', 'full-back': 'defender', 'stopper': 'defender', 'sweeper': 'defender',
@@ -94,7 +96,8 @@ def clean_career(rows):
         if end is not None and end < start:
             end = start
         loan = 'loan' in (val(r, 'loanLabel') or '').lower()
-        stints.append(dict(name=name, country=val(r, 'iso') or '', flag=flag(val(r, 'iso') or ''), **{'from': start}, to=end, loan=loan))
+        iso = val(r, 'iso') or COUNTRY_FALLBACK.get(val(r, 'cLabel') or '', '')
+        stints.append(dict(id=qid(val(r, 'team')) if val(r, 'team') else name, name=name, country=iso, flag=flag(iso), **{'from': start}, to=end, loan=loan))
     stints.sort(key=lambda s: (s['from'], s['to'] if s['to'] is not None else 9999, s['name']))
     # squadre B/riserva: stessa prima parola di un'altra squadra del giocatore nello stesso periodo
     keep = []
@@ -106,16 +109,19 @@ def clean_career(rows):
                              and o['from'] <= end_ and (o['to'] if o['to'] is not None else MAX_YEAR) >= s_['from'] for o in stints):
                 continue
         keep.append(s_)
-    # doppioni e tratti contigui dello stesso club (non prestito) si uniscono
+    # doppioni: stesso club (per identificativo) con stesse date -> uno solo (meglio il non prestito);
+    # tratti contigui dello stesso club e stesso tipo -> uniti
     unique = []
     for s_ in keep:
-        last = unique[-1] if unique else None
-        if last and last['name'] == s_['name'] and last['loan'] == s_['loan']:
-            if (last['from'], last['to']) == (s_['from'], s_['to']):
-                continue
-            if not s_['loan'] and last['to'] is not None and s_['from'] <= last['to'] + 1:
-                last['to'] = s_['to'] if s_['to'] is None or s_['to'] > last['to'] else last['to']
-                continue
+        same = next((u for u in reversed(unique) if u['id'] == s_['id'] and (u['from'], u['to']) == (s_['from'], s_['to'])), None)
+        if same:
+            if same['loan'] and not s_['loan']:
+                same['loan'] = False
+            continue
+        last = next((u for u in reversed(unique) if u['id'] == s_['id'] and u['loan'] == s_['loan']), None)
+        if last and not s_['loan'] and last['to'] is not None and s_['from'] <= last['to'] + 1:
+            last['to'] = s_['to'] if s_['to'] is None or s_['to'] > last['to'] else last['to']
+            continue
         unique.append(dict(s_))
     return unique
 
@@ -124,8 +130,11 @@ def national_country(rows):
     seniors = []
     for r in rows:
         name = val(r, 'teamLabel') or ''
-        if SENIOR_NATIONAL.search(name) and not re.search(r'under|youth|olympic|b |amateur|military|women', name, re.I) and val(r, 'iso'):
-            seniors.append((year(val(r, 'start')) or 9999, val(r, 'iso')))
+        iso = val(r, 'iso') or COUNTRY_FALLBACK.get(val(r, 'cLabel') or '', '')
+        if SENIOR_NATIONAL.search(name) and not re.search(r'under|youth|olympic|b |amateur|military|women', name, re.I) and iso:
+            if iso == 'GB':
+                iso = next((c for n, c in HOME_NATIONS.items() if name.startswith(n)), 'GB')
+            seniors.append((year(val(r, 'start')) or 9999, iso))
     return min(seniors)[1] if seniors else ''
 
 def usable(career, min_clubs):
@@ -151,14 +160,14 @@ def players_query(role, country, a, b, min_links):
 def careers_query(role, ids):
     cfg = ROLE[role]
     values = ' '.join('wd:' + i for i in ids)
-    return f'''SELECT ?p ?teamLabel ?start ?end ?loanLabel ?iso (GROUP_CONCAT(DISTINCT ?clsLabel; separator="|") AS ?classes) WHERE {{
+    return f'''SELECT ?p ?team ?teamLabel ?start ?end ?loanLabel ?iso ?cLabel (GROUP_CONCAT(DISTINCT ?clsLabel; separator="|") AS ?classes) WHERE {{
   VALUES ?p {{ {values} }}
   ?p p:{cfg['prop']} ?st . ?st ps:{cfg['prop']} ?team .
   OPTIONAL {{ ?st pq:P580 ?start }} OPTIONAL {{ ?st pq:P582 ?end }} OPTIONAL {{ ?st pq:P1642 ?loan }}
-  OPTIONAL {{ ?team wdt:P17 ?c . ?c wdt:P297 ?iso }}
+  OPTIONAL {{ ?team wdt:P17 ?c . OPTIONAL {{ ?c wdt:P297 ?iso }} }}
   OPTIONAL {{ ?team wdt:P31 ?cls . ?cls rdfs:label ?clsLabel . FILTER(lang(?clsLabel) = "en") }}
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en" . }}
-}} GROUP BY ?p ?teamLabel ?start ?end ?loanLabel ?iso'''
+}} GROUP BY ?p ?team ?teamLabel ?start ?end ?loanLabel ?iso ?cLabel'''
 
 def fetch_people(args, country, a, b):
     """Scarica un intervallo di anni di nascita; se fallisce lo divide a metà e riprova."""
@@ -268,6 +277,22 @@ def selftest():
     assert [(c['name'], c['from'], c['to']) for c in bad] == [('Deportivo Cali', 1996, 1996)], bad
     merged = clean_career([row('Juventus FC', 1993, 2002), row('Juventus FC', 2002, 2012), row('Torino FC', 2012, 2014)])
     assert [(c['name'], c['from'], c['to']) for c in merged] == [('Juventus FC', 1993, 2012), ('Torino FC', 2012, 2014)], merged
+    # Stesso club con due nomi (stesso identificativo Wikidata): un solo tratto; Paesi Bassi senza codice; Inghilterra/Scozia
+    def row2(team, tid, start, end, label=None, iso=None, c=None, loan=None):
+        r = row(team, start, end, loan=loan, iso=iso or 'XX')
+        r['team'] = {'value': 'http://www.wikidata.org/entity/' + tid}
+        if iso is None: del r['iso']
+        if c: r['cLabel'] = {'value': c}
+        return r
+    cel = clean_career([row2('Atlético Celaya', 'Q1', 1995, 1998, iso='MX'), row2('Club Celaya', 'Q1', 1995, 1998, iso='MX'), row2('Valencia', 'Q2', 1990, 1991, iso='ES'), row2('Valencia', 'Q2', 1990, 1991, iso='ES', loan=True)])
+    assert [c['name'] for c in cel] == ['Valencia', 'Atlético Celaya'] and not cel[0]['loan'], cel
+    nl = clean_career([row2('AFC Ajax', 'Q3', 1980, 1987, c='Kingdom of the Netherlands')])
+    assert nl[0]['country'] == 'NL' and nl[0]['flag'] == '🇳🇱', nl
+    en = [row2('England national football team', 'Q4', 1986, 1992, iso='GB', c='United Kingdom')]
+    en[0]['classes'] = {'value': "men's national association football team"}
+    assert national_country(en) == 'GB-ENG'
+    nlnat = [row2('Netherlands national football team', 'Q5', 1981, 1994, c='Kingdom of the Netherlands')]
+    assert national_country(nlnat) == 'NL'
     # Ruoli e difficoltà
     assert macro_role({'wing half'}) == 'midfielder' and macro_role({'forward', 'winger'}) == 'forward' and macro_role({'goalkeeper'}) == 'goalkeeper' and macro_role(set()) == ''
     assert difficulty(86) == 'iconic' and difficulty(12) == 'hard' and difficulty(3) == 'expert'
