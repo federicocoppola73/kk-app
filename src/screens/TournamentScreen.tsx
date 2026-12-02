@@ -7,45 +7,51 @@ import KKScreen from '../components/kk/KKScreen';
 import { KCard } from '../components/kk/quiz';
 import { KText, ScreenHeaderBack, Star } from '../components/kk/parts';
 import type { TabKey } from '../components/kk/TabBar';
-import { countAhead, getPeriod, nextWeekendStart, subscribeMyEntry, subscribeTournamentTop, TOURNAMENT_PRIZES_XP, type TournamentEntry, type TournamentKind } from '../services/tournaments';
+import { todayKey } from '../services/dailyChallenge';
+import { countAhead, getPeriod, nextWeekendStart, subscribeMyEntry, subscribeTournamentTop, TOURNAMENT_PRIZES_XP, validRounds, type TournamentEntry, type TournamentKind } from '../services/tournaments';
 
 type Props = { locale: SupportedLocale; uid: string; /** False for guest accounts: they can watch but are not ranked. */ registered: boolean; onBack: () => void; onTabPress: (tab: TabKey) => void };
 
 const COPY = {
   it: {
     guestTitle: 'Registrati per partecipare', guestText: 'Gli account ospite possono vedere i tornei ma non entrare in classifica né vincere XP. Collega un’email al tuo profilo per giocare.', guestButton: 'VAI AL PROFILO', title: 'TORNEI', weekend: 'WEEKEND', week: 'SETTIMANA',
-    weekendRule: 'Sabato e domenica contano tutti i punti che totalizzi. Gioca quanto vuoi.',
-    weekRule: 'Da lunedì a domenica contano i tuoi 5 migliori round di ogni giorno.',
-    endsIn: 'Termina tra', ended: 'Concluso', nextIn: 'Prossimo weekend tra', prizes: 'PREMI', prizeNote: 'I premi in XP verranno assegnati ai primi tre a fine torneo: arrivano presto.',
+    weekendRule: 'Sabato e domenica contano le tue 10 migliori partite in totale.',
+    weekRule: 'Da lunedì a domenica contano le tue 5 migliori partite di ogni giorno.',
+    endsIn: 'Termina tra', ended: 'Concluso', nextIn: 'Prossimo weekend tra', prizes: 'PREMI', prizeNote: 'I premi in XP vengono assegnati ai primi tre il lunedì dopo la chiusura del torneo.',
     you: 'LA TUA POSIZIONE', notPlayed: 'Non hai ancora giocato in questo torneo.', pts: 'pt', ranking: 'CLASSIFICA', empty: 'Ancora nessun punteggio: sii il primo!', loadError: 'Impossibile caricare la classifica.', rounds: 'round', d: 'g', h: 'h', m: 'min',
+    infoTitle: 'COME FUNZIONA', infoWeekend: 'Il torneo weekend va da sabato a domenica. Del tuo weekend contano solo le 10 partite con il punteggio più alto: se ne giochi di più, una nuova partita entra solo se supera la peggiore delle 10 (che esce). Vince il totale più alto; a parità, chi ci è arrivato prima.', infoWeek: 'Il torneo settimanale va da lunedì a domenica. Ogni giorno contano solo le tue 5 partite migliori, le altre non cambiano il punteggio. Il totale è la somma dei sette giorni. A parità vince chi ci è arrivato prima.', infoPrizes: 'Premi in XP ai primi tre, assegnati il lunedì dopo la chiusura. Partecipano solo gli account registrati.', validLabel: 'Partite valide', toBeat: 'da battere', today: 'Oggi', dayNames: ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'],
   },
   en: {
     guestTitle: 'Sign up to take part', guestText: 'Guest accounts can watch the tournaments but cannot be ranked or win XP. Link an email to your profile to play.', guestButton: 'GO TO PROFILE', title: 'TOURNAMENTS', weekend: 'WEEKEND', week: 'WEEK',
-    weekendRule: 'On Saturday and Sunday every point you score counts. Play as much as you like.',
+    weekendRule: 'On Saturday and Sunday your 10 best rounds in total count.',
     weekRule: 'From Monday to Sunday your 5 best rounds of each day count.',
-    endsIn: 'Ends in', ended: 'Finished', nextIn: 'Next weekend in', prizes: 'PRIZES', prizeNote: 'XP prizes will be awarded to the top three at the end: coming soon.',
+    endsIn: 'Ends in', ended: 'Finished', nextIn: 'Next weekend in', prizes: 'PRIZES', prizeNote: 'XP prizes go to the top three on the Monday after the tournament closes.',
     you: 'YOUR POSITION', notPlayed: 'You have not played in this tournament yet.', pts: 'pts', ranking: 'LEADERBOARD', empty: 'No scores yet: be the first!', loadError: 'Unable to load the leaderboard.', rounds: 'rounds', d: 'd', h: 'h', m: 'min',
+    infoTitle: 'HOW IT WORKS', infoWeekend: 'The weekend tournament runs from Saturday to Sunday. Only your 10 highest-scoring rounds of the weekend count: if you play more, a new round only enters if it beats the worst of the 10 (which drops out). The highest total wins; ties go to whoever got there first.', infoWeek: 'The weekly tournament runs from Monday to Sunday. Each day only your 5 best rounds count; the others do not change your score. The total is the sum of the seven days. Ties go to whoever got there first.', infoPrizes: 'XP prizes go to the top three, awarded on the Monday after closing. Only registered accounts take part.', validLabel: 'Valid rounds', toBeat: 'to beat', today: 'Today', dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   },
   es: {
     guestTitle: 'Regístrate para participar', guestText: 'Las cuentas de invitado pueden ver los torneos, pero no entrar en la clasificación ni ganar XP. Vincula un correo a tu perfil para jugar.', guestButton: 'IR AL PERFIL', title: 'TORNEOS', weekend: 'FIN DE SEMANA', week: 'SEMANA',
-    weekendRule: 'Sábado y domingo cuentan todos los puntos que consigas. Juega cuanto quieras.',
-    weekRule: 'De lunes a domingo cuentan tus 5 mejores rondas de cada día.',
-    endsIn: 'Termina en', ended: 'Terminado', nextIn: 'Próximo fin de semana en', prizes: 'PREMIOS', prizeNote: 'Los premios en XP se darán a los tres primeros al final: próximamente.',
+    weekendRule: 'Sábado y domingo cuentan tus 10 mejores partidas en total.',
+    weekRule: 'De lunes a domingo cuentan tus 5 mejores partidas de cada día.',
+    endsIn: 'Termina en', ended: 'Terminado', nextIn: 'Próximo fin de semana en', prizes: 'PREMIOS', prizeNote: 'Los premios en XP se dan a los tres primeros el lunes después del cierre del torneo.',
     you: 'TU POSICIÓN', notPlayed: 'Todavía no has jugado en este torneo.', pts: 'pts', ranking: 'CLASIFICACIÓN', empty: 'Aún no hay puntuaciones: ¡sé el primero!', loadError: 'No se pudo cargar la clasificación.', rounds: 'rondas', d: 'd', h: 'h', m: 'min',
+    infoTitle: 'CÓMO FUNCIONA', infoWeekend: 'El torneo de fin de semana va de sábado a domingo. Solo cuentan tus 10 partidas con más puntos: si juegas más, una partida nueva solo entra si supera la peor de las 10 (que sale). Gana el total más alto; en caso de empate, quien llegó antes.', infoWeek: 'El torneo semanal va de lunes a domingo. Cada día solo cuentan tus 5 mejores partidas; las demás no cambian tu puntuación. El total es la suma de los siete días. En caso de empate gana quien llegó antes.', infoPrizes: 'Premios en XP para los tres primeros, el lunes tras el cierre. Solo participan las cuentas registradas.', validLabel: 'Partidas válidas', toBeat: 'por superar', today: 'Hoy', dayNames: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
   },
   fr: {
     guestTitle: 'Inscris-toi pour participer', guestText: 'Les comptes invités peuvent voir les tournois, mais pas figurer au classement ni gagner des XP. Associe un e-mail à ton profil pour jouer.', guestButton: 'VOIR LE PROFIL', title: 'TOURNOIS', weekend: 'WEEK-END', week: 'SEMAINE',
-    weekendRule: 'Samedi et dimanche, tous les points marqués comptent. Joue autant que tu veux.',
-    weekRule: 'Du lundi au dimanche, tes 5 meilleures manches de chaque jour comptent.',
-    endsIn: 'Se termine dans', ended: 'Terminé', nextIn: 'Prochain week-end dans', prizes: 'RÉCOMPENSES', prizeNote: 'Les XP seront attribués aux trois premiers à la fin : bientôt disponible.',
+    weekendRule: 'Samedi et dimanche, tes 10 meilleures parties au total comptent.',
+    weekRule: 'Du lundi au dimanche, tes 5 meilleures parties de chaque jour comptent.',
+    endsIn: 'Se termine dans', ended: 'Terminé', nextIn: 'Prochain week-end dans', prizes: 'RÉCOMPENSES', prizeNote: 'Les XP sont attribués aux trois premiers le lundi suivant la fin du tournoi.',
     you: 'TA POSITION', notPlayed: 'Tu n’as pas encore joué à ce tournoi.', pts: 'pts', ranking: 'CLASSEMENT', empty: 'Aucun score pour l’instant : sois le premier !', loadError: 'Impossible de charger le classement.', rounds: 'manches', d: 'j', h: 'h', m: 'min',
+    infoTitle: 'COMMENT ÇA MARCHE', infoWeekend: 'Le tournoi du week-end va du samedi au dimanche. Seules tes 10 meilleures parties comptent : si tu en joues plus, une nouvelle partie n’entre que si elle dépasse la pire des 10 (qui sort). Le total le plus élevé gagne ; à égalité, celui qui y est arrivé le premier.', infoWeek: 'Le tournoi de la semaine va du lundi au dimanche. Chaque jour, seules tes 5 meilleures parties comptent ; les autres ne changent pas ton score. Le total est la somme des sept jours. À égalité, celui qui y est arrivé le premier gagne.', infoPrizes: 'XP pour les trois premiers, attribués le lundi après la clôture. Seuls les comptes enregistrés participent.', validLabel: 'Parties valides', toBeat: 'à battre', today: 'Aujourd’hui', dayNames: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
   },
   de: {
     guestTitle: 'Registriere dich zum Mitmachen', guestText: 'Gastkonten können die Turniere ansehen, aber nicht platziert werden oder XP gewinnen. Verknüpfe eine E-Mail mit deinem Profil, um teilzunehmen.', guestButton: 'ZUM PROFIL', title: 'TURNIERE', weekend: 'WOCHENENDE', week: 'WOCHE',
-    weekendRule: 'Samstag und Sonntag zählen alle erzielten Punkte. Spiele so viel du willst.',
-    weekRule: 'Von Montag bis Sonntag zählen deine 5 besten Runden pro Tag.',
-    endsIn: 'Endet in', ended: 'Beendet', nextIn: 'Nächstes Wochenende in', prizes: 'PREISE', prizeNote: 'XP-Preise gehen am Ende an die ersten drei: bald verfügbar.',
+    weekendRule: 'Samstag und Sonntag zählen deine 10 besten Partien insgesamt.',
+    weekRule: 'Von Montag bis Sonntag zählen deine 5 besten Partien pro Tag.',
+    endsIn: 'Endet in', ended: 'Beendet', nextIn: 'Nächstes Wochenende in', prizes: 'PREISE', prizeNote: 'XP-Preise gehen am Montag nach Turnierende an die ersten drei.',
     you: 'DEINE PLATZIERUNG', notPlayed: 'Du hast in diesem Turnier noch nicht gespielt.', pts: 'Pkt.', ranking: 'RANGLISTE', empty: 'Noch keine Punkte: sei der Erste!', loadError: 'Rangliste konnte nicht geladen werden.', rounds: 'Runden', d: 'T', h: 'Std', m: 'Min',
+    infoTitle: 'SO FUNKTIONIERT ES', infoWeekend: 'Das Wochenendturnier läuft von Samstag bis Sonntag. Es zählen nur deine 10 punktbesten Partien: Spielst du mehr, kommt eine neue Partie nur hinein, wenn sie die schlechteste der 10 übertrifft (sie fällt heraus). Die höchste Summe gewinnt; bei Gleichstand, wer zuerst dort war.', infoWeek: 'Das Wochenturnier läuft von Montag bis Sonntag. Pro Tag zählen nur deine 5 besten Partien, die übrigen ändern deine Punkte nicht. Die Summe ergibt sich aus den sieben Tagen. Bei Gleichstand gewinnt, wer zuerst dort war.', infoPrizes: 'XP-Preise für die ersten drei, am Montag nach Turnierende. Nur registrierte Konten nehmen teil.', validLabel: 'Gültige Partien', toBeat: 'zu schlagen', today: 'Heute', dayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
   },
 } as const;
 
@@ -75,6 +81,7 @@ export default function TournamentScreen({ locale, uid, registered, onBack, onTa
   const [mine, setMine] = useState<TournamentEntry | null>(null);
   const [myRank, setMyRank] = useState<number | null>(null);
   const [error, setError] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
 
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
 
@@ -133,7 +140,19 @@ export default function TournamentScreen({ locale, uid, registered, onBack, onTa
 
       <KCard style={{ marginHorizontal: s(15), marginTop: s(12), padding: s(13) }}>
         <KText style={{ fontFamily: fonts.heavy, fontSize: s(16), color: period.active ? '#7BE86D' : kk.yellow }}>{statusText}</KText>
-        <KText style={{ marginTop: s(5), fontFamily: fonts.semi, fontSize: s(15), lineHeight: s(20), color: '#D3E0F2' }}>{kind === 'weekend' ? c.weekendRule : c.weekRule}</KText>
+        <View style={{ marginTop: s(5), flexDirection: 'row', alignItems: 'flex-start' }}>
+          <KText style={{ flex: 1, fontFamily: fonts.semi, fontSize: s(15), lineHeight: s(20), color: '#D3E0F2' }}>{kind === 'weekend' ? c.weekendRule : c.weekRule}</KText>
+          <Pressable onPress={() => setInfoOpen((v) => !v)} accessibilityRole="button" accessibilityLabel={c.infoTitle} hitSlop={8} style={{ marginLeft: s(8), width: s(26), height: s(26), borderRadius: s(13), alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: infoOpen ? kk.yellow : '#8FB0D6' }}>
+            <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), color: infoOpen ? kk.yellow : '#8FB0D6' }}>i</KText>
+          </Pressable>
+        </View>
+        {infoOpen ? (
+          <View style={{ marginTop: s(8), padding: s(10), borderRadius: s(10), backgroundColor: 'rgba(8,30,62,0.7)', borderWidth: 1, borderColor: 'rgba(143,176,214,0.4)' }}>
+            <KText style={{ fontFamily: fonts.heavy, fontSize: s(13), letterSpacing: 1, color: kk.yellow }}>{c.infoTitle}</KText>
+            <KText style={{ marginTop: s(4), fontFamily: fonts.semi, fontSize: s(14), lineHeight: s(19), color: '#D3E0F2' }}>{kind === 'weekend' ? c.infoWeekend : c.infoWeek}</KText>
+            <KText style={{ marginTop: s(6), fontFamily: fonts.semi, fontSize: s(13.5), lineHeight: s(18), color: '#8FB0D6' }}>{c.infoPrizes}</KText>
+          </View>
+        ) : null}
         <KText style={{ marginTop: s(10), fontFamily: fonts.heavy, fontSize: s(13), letterSpacing: 1, color: '#8FB0D6' }}>{c.prizes}</KText>
         <View style={{ flexDirection: 'row', marginTop: s(4) }}>
           {TOURNAMENT_PRIZES_XP[kind].map((xp, i) => (
@@ -162,6 +181,24 @@ export default function TournamentScreen({ locale, uid, registered, onBack, onTa
           <KText style={{ flex: 1, fontFamily: fonts.semi, fontSize: s(15), lineHeight: s(20), color: '#D3E0F2' }}>{c.notPlayed}</KText>
         )}
       </KCard> : null}
+
+      {registered ? (() => {
+        const info = validRounds(kind, mine, todayKey(now));
+        const dayRows = kind === 'week' ? Object.entries(mine?.days ?? {}).sort(([a], [b]) => a.localeCompare(b)) : [];
+        return (
+          <KCard style={{ marginHorizontal: s(15), marginTop: s(8), padding: s(12) }}>
+            <KText style={{ fontFamily: fonts.bold, fontSize: s(15), lineHeight: s(20), color: '#D3E0F2' }}>
+              {kind === 'week' ? `${c.today} · ` : ''}{c.validLabel}: <KText style={{ fontFamily: fonts.heavy, color: kk.yellow }}>{info.valid}/{info.max}</KText>
+              {info.valid >= info.max ? ` · ${c.toBeat}: ${info.toBeat} ${c.pts}` : ''}
+            </KText>
+            {dayRows.length > 0 ? (
+              <KText style={{ marginTop: s(6), fontFamily: fonts.semi, fontSize: s(13.5), lineHeight: s(19), color: '#8FB0D6' }}>
+                {dayRows.map(([day, list]) => `${c.dayNames[new Date(`${day}T12:00:00`).getDay()]} ${list.reduce((a, b) => a + b, 0)}`).join('  ·  ')}
+              </KText>
+            ) : null}
+          </KCard>
+        );
+      })() : null}
 
       <KText style={{ marginHorizontal: s(17), marginTop: s(14), marginBottom: s(6), fontFamily: fonts.condHeavy, fontSize: s(17), letterSpacing: 0.8, color: '#A9C4E4' }}>{c.ranking}</KText>
       <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(12), paddingVertical: s(4) }}>

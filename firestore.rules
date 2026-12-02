@@ -365,7 +365,7 @@ service cloud.firestore {
         let leaderboardPath = /databases/$(database)/documents/leaderboard/$(userId);
         return periodId.matches('^(weekend|week)_[0-9]{4}-[0-9]{2}-[0-9]{2}$')
           && request.resource.data.keys().hasAll(['uid', 'nickname', 'countryCode', 'score', 'rounds', 'updatedAt'])
-          && request.resource.data.keys().hasOnly(['uid', 'nickname', 'countryCode', 'score', 'rounds', 'days', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['uid', 'nickname', 'countryCode', 'score', 'rounds', 'days', 'top', 'updatedAt'])
           && request.resource.data.uid == userId
           && request.resource.data.nickname is string
           && request.resource.data.nickname.size() >= 3
@@ -378,6 +378,7 @@ service cloud.firestore {
           && request.resource.data.rounds >= 1
           && request.resource.data.rounds <= 1000
           && (!('days' in request.resource.data) || request.resource.data.days is map)
+          && (!('top' in request.resource.data) || (request.resource.data.top is list && request.resource.data.top.size() <= 10))
           && request.resource.data.updatedAt == request.time
           && existsAfter(leaderboardPath)
           && getAfter(leaderboardPath).data.nickname == request.resource.data.nickname
