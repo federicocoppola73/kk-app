@@ -115,7 +115,9 @@ export default function AuthScreen({ locale, onAuthenticated }: Props) {
         onAuthenticated();
       }
     } catch (reason) {
-      setError(friendlyError(reason));
+      const detail = reason as { code?: string; message?: string };
+      const tech = [detail?.code, detail?.message].filter(Boolean).join(' · ').slice(0, 140);
+      setError(`${friendlyError(reason)}${tech ? `\n(${tech})` : ''}`);
     } finally {
       setBusy(false);
     }
