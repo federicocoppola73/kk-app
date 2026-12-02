@@ -32,19 +32,32 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
+/** Metà della carriera in anni ("1998–2015", "2003–present"), per confrontare le epoche. */
+function eraMidpoint(era: string): number {
+  const years = era.match(/\d{4}/g)?.map(Number) ?? [];
+  if (years.length === 0) return new Date().getFullYear() - 10;
+  const start = years[0];
+  const end = /present|oggi|actual|heute|aujourd/i.test(era) ? new Date().getFullYear() : (years[1] ?? start);
+  return (start + end) / 2;
+}
+
 function buildOptions(player: PlayerIdPlayer): PlayerIdPlayer[] {
   const pool = playerIdPlayers.filter((candidate) => candidate.id !== player.id);
   const selected: PlayerIdPlayer[] = [];
+  const center = eraMidpoint(player.era);
+  // Mescola (seme condiviso nei duelli) e poi ordina per vicinanza di epoca: a parità resta l'ordine casuale.
+  const closestInTime = (candidates: PlayerIdPlayer[]) =>
+    shuffle(candidates).sort((a, b) => Math.abs(eraMidpoint(a.era) - center) - Math.abs(eraMidpoint(b.era) - center));
   const addFrom = (candidates: PlayerIdPlayer[]) => {
-    for (const candidate of shuffle(candidates)) {
+    for (const candidate of candidates) {
       if (selected.length === 5) break;
       if (!selected.some((item) => item.id === candidate.id)) selected.push(candidate);
     }
   };
-  // Prefer players sharing nationality, then playing role, then fill from the full roster.
-  addFrom(pool.filter((candidate) => candidate.nationality === player.nationality));
-  addFrom(pool.filter((candidate) => candidate.position === player.position));
-  addFrom(pool);
+  // Prima stessa nazionalità e periodo storico simile, poi stesso ruolo, poi il resto: sempre i più vicini nel tempo.
+  addFrom(closestInTime(pool.filter((candidate) => candidate.nationality === player.nationality)));
+  addFrom(closestInTime(pool.filter((candidate) => candidate.position === player.position)));
+  addFrom(closestInTime(pool));
   return shuffle([player, ...selected]);
 }
 
