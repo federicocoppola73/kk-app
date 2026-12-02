@@ -16,6 +16,8 @@ import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
 import { careerPlayers } from '../data/careerPaths';
 import { coachPaths } from '../data/coachPaths';
+import { getFootballData } from '../services/footballData';
+import { selectPlayers, toPathEntry } from '../utils/footballFormat';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
@@ -51,9 +53,18 @@ function similarity(a: PathEntry, b: PathEntry): number {
   return b.clubs.reduce((score, club) => score + (aClubs.has(club.name) ? 1 : 0), 0);
 }
 
+/** Giocatori noti (almeno 40 pagine Wikipedia e 3 club) dal database Wikidata scaricato; null se non e' ancora disponibile. */
+function downloadedPlayers(): PathEntry[] | null {
+  const data = getFootballData();
+  if (!data) return null;
+  const pool = selectPlayers(data.players, { minLinks: 40, minClubs: 3 }).map(toPathEntry);
+  return pool.length >= 100 ? pool : null;
+}
+
 function createRound(pool: PathEntry[]): Question[] {
   return shuffle(pool).slice(0, ROUND_LENGTH).map((player) => {
-    const candidates = pool.filter((candidate) => candidate.id !== player.id)
+    // Due giocatori con lo stesso nome non devono comparire insieme tra le risposte.
+    const candidates = pool.filter((candidate) => candidate.id !== player.id && candidate.name !== player.name)
       .map((candidate) => ({ candidate, score: similarity(player, candidate) }))
       .sort((a, b) => b.score - a.score);
     const top = candidates.slice(0, Math.min(10, candidates.length));
@@ -64,7 +75,9 @@ function createRound(pool: PathEntry[]): Question[] {
 
 export default function CareerQuizScreen({ locale, onBack, daily = null, duel = null, variant = 'player' }: Props) {
   const isCoach = variant === 'coach';
-  const pool: PathEntry[] = isCoach ? coachPaths : careerPlayers;
+  // I duelli usano ancora il gruppo fisso: i due giocatori devono avere le stesse domande, quindi gli stessi dati.
+  // Si sceglie una volta sola all'apertura: filtrare migliaia di giocatori a ogni aggiornamento dello schermo sarebbe inutile.
+  const [pool] = useState<PathEntry[]>(() => (isCoach ? coachPaths : (!duel && downloadedPlayers()) || careerPlayers));
   const coachText = COACH_TEXT[locale];
   const challenge = useChallengeRound(daily, locale, duel);
   const t = translations[locale];
