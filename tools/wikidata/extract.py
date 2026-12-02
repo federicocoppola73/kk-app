@@ -155,7 +155,10 @@ def run(args):
                 continue
             out.append(dict(id=pid, name=p['name'], birthYear=p['birthYear'], nationality=p['nationality'],
                             position=p['position'], links=p['links'], difficulty=difficulty(p['links']), clubs=career))
-        print(f'  carriere {min(i + args.batch, len(ids))}/{len(ids)}', file=sys.stderr)
+        print(f'  carriere {min(i + args.batch, len(ids))}/{len(ids)} (tenute {len(out)})', file=sys.stderr)
+        if (i // args.batch) % 20 == 19:
+            partial = sorted(out, key=lambda x: -x['links'])
+            json.dump(partial, open(args.out + '.parziale', 'w', encoding='utf-8'), ensure_ascii=False)
         time.sleep(1.5)
     out.sort(key=lambda x: -x['links'])
     json.dump(out, open(args.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
