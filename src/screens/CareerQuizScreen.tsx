@@ -164,7 +164,7 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
         {!showResult ? (
           <>
             <ClueHeader left={`${isCoach ? coachText.counter : t.careerClueCounter}: ${revealStage}/${question.player.clubs.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} />
-            <CareerTimeline key={questionIndex} focusIndex={revealStage - 1} loanLabel={t.careerLoan} rows={visibleClubs.map((club, index) => ({ key: `${club.name}-${index}`, flag: club.flag, name: club.name, years: yearsText(club), loan: !!club.loan, tag: club.national ? coachText.national : undefined, revealed: index < revealStage }))} />
+            <CareerTimeline key={`timeline-${questionIndex}`} focusIndex={revealStage - 1} loanLabel={t.careerLoan} rows={visibleClubs.map((club, index) => ({ key: `${club.name}-${index}`, flag: club.flag, name: club.name, years: yearsText(club), loan: !!club.loan, tag: club.national ? coachText.national : undefined, revealed: index < revealStage }))} />
             {selectedAnswer === null && revealStage < question.player.clubs.length ? <GhostButton label={t.revealNextClue} onPress={() => setRevealStage((stage) => Math.min(stage + 1, question.player.clubs.length))} /> : null}
             <SectionLabel text={t.selectAnswer} />
             <QuizHelpControls key={questionIndex} locale={locale} optionIds={question.options.map((answer) => answer.id)} correctAnswerId={question.player.id} disabled={selectedAnswer !== null} onFiftyFifty={setHiddenOptionIds} onRevealAnswer={setSelectedAnswer} />
