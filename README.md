@@ -60,7 +60,7 @@ The four quiz modes (Player ID, Club ID, Stadium ID, Career Path), the end-of-ro
 
 ## Accesso con Google e Apple
 
-- **Google** (Android e iOS): usa `@react-native-google-signin/google-signin`, quindi **non funziona in Expo Go**: serve una build (`eas build --profile preview --platform android`). Variabile richiesta: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (ID client OAuth di tipo *Web* del progetto Firebase). Su Android serve anche l'impronta SHA-1 della build registrata in Firebase (Impostazioni progetto → app Android). In `app.json` va sostituito `iosUrlScheme` con lo schema dell'ID client iOS.
+- **Google** (Android e iOS): usa `@react-native-google-signin/google-signin`, quindi **non funziona in Expo Go**: serve una build (`eas build --profile preview --platform android`). Variabile richiesta: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (ID client OAuth di tipo *Web* del progetto Firebase). Su Android serve anche l'impronta SHA-1 della build registrata in Firebase (Impostazioni progetto → app Android). Su iPhone `app.json` contiene `iosUrlScheme` (REVERSED_CLIENT_ID dell’app iOS in Firebase) e il codice usa l’ID client iOS (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, con valore predefinito).
 - **Apple** (solo iOS): `expo-apple-authentication`; il pulsante compare solo se disponibile. Serve il provider Apple attivo in Firebase Authentication e la capability "Sign in with Apple" sull'App ID `com.kitkick.app`.
 - Un nuovo utente sceglie il nickname dopo l'accesso: il nome reale del provider non viene mai usato. Un ospite può collegare Google/Apple dal Profilo mantenendo progressi e UID.
 
