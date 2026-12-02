@@ -14,6 +14,22 @@ import sys
 
 from extract import sparql, val, qid
 
+# Correzioni manuali (nome, anno di nascita) -> nazionalita, per chi non nasce nel Regno Unito.
+# Da rivedere: l'elenco e' compilato a mano dalla conoscenza generale, non da Wikidata.
+MANUALI = {
+    ('Folarin Balogun', 2001): 'US',
+    ('Lukas Nmecha', 1998): 'DE',
+    ('Adam Davies', 1992): 'GB-WLS',
+    ('Leroy Lita', 1984): 'GB-WLS',
+    ('Nahki Wells', 1990): 'BM',
+    ('Axel Tuanzebe', 1997): 'GB-ENG',
+    ('Fabrice Muamba', 1988): 'GB-ENG',
+    ('Nedum Onuoha', 1986): 'GB-ENG',
+    ('Eniola Aluko', 1987): 'GB-ENG',
+    ('Rolando Aarons', 1995): 'GB-ENG',
+    ('Brendan Galloway', 1996): 'GB-ENG',
+}
+
 PAESI = {'Q21': 'GB-ENG', 'Q22': 'GB-SCT', 'Q25': 'GB-WLS', 'Q26': 'GB-NIR'}
 
 
@@ -56,6 +72,10 @@ def main():
     for p in persone:
         if p['id'] in mappa:
             p['nationality'] = mappa[p['id']]
+
+    for p in persone:
+        if p.get('nationality') == 'GB' and (p['name'], p.get('birthYear')) in MANUALI:
+            p['nationality'] = MANUALI[(p['name'], p.get('birthYear'))]
 
     with open(args.out, 'w', encoding='utf-8') as f:
         json.dump(persone, f, ensure_ascii=False, separators=(',', ':'))
