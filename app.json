@@ -13,7 +13,7 @@
       "backgroundColor": "#0B1830"
     },
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.kitkick.app",
       "usesAppleSignIn": true
     },
