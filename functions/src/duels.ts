@@ -28,3 +28,16 @@ export function applyDuelXp(winnerXp: number, loserXp: number | null, stake: num
   const lost = loserXp === null ? 0 : Math.min(stake, Math.max(0, loserXp));
   return { winnerXp: Math.max(0, winnerXp) + stake, loserXp: loserXp === null ? null : Math.max(0, loserXp) - lost, lost };
 }
+
+/** Tempo massimo per finire un round già aperto (le regole di Firestore concedono comunque fino a 30 minuti oltre la scadenza). */
+export const ROUND_LIMIT_MS = 30 * 60 * 1000;
+
+export type StartedDuel = DuelDoc & { opponentResult?: unknown; opponentStartedMs?: number | null };
+
+/** Una sfida aperta dall'avversario e non finita entro 30 minuti: sconfitta d'ufficio per lui. */
+export function isAbandoned(duel: StartedDuel, nowMs: number): boolean {
+  return duel.status === 'pending'
+    && !duel.opponentResult
+    && typeof duel.opponentStartedMs === 'number'
+    && nowMs - duel.opponentStartedMs >= ROUND_LIMIT_MS;
+}

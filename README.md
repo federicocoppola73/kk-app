@@ -85,3 +85,4 @@ Cartella `functions/` (Firebase, piano Blaze, regione `europe-west1`).
 
 Pubblicazione, dal PC: `npm --prefix functions install`, poi `firebase login` e `firebase deploy --only functions` (le regole: `firebase deploy --only firestore:rules`). Prova locale della logica: `npm --prefix functions test`.
 - `settleDuelXp` (regione `europe-west8`, come il database): quando un duello passa a "concluso" sposta la posta (vincitore +posta, perdente −posta con minimo 0, pareggio nulla). I duelli scaduti non muovono XP. Va pubblicata prima di rilasciare l'app con `DUEL_XP_ENABLED = true`.
+- `closeAbandonedDuels` (ogni 5 minuti): chi apre una sfida e non la finisce entro 30 minuti perde a tavolino (vince lo sfidante) e `settleDuelXp` sposta la posta. Chi non apre mai la sfida non perde nulla (duello scaduto).

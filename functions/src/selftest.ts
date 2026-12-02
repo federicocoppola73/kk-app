@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { applyDuelXp, planDuelXp } from './duels';
+import { applyDuelXp, isAbandoned, planDuelXp } from './duels';
 import { levelFromXp } from './level';
 import { lastFinishedPeriods, prizesFor, topThree } from './periods';
 
@@ -40,4 +40,11 @@ assert.equal(planDuelXp({ ...base, opponentUid: 'a', winner: 'challenger' }), 'n
 assert.deepEqual(applyDuelXp(100, 200, 30), { winnerXp: 130, loserXp: 170, lost: 30 });
 assert.deepEqual(applyDuelXp(100, 10, 30), { winnerXp: 130, loserXp: 0, lost: 10 });
 assert.deepEqual(applyDuelXp(0, null, 50), { winnerXp: 50, loserXp: null, lost: 0 });
+// Sfida aperta e non finita: dopo 30 minuti è sconfitta d'ufficio, non prima; chi ha già finito o non ha aperto no.
+const t0 = 1_000_000_000_000;
+assert.equal(isAbandoned({ status: 'pending', opponentStartedMs: t0 }, t0 + 29 * 60000), false);
+assert.equal(isAbandoned({ status: 'pending', opponentStartedMs: t0 }, t0 + 30 * 60000), true);
+assert.equal(isAbandoned({ status: 'pending', opponentStartedMs: null }, t0 + 99 * 60000), false);
+assert.equal(isAbandoned({ status: 'finished', opponentStartedMs: t0 }, t0 + 99 * 60000), false);
+assert.equal(isAbandoned({ status: 'pending', opponentStartedMs: t0, opponentResult: { correct: 3, points: 100 } }, t0 + 99 * 60000), false);
 console.log('selftest ok');

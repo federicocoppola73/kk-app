@@ -3,7 +3,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { logger } from 'firebase-functions/v2';
-import { applyDuelXp, planDuelXp, type DuelDoc } from './duels';
+import { applyDuelXp, isAbandoned, planDuelXp, ROUND_LIMIT_MS, type DuelDoc } from './duels';
 import { levelFromXp } from './level';
 import { lastFinishedPeriods, prizesFor, topThree, TIME_ZONE } from './periods';
 
@@ -99,4 +99,40 @@ export const settleDuelXp = onDocumentUpdated({ document: 'duels/{duelId}', regi
   const after = event.data?.after.data();
   if (!before || !after || before.status === 'finished' || after.status !== 'finished') return;
   await settleDuel(event.params.duelId);
+});
+
+const startedMs = (value: unknown): number | null => {
+  const ts = value as { toMillis?: () => number } | null | undefined;
+  return typeof ts?.toMillis === 'function' ? ts.toMillis() : null;
+};
+
+/**
+ * Chi apre una sfida e non la finisce entro 30 minuti perde a tavolino: la sfida passa a "conclusa" con vittoria
+ * dello sfidante e il trigger settleDuelXp sposta la posta. Chi non apre mai la sfida non perde nulla (duello scaduto).
+ */
+export async function forfeitAbandonedDuels(now: Date = new Date()): Promise<number> {
+  const cutoff = new Date(now.getTime() - ROUND_LIMIT_MS);
+  const from = new Date(now.getTime() - 48 * 3600 * 1000);
+  // Solo un intervallo su opponentStartedAt (niente indice composto): i duelli già conclusi si scartano qui sotto.
+  const snapshot = await db.collection('duels').where('opponentStartedAt', '>=', from).where('opponentStartedAt', '<=', cutoff).limit(300).get();
+  let closed = 0;
+  for (const doc of snapshot.docs) {
+    const duelRef = doc.ref;
+    const done = await db.runTransaction(async (tx) => {
+      const fresh = await tx.get(duelRef);
+      const data = fresh.data();
+      if (!data) return false;
+      if (!isAbandoned({ ...(data as DuelDoc), opponentResult: data.opponentResult, opponentStartedMs: startedMs(data.opponentStartedAt) }, now.getTime())) return false;
+      tx.update(duelRef, { opponentResult: { correct: 0, points: 0, forfeit: true }, status: 'finished', winner: 'challenger' });
+      return true;
+    });
+    if (done) closed += 1;
+  }
+  if (closed > 0) logger.info('Sconfitte d’ufficio', { closed });
+  return closed;
+}
+
+/** Ogni 5 minuti controlla le sfide aperte e non finite. */
+export const closeAbandonedDuels = onSchedule({ schedule: 'every 5 minutes', region: 'europe-west1', timeoutSeconds: 120 }, async () => {
+  await forfeitAbandonedDuels();
 });
