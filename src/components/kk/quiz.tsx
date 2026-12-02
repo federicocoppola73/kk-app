@@ -267,12 +267,28 @@ export function DemoNotice({ text }: { text: string }) {
 export type CareerRow = { key: string; flag: string; name: string; years: string; loan: boolean; revealed: boolean; /** Small badge shown instead of the loan label (e.g. national team). */ tag?: string };
 
 /** Vertical timeline of the clubs of a career; not yet revealed stops show a question mark. */
-export function CareerTimeline({ rows, loanLabel }: { rows: CareerRow[]; loanLabel: string }) {
+const TIMELINE_VISIBLE_ROWS = 6;
+
+export function CareerTimeline({ rows, loanLabel, focusIndex = 0 }: { rows: CareerRow[]; loanLabel: string; /** Row to keep in view (the last revealed one). */ focusIndex?: number }) {
   const s = useS();
+  const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const rowLayout = React.useRef<{ y: number; h: number }[]>([]);
+  // Fixed-size box: long careers scroll inside it instead of pushing the answers down.
+  const viewport = s(31) * TIMELINE_VISIBLE_ROWS;
+
+  React.useEffect(() => {
+    const row = rowLayout.current[focusIndex];
+    if (!row || focusIndex === 0) return;
+    // Keep the newest row visible together with the next (still hidden) one.
+    const target = row.y + row.h * 2 - viewport;
+    scroller.current?.scrollTo({ y: Math.max(0, target), animated: true });
+  }, [focusIndex, viewport]);
+
   return (
-    <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(14), paddingVertical: s(4) }}>
+    <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(14), paddingVertical: s(4), height: viewport + s(8) }}>
+      <ScrollView ref={scroller} nestedScrollEnabled showsVerticalScrollIndicator persistentScrollbar>
       {rows.map((row, i) => (
-        <View key={row.key} style={{ flexDirection: 'row', alignItems: 'center', minHeight: s(31) }}>
+        <View key={row.key} onLayout={(event) => { rowLayout.current[i] = { y: event.nativeEvent.layout.y, h: event.nativeEvent.layout.height }; }} style={{ flexDirection: 'row', alignItems: 'center', minHeight: s(31) }}>
           <View style={{ width: s(38), alignItems: 'center', alignSelf: 'stretch', justifyContent: 'center' }}>
             {i > 0 ? <View style={{ position: 'absolute', top: 0, height: '50%', width: 2, backgroundColor: 'rgba(120,170,230,0.35)' }} /> : null}
             {i < rows.length - 1 ? <View style={{ position: 'absolute', bottom: 0, height: '50%', width: 2, backgroundColor: 'rgba(120,170,230,0.35)' }} /> : null}
@@ -291,6 +307,7 @@ export function CareerTimeline({ rows, loanLabel }: { rows: CareerRow[]; loanLab
           {row.revealed ? <KText style={{ fontFamily: fonts.bold, fontSize: s(15), color: '#8FB0D6' }}>{row.years}</KText> : null}
         </View>
       ))}
+      </ScrollView>
     </KCard>
   );
 }
