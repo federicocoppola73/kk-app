@@ -84,7 +84,9 @@ export function DeleteAccountModal({ locale, onClose }: { locale: SupportedLocal
       // L'utente non esiste più: l'app torna da sola alla schermata di accesso.
     } catch (reason) {
       if (reason instanceof Error && reason.message === 'delete-cancelled') { setBusy(false); return; }
-      setError(messageFor(reason));
+      const detail = reason as { code?: string; message?: string };
+      const tech = [detail?.code, detail?.message].filter(Boolean).join(' · ').slice(0, 140);
+      setError(`${messageFor(reason)}${tech ? `\n(${tech})` : ''}`);
       setBusy(false);
     }
   };
