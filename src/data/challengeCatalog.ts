@@ -65,24 +65,27 @@ export function conditionTextShort(c: ChallengeCondition, locale: SupportedLocal
 // ---------------------------------------------------------------------------
 export type DailyTemplate = { id: string; mode: QuizMode; condition: ChallengeCondition; rewardXp: number };
 
+/** Premio fisso della sfida del giorno (resta sotto il terzo posto del torneo settimanale, 50 XP). */
+export const DAILY_REWARD_XP = 20;
+
 export const DAILY_TEMPLATES: DailyTemplate[] = [
-  { id: 'player-7', mode: 'player', condition: { minCorrect: 7 }, rewardXp: 40 },
-  { id: 'club-7', mode: 'club', condition: { minCorrect: 7 }, rewardXp: 40 },
-  { id: 'stadium-7', mode: 'stadium', condition: { minCorrect: 7 }, rewardXp: 40 },
-  { id: 'career-6', mode: 'career', condition: { minCorrect: 6 }, rewardXp: 40 },
-  { id: 'player-5-nohints', mode: 'player', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
-  { id: 'club-5-nohints', mode: 'club', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
-  { id: 'stadium-5-nohints', mode: 'stadium', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
-  { id: 'career-5-nohints', mode: 'career', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
-  { id: 'player-9', mode: 'player', condition: { minCorrect: 9 }, rewardXp: 70 },
-  { id: 'club-9', mode: 'club', condition: { minCorrect: 9 }, rewardXp: 70 },
-  { id: 'stadium-8', mode: 'stadium', condition: { minCorrect: 8 }, rewardXp: 60 },
-  { id: 'career-8', mode: 'career', condition: { minCorrect: 8 }, rewardXp: 60 },
-  { id: 'coach-6', mode: 'coach', condition: { minCorrect: 6 }, rewardXp: 40 },
-  { id: 'coach-5-nohints', mode: 'coach', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
-  { id: 'coach-8', mode: 'coach', condition: { minCorrect: 8 }, rewardXp: 60 },
-  { id: 'player-points', mode: 'player', condition: { minCorrect: 6, minPoints: 900 }, rewardXp: 60 },
-  { id: 'player-perfect', mode: 'player', condition: { minCorrect: 10 }, rewardXp: 100 },
+  { id: 'player-7', mode: 'player', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'club-7', mode: 'club', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'stadium-7', mode: 'stadium', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'career-6', mode: 'career', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'player-5-nohints', mode: 'player', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP },
+  { id: 'club-5-nohints', mode: 'club', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP },
+  { id: 'stadium-5-nohints', mode: 'stadium', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP },
+  { id: 'career-5-nohints', mode: 'career', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP },
+  { id: 'player-9', mode: 'player', condition: { minCorrect: 9 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'club-9', mode: 'club', condition: { minCorrect: 9 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'stadium-8', mode: 'stadium', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'career-8', mode: 'career', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'coach-6', mode: 'coach', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'coach-5-nohints', mode: 'coach', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP },
+  { id: 'coach-8', mode: 'coach', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'player-points', mode: 'player', condition: { minCorrect: 6, minPoints: 900 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'player-perfect', mode: 'player', condition: { minCorrect: 10 }, rewardXp: DAILY_REWARD_XP },
 ];
 
 const DAILY_TITLES: Record<QuizMode, Localized> = {
