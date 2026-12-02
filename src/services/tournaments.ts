@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { collection, doc, getCountFromServer, limit, onSnapshot, orderBy, query, where, type DocumentData, type DocumentReference, type Transaction } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { todayKey } from './dailyChallenge';
@@ -137,9 +138,38 @@ export function scoreRound(kind: TournamentKind, data: DocumentData | null, poin
   return { score, rounds, days };
 }
 
-export function writeTournamentSlots(transaction: Transaction, slots: RoundTournamentState, player: { uid: string; nickname: string; countryCode: string | null }, points: number, serverTimestamp: () => unknown, now: Date = new Date()) {
+
+/** What a just-finished round did to my tournament entry (shown on the result screen). */
+export type TournamentFeedback = { kind: TournamentKind; points: number; entered: boolean; valid: number; max: number; toBeat: number };
+
+export function roundFeedback(kind: TournamentKind, data: DocumentData | null, points: number, day: string): TournamentFeedback {
+  const before = validRounds(kind, data ? readEntry('', data) : null, day);
+  const next = scoreRound(kind, data, points, day);
+  const afterEntry = readEntry('', { top: 'top' in next ? next.top : [], days: 'days' in next ? next.days : {} });
+  const after = validRounds(kind, afterEntry, day);
+  const entered = points > 0 && (before.valid < before.max || points > before.toBeat);
+  return { kind, points, entered, valid: after.valid, max: after.max, toBeat: after.toBeat };
+}
+
+let lastFeedback: TournamentFeedback[] = [];
+const feedbackListeners = new Set<() => void>();
+export function setTournamentFeedback(list: TournamentFeedback[]) { lastFeedback = list; feedbackListeners.forEach((fn) => fn()); }
+export const clearTournamentFeedback = () => setTournamentFeedback([]);
+/** Live value of the last round's tournament feedback (empty for guests or when no tournament is open). */
+export function useTournamentFeedback(): TournamentFeedback[] {
+  const [value, setValue] = useState(lastFeedback);
+  useEffect(() => {
+    const listener = () => setValue(lastFeedback);
+    feedbackListeners.add(listener);
+    listener();
+    return () => { feedbackListeners.delete(listener); };
+  }, []);
+  return value;
+}
+
+export function writeTournamentSlots(transaction: Transaction, slots: RoundTournamentState, player: { uid: string; nickname: string; countryCode: string | null }, points: number, serverTimestamp: () => unknown, now: Date = new Date()): TournamentFeedback[] {
   const day = todayKey(now);
-  slots.forEach((slot) => {
+  return slots.map((slot) => {
     transaction.set(slot.ref, {
       uid: player.uid,
       nickname: player.nickname,
@@ -147,5 +177,6 @@ export function writeTournamentSlots(transaction: Transaction, slots: RoundTourn
       ...scoreRound(slot.kind, slot.data, points, day),
       updatedAt: serverTimestamp(),
     });
+    return roundFeedback(slot.kind, slot.data, points, day);
   });
 }

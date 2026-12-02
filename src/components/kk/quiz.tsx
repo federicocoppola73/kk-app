@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { kk, fonts, useS } from '../../theme/kk';
 import { img } from './images';
 import { Chevron, KText, ScreenHeaderBack, Star } from './parts';
+import type { SupportedLocale } from '../../i18n/locales';
+import { clearTournamentFeedback, useTournamentFeedback } from '../../services/tournaments';
 
 export type QuizKind = 'player' | 'club' | 'stadium' | 'career' | 'coach';
 
@@ -216,8 +218,37 @@ type ResultProps = {
   bonus?: { ok: boolean; text: string } | null;
   /** Extra layer rendered above the summary (the duel result popup). */
   overlay?: React.ReactNode;
+  /** Language of the tournament note (shown only when given). */
+  locale?: SupportedLocale;
   playAgainLabel: string; homeLabel: string; onPlayAgain: () => void; onHome: () => void;
 };
+
+const TOURNAMENT_NOTE = {
+  it: { weekend: 'Weekend', week: 'Settimana', inWeekend: (v: number, m: number) => `questa partita entra nelle tue migliori ${m} (${v}/${m}).`, inWeek: (v: number, m: number) => `questa partita entra nelle tue migliori ${m} di oggi (${v}/${m}).`, out: (b: number) => `non entra tra le tue partite valide: per entrare servono più di ${b} punti.` },
+  en: { weekend: 'Weekend', week: 'Week', inWeekend: (v: number, m: number) => `this round counts among your best ${m} (${v}/${m}).`, inWeek: (v: number, m: number) => `this round counts among your best ${m} of today (${v}/${m}).`, out: (b: number) => `it does not make your valid rounds: you need more than ${b} points to get in.` },
+  es: { weekend: 'Fin de semana', week: 'Semana', inWeekend: (v: number, m: number) => `esta partida entra entre tus mejores ${m} (${v}/${m}).`, inWeek: (v: number, m: number) => `esta partida entra entre tus mejores ${m} de hoy (${v}/${m}).`, out: (b: number) => `no entra entre tus partidas válidas: necesitas más de ${b} puntos para entrar.` },
+  fr: { weekend: 'Week-end', week: 'Semaine', inWeekend: (v: number, m: number) => `cette partie compte parmi tes ${m} meilleures (${v}/${m}).`, inWeek: (v: number, m: number) => `cette partie compte parmi tes ${m} meilleures d’aujourd’hui (${v}/${m}).`, out: (b: number) => `elle n’entre pas dans tes parties valides : il faut plus de ${b} points pour y entrer.` },
+  de: { weekend: 'Wochenende', week: 'Woche', inWeekend: (v: number, m: number) => `diese Partie zählt zu deinen besten ${m} (${v}/${m}).`, inWeek: (v: number, m: number) => `diese Partie zählt zu deinen besten ${m} von heute (${v}/${m}).`, out: (b: number) => `sie zählt nicht zu deinen gültigen Partien: du brauchst mehr als ${b} Punkte, um hineinzukommen.` },
+} as const;
+
+/** Tells whether the round just played counts for the open tournaments (registered accounts only). */
+function TournamentNote({ locale }: { locale: SupportedLocale }) {
+  const s = useS();
+  const items = useTournamentFeedback().filter((item) => item.points > 0);
+  React.useEffect(() => () => clearTournamentFeedback(), []);
+  if (items.length === 0) return null;
+  const t = TOURNAMENT_NOTE[locale];
+  return (
+    <KCard style={{ marginHorizontal: s(15), marginTop: s(10), paddingVertical: s(10), paddingHorizontal: s(14), borderColor: 'rgba(120,170,230,0.45)' }}>
+      {items.map((item) => (
+        <KText key={item.kind} style={{ marginTop: item === items[0] ? 0 : s(5), fontFamily: fonts.semi, fontSize: s(14.5), lineHeight: s(20), color: item.entered ? '#7BE86D' : '#D3E0F2' }}>
+          <KText style={{ fontFamily: fonts.heavy, color: kk.white }}>🏆 {item.kind === 'weekend' ? t.weekend : t.week}: </KText>
+          {item.entered ? (item.kind === 'weekend' ? t.inWeekend(item.valid, item.max) : t.inWeek(item.valid, item.max)) : t.out(item.toBeat)}
+        </KText>
+      ))}
+    </KCard>
+  );
+}
 
 /** End-of-round summary shared by the four modes. */
 export function QuizResult(p: ResultProps) {
@@ -239,6 +270,7 @@ export function QuizResult(p: ResultProps) {
           <KText style={{ textAlign: 'center', fontFamily: fonts.bold, fontSize: s(16), lineHeight: s(21), color: p.bonus.ok ? '#7BE86D' : kk.yellow }}>{p.bonus.text}</KText>
         </KCard>
       ) : null}
+      {p.locale ? <TournamentNote locale={p.locale} /> : null}
       <View style={{ flexDirection: 'row', marginHorizontal: s(15), marginTop: s(10) }}>
         <KCard style={{ flex: 1, marginRight: s(5), paddingVertical: s(10), alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}><Star size={s(26)} /><KText style={{ marginLeft: s(6), fontFamily: fonts.condHeavy, fontSize: s(34), color: kk.yellow }}>{p.points}</KText></View>
