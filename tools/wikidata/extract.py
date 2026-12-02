@@ -77,6 +77,15 @@ def first_token(name):
     parts = re.split(r"[\s.\-]+", re.sub(r"^(a\.?s\.?|f\.?c\.?|c\.?f\.?|s\.?s\.?c?\.?|club|clube)\s+", "", name.strip(), flags=re.I))
     return next((t.lower() for t in parts if len(t) >= 3), '')
 
+GENERIC_WORDS = {'club', 'clube', 'esporte', 'sport', 'sporte', 'football', 'futebol', 'fútbol', 'futbol', 'atlético', 'atletico', 'associação', 'association',
+                 'deportivo', 'sporting', 'united', 'city', 'real', 'sociedade', 'recreativa', 'esportiva', 'sociedad'}
+
+def same_club_name(a, b):
+    """Due voci di Wikidata con nomi diversi ma che indicano lo stesso club (es. Atlético Celaya / Club Celaya)."""
+    def words(n):
+        return {w for w in re.split(r"[\s.\-]+", n.lower()) if len(w) >= 4 and w not in GENERIC_WORDS}
+    return bool(words(a) & words(b))
+
 def clean_career(rows):
     """Da righe grezze a carriera pulita: solo club senior con anno di inizio, ordinati, senza doppioni né squadre B."""
     stints = []
@@ -113,13 +122,15 @@ def clean_career(rows):
     # tratti contigui dello stesso club e stesso tipo -> uniti
     unique = []
     for s_ in keep:
-        same = next((u for u in reversed(unique) if u['id'] == s_['id'] and (u['from'], u['to']) == (s_['from'], s_['to'])), None)
+        same = next((u for u in reversed(unique) if (u['from'], u['to']) == (s_['from'], s_['to'])
+                     and (u['id'] == s_['id'] or same_club_name(u['name'], s_['name']))), None)
         if same:
             if same['loan'] and not s_['loan']:
                 same['loan'] = False
             continue
-        last = next((u for u in reversed(unique) if u['id'] == s_['id'] and u['loan'] == s_['loan']), None)
-        if last and not s_['loan'] and last['to'] is not None and s_['from'] <= last['to'] + 1:
+        last = unique[-1] if unique else None
+        if last and last['id'] == s_['id'] and last['loan'] == s_['loan'] and not s_['loan'] \
+                and last['to'] is not None and s_['from'] <= last['to'] + 1:
             last['to'] = s_['to'] if s_['to'] is None or s_['to'] > last['to'] else last['to']
             continue
         unique.append(dict(s_))
@@ -143,12 +154,14 @@ def usable(career, min_clubs):
 
 def players_query(role, country, a, b, min_links):
     cfg = ROLE[role]
+    occupation_filter = ('VALUES ?occ { wd:Q937857 wd:Q628099 } ?p wdt:P106 ?occ .' if role == 'player' else f"?p wdt:P106 wd:{cfg['occupation']} .")
     if country:  # persone con almeno un club di quel Paese
         club_filter = f"?p p:{cfg['prop']} ?st . ?st ps:{cfg['prop']} ?team . ?team wdt:P31 wd:Q476028 ; wdt:P17 wd:{country} ."
     else:  # tutti, per notorietà (numero di lingue della pagina)
         club_filter = f"?p wdt:{cfg['prop']} ?anyTeam ."
     return f'''SELECT DISTINCT ?p ?pLabel ?birth ?links ?natIso ?posLabel WHERE {{
-  ?p wdt:P106 wd:{cfg['occupation']} ; wdt:P569 ?birth ; wikibase:sitelinks ?links .
+  {occupation_filter}
+  ?p wdt:P569 ?birth ; wikibase:sitelinks ?links .
   FILTER(?links >= {min_links})
   FILTER(?birth >= "{a}-01-01T00:00:00Z"^^xsd:dateTime && ?birth < "{b}-01-01T00:00:00Z"^^xsd:dateTime)
   {club_filter}
@@ -293,6 +306,12 @@ def selftest():
     assert national_country(en) == 'GB-ENG'
     nlnat = [row2('Netherlands national football team', 'Q5', 1981, 1994, c='Kingdom of the Netherlands')]
     assert national_country(nlnat) == 'NL'
+    # Colonia - Parigi - Colonia: non si fondono i due periodi al Colonia
+    lb = clean_career([row2('1. FC Köln', 'Q6', 1978, 1986, iso='DE'), row2('Racing Paris', 'Q7', 1986, 1987, iso='FR'), row2('1. FC Köln', 'Q6', 1987, 1993, iso='DE')])
+    assert [(c['name'], c['from'], c['to']) for c in lb] == [('1. FC Köln', 1978, 1986), ('Racing Paris', 1986, 1987), ('1. FC Köln', 1987, 1993)], lb
+    # stesso club con due voci diverse di Wikidata e stesse date
+    ce = clean_career([row2('Atlético Celaya', 'Q8', 1995, 1998, iso='MX'), row2('Club Celaya', 'Q9', 1995, 1998, iso='MX')])
+    assert [c['name'] for c in ce] == ['Atlético Celaya'], ce
     # Ruoli e difficoltà
     assert macro_role({'wing half'}) == 'midfielder' and macro_role({'forward', 'winger'}) == 'forward' and macro_role({'goalkeeper'}) == 'goalkeeper' and macro_role(set()) == ''
     assert difficulty(86) == 'iconic' and difficulty(12) == 'hard' and difficulty(3) == 'expert'
