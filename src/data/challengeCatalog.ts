@@ -65,27 +65,27 @@ export function conditionTextShort(c: ChallengeCondition, locale: SupportedLocal
 // ---------------------------------------------------------------------------
 export type DailyTemplate = { id: string; mode: QuizMode; condition: ChallengeCondition; rewardXp: number };
 
-/** Premio fisso della sfida del giorno (resta sotto il terzo posto del torneo settimanale, 50 XP). */
-export const DAILY_REWARD_XP = 20;
+/** Premi della sfida del giorno per livello di difficolta (restano sotto il terzo posto del torneo settimanale, 50 XP). */
+export const DAILY_REWARD_XP = { easy: 15, medium: 20, hard: 25 } as const;
 
 export const DAILY_TEMPLATES: DailyTemplate[] = [
-  { id: 'player-7', mode: 'player', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'club-7', mode: 'club', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'stadium-7', mode: 'stadium', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'career-6', mode: 'career', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'player-5-nohints', mode: 'player', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP },
-  { id: 'club-5-nohints', mode: 'club', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP },
-  { id: 'stadium-5-nohints', mode: 'stadium', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP },
-  { id: 'career-5-nohints', mode: 'career', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP },
-  { id: 'player-9', mode: 'player', condition: { minCorrect: 9 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'club-9', mode: 'club', condition: { minCorrect: 9 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'stadium-8', mode: 'stadium', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'career-8', mode: 'career', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'coach-6', mode: 'coach', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'coach-5-nohints', mode: 'coach', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP },
-  { id: 'coach-8', mode: 'coach', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'player-points', mode: 'player', condition: { minCorrect: 6, minPoints: 900 }, rewardXp: DAILY_REWARD_XP },
-  { id: 'player-perfect', mode: 'player', condition: { minCorrect: 10 }, rewardXp: DAILY_REWARD_XP },
+  { id: 'player-7', mode: 'player', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'club-7', mode: 'club', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'stadium-7', mode: 'stadium', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'career-6', mode: 'career', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'player-5-nohints', mode: 'player', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'club-5-nohints', mode: 'club', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'stadium-5-nohints', mode: 'stadium', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'career-5-nohints', mode: 'career', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'player-9', mode: 'player', condition: { minCorrect: 9 }, rewardXp: DAILY_REWARD_XP.hard },
+  { id: 'club-9', mode: 'club', condition: { minCorrect: 9 }, rewardXp: DAILY_REWARD_XP.hard },
+  { id: 'stadium-8', mode: 'stadium', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'career-8', mode: 'career', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'coach-6', mode: 'coach', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'coach-5-nohints', mode: 'coach', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'coach-8', mode: 'coach', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'player-points', mode: 'player', condition: { minCorrect: 6, minPoints: 900 }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'player-perfect', mode: 'player', condition: { minCorrect: 10 }, rewardXp: DAILY_REWARD_XP.hard },
 ];
 
 const DAILY_TITLES: Record<QuizMode, Localized> = {
