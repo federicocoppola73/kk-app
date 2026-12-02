@@ -19,6 +19,7 @@ import re
 import sys
 
 from extract import sparql, val, qid
+from pulisci import non_club
 
 LATINO = re.compile(r"^[A-Za-z0-9\s\.\-'’&À-ɏ]+$")
 # Prefissi/forme giuridiche da togliere all'inizio o alla fine del nome
@@ -88,6 +89,13 @@ def main():
 
     with open(args.input, encoding='utf-8') as f:
         persone = json.load(f)
+
+    # toglie i periodi che non sono club (squadra sconosciuta, voci di stagione) e chi resta senza club
+    prima = len(persone)
+    for p in persone:
+        p['clubs'] = [c for c in p['clubs'] if not non_club(c)]
+    persone = [p for p in persone if p['clubs']]
+    print(f'tolti {prima - len(persone)} giocatori rimasti senza club')
 
     originali = {}
     for p in persone:

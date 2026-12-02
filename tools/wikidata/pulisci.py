@@ -7,11 +7,17 @@ Uso:  python pulisci.py giocatori.json giocatori-1988.json --out giocatori-pulit
 - toglie chi non è un calciatore (lista ESCLUSI) e chi resta senza club
 - riordina dai più noti e stampa un riepilogo
 """
-import argparse, collections, json
+import argparse, collections, json, re
 
 # Persone che su Wikidata risultano calciatori ma non lo sono davvero (si aggiorna a mano quando se ne trovano altre)
 ESCLUSI = {'Jo Nesbø', 'Boyko Borissov'}
 MIN_ANNI_ALL_INIZIO = 6  # un periodo non può iniziare prima dei 6 anni di età
+
+# Periodi che non sono club: squadra "sconosciuta" (indirizzo genid), voci di stagione, etichette non risolte (Q123)
+NON_CLUB = re.compile(r"^https?://|\bseason\b|^\d{4}[–-]\d{2,4}\b|^Q\d+$", re.I)
+
+def non_club(c):
+    return bool(NON_CLUB.search(c.get('name') or ''))
 
 def pulisci(persone):
     visti, out, tolti, periodi = set(), [], collections.Counter(), 0
@@ -24,7 +30,7 @@ def pulisci(persone):
             tolti['non calciatore'] += 1
             continue
         nascita = p.get('birthYear') or 0
-        club = [c for c in p['clubs'] if not nascita or c['from'] >= nascita + MIN_ANNI_ALL_INIZIO]
+        club = [c for c in p['clubs'] if not non_club(c) and (not nascita or c['from'] >= nascita + MIN_ANNI_ALL_INIZIO)]
         periodi += len(p['clubs']) - len(club)
         if not club:
             tolti['senza club'] += 1
