@@ -23,11 +23,11 @@ from extract import sparql, val, qid
 LATINO = re.compile(r"^[A-Za-z0-9\s\.\-'’&À-ɏ]+$")
 # Prefissi/forme giuridiche da togliere all'inizio o alla fine del nome
 PREFISSI = re.compile(
-    r"^(club\s+(social\s+y\s+deportivo|deportivo|atl[eé]tico|de\s+f[uú]tbol|de\s+regatas|sportivo|social\s+y\s+cultural|"
+    r"^((?:[A-Za-z]\.){2,5}\s*|club\s+(social\s+y\s+deportivo|deportivo|atl[eé]tico|de\s+f[uú]tbol|de\s+regatas|sportivo|social\s+y\s+cultural|"
     r"atletico|esportivo|de\s+futebol|desportivo)\s+|"
     r"associa[cç][aã]o\s+(atl[eé]tica\s+|desportiva\s+|esportiva\s+)?|"
     r"associazione\s+(calcio|sportiva)\s+|societ[aà]\s+sportiva\s+|unione\s+sportiva\s+|"
-    r"sociedade\s+esportiva\s+|sport\s+club\s+|sporting\s+clube\s+de\s+|clube\s+(de\s+regatas\s+do\s+|atl[eé]tico\s+|desportivo\s+de\s+)?|"
+    r"sociedade\s+esportiva\s+|sport\s+club\s+|clube\s+(de\s+regatas\s+do\s+|atl[eé]tico\s+|desportivo\s+de\s+)?|"
     r"football\s+club\s+|fu(ss|ß)ball(-?club)?\s+|verein\s+f[uü]r\s+leibes[uü]bungen\s+|"
     r"real\s+club\s+deportivo\s+|club\s+de\s+f[uú]tbol\s+|sociedad\s+deportiva\s+|uni[oó]n\s+deportiva\s+|"
     r"(a\.?f\.?c\.?|f\.?c\.?|s\.?c\.?|a\.?c\.?|c\.?f\.?|s\.?s\.?|a\.?s\.?|u\.?s\.?|s\.?v\.?|b\.?s\.?c\.?)\s+)", re.I)
@@ -36,13 +36,23 @@ SUFFISSI = re.compile(
     r"s\.?r\.?l\.?|e\.?v\.?|e\.?\s?v\.?|gmbh|1\d{3}|18\d{2}|19\d{2}|de\s+desportos|de\s+futebol|e\s+regatas|athletic\s+club))+$", re.I)
 
 
+# Da queste parole in poi il nome e' solo forma giuridica/descrizione ("Enna Calcio Societa Cooperativa..." -> "Enna").
+MARCATORI = re.compile(
+    r"\s+(esporte\s+clube|futebol\s+clube|football\s+club|calcio|societ[aà]|sociedade|associazione|association|associa[cç][aã]o|"
+    r"recreativo|dilettantistica|cooperativa|centro\s+(de|educativo)|sports\s+association|sportive|sportif|deportiva|"
+    r"de\s+la\s+universidad|of\s+sport|sport\s+association)\b.*$", re.I)
+
+
 def abbrevia(nome):
     """Regola di ripiego: toglie prefissi e forme giuridiche, ma non lascia mai un nome vuoto o di una lettera."""
-    n = (nome or '').strip()
+    n = re.sub(r"\s*\([^)]*\)", "", (nome or '')).strip()
     prima = n
     for _ in range(3):
         n2 = PREFISSI.sub('', n).strip()
         n2 = SUFFISSI.sub('', n2).strip(' ,.-')
+        taglio = MARCATORI.sub('', n2).strip(' ,.-')
+        if len(taglio) >= 3:
+            n2 = taglio
         if n2 == n:
             break
         n = n2
@@ -51,7 +61,7 @@ def abbrevia(nome):
 
 def scegli_breve(candidati):
     """candidati: lista di (lingua, testo) da P1813. Preferisce l'inglese, poi il piu corto in alfabeto latino."""
-    latini = [(l, t) for l, t in candidati if LATINO.match(t)]
+    latini = [(l, t) for l, t in candidati if LATINO.match(t) and not t.startswith('http')]
     if not latini:
         return None
     for l, t in latini:
@@ -137,12 +147,23 @@ def selftest():
         'Real Madrid': 'Real Madrid',
         'AC Milan': 'Milan',
         'Juventus Football Club': 'Juventus',
+        'Enna Calcio Società Cooperativa Sportiva Dilettantistica': 'Enna',
+        "G.S. Iraklis Thessalonikis (men's association football)": 'Iraklis Thessalonikis',
+        'Veranópolis Esporte Clube Recreativo e Cultural': 'Veranópolis',
+        'Hellas Verona Football Club': 'Hellas Verona',
+        'Sporting Clube de Portugal': 'Sporting Clube de Portugal',
+        'Borussia Dortmund': 'Borussia Dortmund',
+        'Manchester United F.C.': 'Manchester United',
+        'Paris Saint-Germain Football Club': 'Paris Saint-Germain',
+        'Sport Club Corinthians Paulista': 'Corinthians Paulista',
+        'Real Sociedad de Fútbol': 'Real Sociedad de Fútbol',
     }
     for ingresso, atteso in prove.items():
         ottenuto = abbrevia(ingresso)
         print(f'{"OK " if ottenuto == atteso else "KO "} {ingresso!r} -> {ottenuto!r} (atteso {atteso!r})')
     assert scegli_breve([('ja', 'レアル'), ('es', 'Colo-Colo'), ('en', 'Colo Colo')]) == 'Colo Colo'
     assert scegli_breve([('ja', 'レアル')]) is None
+    assert scegli_breve([('', 'http://www.wikidata.org/.well-known/genid/abc')]) is None
 
 
 if __name__ == '__main__':
