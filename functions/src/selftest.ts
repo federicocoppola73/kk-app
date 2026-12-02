@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { levelFromXp } from './level';
+import { lastFinishedPeriods, topThree } from './periods';
+
+// Livelli: 1-5 costano 200 XP, 6-10 costano 250.
+assert.equal(levelFromXp(0), 1);
+assert.equal(levelFromXp(199), 1);
+assert.equal(levelFromXp(200), 2);
+assert.equal(levelFromXp(1000), 6);
+assert.equal(levelFromXp(1250), 7);
+
+// Lunedì 7 dicembre 2026 00:15 a Roma (= domenica 6 alle 23:15 UTC): conclusi weekend 5-6 dicembre e settimana dal 30 novembre.
+assert.deepEqual(lastFinishedPeriods(new Date('2026-12-06T23:15:00Z')), { weekId: 'week_2026-11-30', weekendId: 'weekend_2026-12-05' });
+// Qualsiasi giorno successivo della stessa settimana dà lo stesso risultato.
+assert.deepEqual(lastFinishedPeriods(new Date('2026-12-09T10:00:00Z')), { weekId: 'week_2026-11-30', weekendId: 'weekend_2026-12-05' });
+// Cambio d'anno: lunedì 4 gennaio 2027.
+assert.deepEqual(lastFinishedPeriods(new Date('2027-01-04T00:15:00+01:00')), { weekId: 'week_2026-12-28', weekendId: 'weekend_2027-01-02' });
+
+// Classifica: a parità vince chi ha raggiunto prima il punteggio; punteggi a zero non premiati.
+const top = topThree([
+  { uid: 'a', score: 300, updatedMs: 5 }, { uid: 'b', score: 500, updatedMs: 9 }, { uid: 'c', score: 300, updatedMs: 2 },
+  { uid: 'd', score: 100, updatedMs: 1 }, { uid: 'e', score: 0, updatedMs: 0 },
+]);
+assert.deepEqual(top.map((t) => [t.uid, t.place, t.xp]), [['b', 1, 100], ['c', 2, 50], ['a', 3, 20]]);
+assert.equal(topThree([{ uid: 'z', score: 0, updatedMs: 0 }]).length, 0);
+console.log('selftest ok');
