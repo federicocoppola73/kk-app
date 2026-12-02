@@ -408,7 +408,7 @@ service cloud.firestore {
 
     // Head-to-head duels: duels/{code}. The code (8 characters) is also the document ID, so a friend can open it by code.
     // The challenger creates the duel after playing the round; the opponent claims/starts it and later saves the result.
-    // The winner is checked here with the same logic as the app. XP stakes are not moved yet (a server step will do it).
+    // The winner is checked here with the same logic as the app. The XP stake is moved by the settleDuelXp Cloud Function when a duel becomes finished (expired duels move nothing).
     match /duels/{duelId} {
       function isRegistered() {
         return request.auth != null && request.auth.token.get('email', null) is string;

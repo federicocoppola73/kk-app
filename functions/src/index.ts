@@ -1,7 +1,9 @@
 import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { logger } from 'firebase-functions/v2';
+import { applyDuelXp, planDuelXp, type DuelDoc } from './duels';
 import { levelFromXp } from './level';
 import { lastFinishedPeriods, prizesFor, topThree, TIME_ZONE } from './periods';
 
@@ -53,4 +55,48 @@ export const payTournamentPrizes = onSchedule({ schedule: '5 0 * * 1', timeZone:
   const { weekId, weekendId } = lastFinishedPeriods(new Date());
   await payPrizes(weekendId);
   await payPrizes(weekId);
+});
+
+/**
+ * Sposta la posta di un duello concluso: il vincitore guadagna la posta, il perdente la perde (minimo 0 XP),
+ * il pareggio non cambia nulla. I duelli scaduti non vengono mai conclusi, quindi non muovono XP.
+ * Sicura da rilanciare: il duello viene segnato con xpSettled nella stessa transazione.
+ */
+export async function settleDuel(duelId: string): Promise<void> {
+  const duelRef = db.collection('duels').doc(duelId);
+  await db.runTransaction(async (tx) => {
+    const duelSnap = await tx.get(duelRef);
+    const duel = duelSnap.data() as DuelDoc | undefined;
+    if (!duel || duel.xpSettled) return;
+    const plan = planDuelXp(duel);
+    if (plan === 'no-transfer') {
+      if (duel.status === 'finished') tx.update(duelRef, { xpSettled: true, xpDelta: null, xpSettledAt: FieldValue.serverTimestamp() });
+      return;
+    }
+    const winnerRef = db.collection('users').doc(plan.winnerUid);
+    const loserRef = db.collection('users').doc(plan.loserUid);
+    const [winnerSnap, loserSnap] = await Promise.all([tx.get(winnerRef), tx.get(loserRef)]);
+    const xpOf = (snap: FirebaseFirestore.DocumentSnapshot) => (typeof snap.data()?.xp === 'number' ? (snap.data()?.xp as number) : 0);
+    const result = applyDuelXp(winnerSnap.exists ? xpOf(winnerSnap) : 0, loserSnap.exists ? xpOf(loserSnap) : null, plan.stake);
+    if (winnerSnap.exists) {
+      const level = levelFromXp(result.winnerXp);
+      tx.update(winnerRef, { xp: result.winnerXp, level, updatedAt: FieldValue.serverTimestamp() });
+      tx.set(db.collection('leaderboard').doc(plan.winnerUid), { xp: result.winnerXp, level, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    }
+    if (loserSnap.exists && result.loserXp !== null) {
+      const level = levelFromXp(result.loserXp);
+      tx.update(loserRef, { xp: result.loserXp, level, updatedAt: FieldValue.serverTimestamp() });
+      tx.set(db.collection('leaderboard').doc(plan.loserUid), { xp: result.loserXp, level, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    }
+    tx.update(duelRef, { xpSettled: true, xpDelta: { winner: plan.stake, loser: -result.lost }, xpSettledAt: FieldValue.serverTimestamp() });
+  });
+  logger.info('Duello regolato', { duelId });
+}
+
+/** Parte quando un duello passa a "concluso" (il database è a Milano, europe-west8: la funzione deve stare nella stessa regione). */
+export const settleDuelXp = onDocumentUpdated({ document: 'duels/{duelId}', region: 'europe-west8' }, async (event) => {
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
+  if (!before || !after || before.status === 'finished' || after.status !== 'finished') return;
+  await settleDuel(event.params.duelId);
 });

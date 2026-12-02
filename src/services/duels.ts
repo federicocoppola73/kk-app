@@ -5,7 +5,7 @@ import { normalizeNickname } from './userProfile';
 import type { QuizMode } from '../data/challenges';
 
 /**
- * Head-to-head duels (phase 1: the XP stake is stored but not moved yet - a server step will do it).
+ * Head-to-head duels (the XP stake is moved by the settleDuelXp Cloud Function when the duel is finished).
  *
  * duels/{code}: the document ID is an 8-character code that can be shared with a friend.
  *  - The challenger plays the round first; the duel document is created only when that round is finished,
@@ -20,8 +20,8 @@ export const DUEL_ROUND_HOURS = 24;
 export const DUELS_PER_PAIR_PER_DAY = 3;
 /** Extra time after the deadline to finish a round that was already started. */
 const DUEL_GRACE_MS = 30 * 60 * 1000;
-/** Turned on together with the server step that actually moves the XP. */
-export const DUEL_XP_ENABLED = false;
+/** The XP stake is moved on the server (functions/src/index.ts, settleDuelXp): deploy the functions before releasing the app. */
+export const DUEL_XP_ENABLED = true;
 
 export type DuelPool = 'user' | 'random' | 'code';
 export type DuelStatus = 'open' | 'pending' | 'finished';

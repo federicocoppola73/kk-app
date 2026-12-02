@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { applyDuelXp, planDuelXp } from './duels';
 import { levelFromXp } from './level';
 import { lastFinishedPeriods, prizesFor, topThree } from './periods';
 
@@ -27,4 +28,16 @@ assert.equal(topThree([{ uid: 'z', score: 0, updatedMs: 0 }]).length, 0);
 assert.deepEqual(prizesFor('weekend_2026-12-05'), [100, 50, 20]);
 assert.deepEqual(prizesFor('week_2026-11-30'), [250, 125, 50]);
 assert.deepEqual(topThree([{ uid: 'a', score: 9, updatedMs: 1 }, { uid: 'b', score: 8, updatedMs: 1 }], prizesFor('week_2026-11-30')).map((t) => t.xp), [250, 125]);
+// Duelli: vince chi ha il risultato migliore, in pareggio nessun trasferimento.
+const base = { status: 'finished', stake: 30, challengerUid: 'a', opponentUid: 'b' };
+assert.deepEqual(planDuelXp({ ...base, winner: 'challenger' }), { winnerUid: 'a', loserUid: 'b', stake: 30 });
+assert.deepEqual(planDuelXp({ ...base, winner: 'opponent' }), { winnerUid: 'b', loserUid: 'a', stake: 30 });
+assert.equal(planDuelXp({ ...base, winner: 'draw' }), 'no-transfer');
+assert.equal(planDuelXp({ ...base, status: 'pending', winner: 'challenger' }), 'no-transfer');
+assert.equal(planDuelXp({ ...base, stake: 99, winner: 'challenger' }), 'no-transfer');
+assert.equal(planDuelXp({ ...base, opponentUid: 'a', winner: 'challenger' }), 'no-transfer');
+// Il perdente non scende sotto zero, il vincitore prende l'intera posta.
+assert.deepEqual(applyDuelXp(100, 200, 30), { winnerXp: 130, loserXp: 170, lost: 30 });
+assert.deepEqual(applyDuelXp(100, 10, 30), { winnerXp: 130, loserXp: 0, lost: 10 });
+assert.deepEqual(applyDuelXp(0, null, 50), { winnerXp: 50, loserXp: null, lost: 0 });
 console.log('selftest ok');
