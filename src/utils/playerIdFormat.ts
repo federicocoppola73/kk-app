@@ -39,6 +39,8 @@ export const PLAYER_ID_MIN_LINKS = 45;
 export const PLAYER_ID_MIN_POOL = 100;
 /** Un ultimo periodo senza fine conta come "ancora in attivita'" solo se e' iniziato da non piu' di tanti anni. */
 const ACTIVE_MAX_AGE = 6;
+/** Wikidata include il settore giovanile: la carriera "vera" si conta dai 16 anni. */
+const SENIOR_AGE = 16;
 
 /** Null se mancano dati indispensabili o se non si sa se il giocatore e' ancora in attivita'. */
 export function toPlayerIdItem(player: FootballPlayer, bio: PlayerBio | undefined, currentYear: number): PlayerIdItem | null {
@@ -49,13 +51,18 @@ export function toPlayerIdItem(player: FootballPlayer, bio: PlayerBio | undefine
   if (lastOpenFrom !== null && lastOpenFrom < currentYear - ACTIVE_MAX_AGE) return null;
   const known = player.stints.filter((s) => s.to != null).map((s) => s.to as number);
   const activeTo = lastOpenFrom !== null ? null : Math.max(...known);
-  const clubs = new Set(player.stints.map((s) => s.clubId)).size;
-  if (clubs < 2) return null;
-  const countries = new Set(player.stints.map((s) => s.country).filter(Boolean)).size;
+  const seniorFrom = player.birthYear + SENIOR_AGE;
+  // I periodi finiti prima dei 16 anni sono settore giovanile: non contano ne' come club ne' come inizio carriera.
+  const senior = player.stints.filter((s) => s.to == null || s.to > seniorFrom);
+  const clubs = new Set(senior.map((s) => s.clubId)).size;
+  if (clubs < 1) return null;
+  const countries = new Set(senior.map((s) => s.country).filter(Boolean)).size;
+  const activeFrom = Math.max(Math.min(...senior.map((s) => s.from)), seniorFrom);
+  if (activeTo !== null && activeTo < activeFrom) return null;
   return {
     id: `wd-${player.id}`, name: player.name, nationality: player.nationality, role: player.role,
-    center: (player.activeFrom + (activeTo ?? currentYear)) / 2,
-    birthYear: player.birthYear, bio, activeFrom: player.activeFrom, activeTo, clubs, countries,
+    center: (activeFrom + (activeTo ?? currentYear)) / 2,
+    birthYear: player.birthYear, bio, activeFrom, activeTo, clubs, countries,
   };
 }
 
@@ -128,7 +135,8 @@ export function playerIdClues(item: PlayerIdItem, locale: SupportedLocale, curre
     FOOT_NAMES[bio.foot]?.[locale],
   ].filter(Boolean).join(' · ');
   const awards = bio.awards.slice(0, MAX_AWARDS_SHOWN)
-    .map(([code, n]) => (AWARD_NAMES[code] ? `${AWARD_NAMES[code][locale]}${n > 1 ? ` ×${n}` : ''}` : null))
+    // Niente numero di volte: i conteggi di Wikidata sono incompleti (a Messi darebbero 2 Palloni d'Oro invece di 8).
+    .map(([code]) => AWARD_NAMES[code]?.[locale] ?? null)
     .filter(Boolean);
   return [
     { key: 'nationality', value: COUNTRY_NAMES[item.nationality][locale] },

@@ -25,6 +25,10 @@ import extract  # sparql(), val(), qid()
 PLAYERS_DIR = os.path.join('generated', 'wikidata-players')
 FILES = ['giocatori-base.json', 'giocatori-esperti.json']
 HEIGHT_MIN, HEIGHT_MAX = 140, 225
+# Luoghi di nascita che su Wikidata sono un ospedale o un quartiere e non la citta': id -> [luogo EN, luogo IT, Paese]
+LUOGHI_MANUALI = {
+    'Q11571': ['Funchal', '', 'PT'],  # Cristiano Ronaldo: "Hospital Dr. Nelio Mendonca"
+}
 # Premi riconosciuti: codice -> espressione sul nome inglese del premio su Wikidata
 AWARDS = {
     'bd': re.compile(r"^(FIFA )?Ballon d.Or( \(.*\))?$", re.I),
@@ -170,6 +174,9 @@ def run(args):
             json.dump(bio, f, ensure_ascii=False, separators=(',', ':'))
         print(f'  {min(n + args.batch, len(todo))}/{len(todo)}', file=sys.stderr)
     # nel file finale restano solo i giocatori che hanno almeno il luogo di nascita
+    for i, (luogo, luogo_it, paese) in LUOGHI_MANUALI.items():
+        if i in bio:
+            bio[i][0:3] = [luogo, luogo_it, paese]
     finale = {i: v for i, v in bio.items() if i in set(ids) and v[0]}
     with open(os.path.join(cartella, 'bio.json'), 'w', encoding='utf-8') as f:
         json.dump(finale, f, ensure_ascii=False, separators=(',', ':'))
