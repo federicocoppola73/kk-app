@@ -14,7 +14,7 @@ ESCLUSI = {'Jo Nesbø', 'Boyko Borissov'}
 MIN_ANNI_ALL_INIZIO = 6  # un periodo non può iniziare prima dei 6 anni di età
 
 # Periodi che non sono club: squadra "sconosciuta" (indirizzo genid), voci di stagione, etichette non risolte (Q123)
-NON_CLUB = re.compile(r"^https?://|^(Template|Category|Wikipedia|File):|\b(men|women)'?s\s+(lacrosse|basketball|volleyball|hockey|rugby|baseball|softball|ice hockey|handball|water polo)\b|\bsquad$|\bseason\b|^\d{4}[–-]\d{2,4}\b|^Q\d+$|\b(men|women)'?s\s+soccer\b|\bcollege\s+soccer\b|\bTar\s+Heels\b|\bSchools?'?\s+(Football\s+)?Association", re.I)
+NON_CLUB = re.compile(r"^https?://|^(Template|Category|Wikipedia|File):|\b(men|women)'?s\s+(lacrosse|basketball|volleyball|hockey|rugby|baseball|softball|ice hockey|handball|water polo)\b|\bsquad$|\bReserves\s+and\s+Academy\b|\bseason\b|^\d{4}[–-]\d{2,4}\b|^Q\d+$|\b(men|women)'?s\s+soccer\b|\bcollege\s+soccer\b|\bTar\s+Heels\b|\bSchools?'?\s+(Football\s+)?Association", re.I)
 
 def non_club(c):
     return bool(NON_CLUB.search(c.get('name') or ''))

@@ -34,7 +34,7 @@ PREFISSI = re.compile(
     r"(a\.?f\.?c\.?|f\.?c\.?|s\.?c\.?|a\.?c\.?|c\.?f\.?|s\.?s\.?|a\.?s\.?|u\.?s\.?|s\.?v\.?|b\.?s\.?c\.?)\s+)", re.I)
 SUFFISSI = re.compile(
     r"(\s+((?:[A-Za-z]\.){1,4}[A-Za-z]?\.?)|\s+de\s+football|\s+(football\s+club|futebol\s+clube|f[uú]tbol\s+club|calcio|f\.?c\.?|c\.?f\.?|s\.?c\.?|a\.?c\.?|a\.?s\.?d\.?|s\.?p\.?a\.?|"
-    r"s\.?r\.?l\.?|e\.?v\.?|e\.?\s?v\.?|gmbh|1\d{3}|18\d{2}|19\d{2}|de\s+desportos|de\s+futebol|e\s+regatas|athletic\s+club))+$", re.I)
+    r"s\.?r\.?l\.?|e\.?v\.?|e\.?\s?v\.?|gmbh|1\d{3}|18\d{2}|19\d{2}|de\s+desportos|de\s+futebol|e\s+regatas|athletic\s+club|club\s+de\s+f[uú]tbol|balompi[eé]|fotboll))+$", re.I)
 
 
 # Da queste parole in poi il nome e' solo forma giuridica/descrizione ("Enna Calcio Societa Cooperativa..." -> "Enna").
