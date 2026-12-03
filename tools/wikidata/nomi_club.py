@@ -74,6 +74,18 @@ CORREZIONI = {
     'Puteolana 1902 Internapoli': 'Puteolana',
     'Podbeskidzie Bielsko-Biała': 'Podbeskidzie',
     'Kimberley de Mar del Plata': 'Kimberley',
+    'RCD Espanyol de Barcelona': 'Espanyol',
+    'Club Universidad de Chile': 'Universidad de Chile',
+    'Club Athletico Paranaense': 'Athletico Paranaense',
+    'Hokkaido Consadole Sapporo': 'Consadole Sapporo',
+    'Al Ittihad Alexandria Club': 'Al Ittihad Alexandria',
+    'ACS ARO Muscelul Câmpulung': 'Muscelul Câmpulung',
+    'Sepsi OSK Sfântu Gheorghe': 'Sepsi',
+    'CSM Ceahlăul Piatra Neamț': 'Ceahlăul',
+    'Club Deportes Antofagasta': 'Deportes Antofagasta',
+    "Centre d'Esports Sabadell": 'Sabadell',
+    'Esporte Clube Santo André': 'Santo André',
+    'Gimnástica de Torrelavega': 'Gimnástica Torrelavega',
 }
 
 def abbrevia(nome):
