@@ -54,6 +54,11 @@ CORREZIONI = {
     'San Francisco Golden Gate Gales': 'SF Golden Gate Gales', 'Racing Club de France Football': 'Racing Paris',
     'Montpellier Hérault Sport Club': 'Montpellier', 'Grêmio Esportivo Novorizontino': 'Novorizontino',
     'Club Universitario de Deportes': 'Universitario',
+    'Cafetaleros de Chiapas Premier': 'Cafetaleros de Chiapas', 'Íþróttabandalag Vestmannaeyja': 'ÍBV', 'de Futebol Estrela da Amadora': 'Estrela Amadora',
+    'UD San Sebastián de los Reyes': 'San Sebastián Reyes', 'Schiedamse Voetbal Vereniging': 'SVV Schiedam', 'Racing White Daring Molenbeek': 'RWD Molenbeek',
+    'PFC Chernomorets Burgas Sofia': 'Chernomorets Burgas', 'Internațional Curtea de Argeș': 'Curtea de Argeș', 'Crucero del Norte Mutual Club': 'Crucero del Norte',
+    'Chongqing Liangjiang Athletic': 'Chongqing Liangjiang', 'Sportul Studențesc București': 'Sportul Studențesc', 'Inverness Caledonian Thistle': 'Inverness CT',
+    'CD Universidad César Vallejo': 'César Vallejo', 'Almirante Brown de Arrecifes': 'Almirante Brown', 'Willamette Valley Firebirds': 'Willamette Valley',
 }
 
 def abbrevia(nome):
