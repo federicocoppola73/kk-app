@@ -9,7 +9,7 @@ Tiene solo club e stadi con TUTTI e 4 gli indizi:
 Scrive clubs.json, stadi.json e manifest.json (versione = hash del contenuto, sha256 per file).
 
 Club:  { i: id Wikidata, n: nome da mostrare, p: paese, v: livello (1 prima, 2 seconda divisione), g: campionato,
-         f: anno di fondazione, k: [colori in inglese], c: citta' (in italiano se c'e'), w: pagine Wikipedia, s: id stadio o "" }
+         f: anno di fondazione, k: [colori in inglese], c: citta' (inglese), ci: citta' in italiano (solo se diversa), w: pagine Wikipedia, s: id stadio o "" }
 Stadio: { i, n: nome, p: paese, v: livello, g: campionato, a: anno di apertura, k: capienza, c: citta', b: [id club] }
 """
 import argparse, datetime, hashlib, json, os, re
@@ -44,6 +44,13 @@ def citta_ok(c):
     return bool(c) and not re.fullmatch(r'Q\d+', c)
 
 
+def citta_en_it(o):
+    """(nome inglese, nome italiano o None se uguale): il nome mostrato dipende dalla lingua dell'app."""
+    en = o.get('citta') if citta_ok(o.get('citta')) else o.get('cittaIt')
+    it = o.get('cittaIt') if citta_ok(o.get('cittaIt')) else None
+    return en, (it if it and it != en else None)
+
+
 def completo_club(c):
     return bool(c.get('fondato') and c.get('colori') and c.get('campionatoNome') and citta_ok(c.get('cittaIt') or c.get('citta')))
 
@@ -58,7 +65,7 @@ def costruisci(dati, colori):
     for c in dati['club']:
         if c['id'] in ESCLUDI:
             continue
-        if not c['colori'] and c['id'] in colori:
+        if c['id'] in colori:  # i colori scritti a mano hanno sempre la precedenza: quelli di Wikidata includono trasferte e storia
             c = dict(c, colori=colori[c['id']])
         if not completo_club(c):
             continue
@@ -66,7 +73,9 @@ def costruisci(dati, colori):
         if re.fullmatch(r'Q\d+', nome or ''):
             continue
         club_ok[c['id']] = {'i': c['id'], 'n': nome, 'p': c['paese'], 'v': c['livello'], 'g': c['campionatoNome'], 'f': c['fondato'],
-                            'k': colori_puliti(c['colori']), 'c': c.get('cittaIt') or c['citta'], 'w': c['links'], 's': c.get('stadioId') or ''}
+                            'k': colori_puliti(c['colori']), 'c': citta_en_it(c)[0], 'w': c['links'], 's': c.get('stadioId') or ''}
+        if citta_en_it(c)[1]:
+            club_ok[c['id']]['ci'] = citta_en_it(c)[1]
     # doppioni di nome nello stesso Paese: si tiene il piu' noto
     per_nome = {}
     for c in sorted(club_ok.values(), key=lambda x: -x['w']):
@@ -80,12 +89,14 @@ def costruisci(dati, colori):
         ospiti = [i for i in s['club'] if i in ids]
         if not ospiti:
             continue
-        chiave = (s['nome'].lower(), s.get('cittaIt') or s['citta'])
+        chiave = (s['nome'].lower(), citta_en_it(s)[0])
         if chiave in visti:
             continue
         visti.add(chiave)
         stadi.append({'i': s['id'], 'n': s['nome'], 'p': s['paese'], 'v': s['livello'], 'g': s['campionatoNome'], 'a': s['aperto'],
-                      'k': s['capienza'], 'c': s.get('cittaIt') or s['citta'], 'b': ospiti})
+                      'k': s['capienza'], 'c': citta_en_it(s)[0], 'b': ospiti})
+        if citta_en_it(s)[1]:
+            stadi[-1]['ci'] = citta_en_it(s)[1]
     stadi.sort(key=lambda x: (x['p'], x['v'] or 9, x['n']))
     return club, stadi
 

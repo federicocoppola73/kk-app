@@ -36,6 +36,15 @@
 "green",
 "yellow"
 ],
+"Q10319": [
+"purple",
+"white"
+],
+"Q10333": [
+"white",
+"orange",
+"black"
+],
 "Q10407": [
 "red",
 "white"
@@ -102,6 +111,9 @@
 "blue",
 "white"
 ],
+"Q1128631": [
+"white"
+],
 "Q1132418": [
 "blue",
 "white"
@@ -150,6 +162,10 @@
 "sky blue",
 "navy blue"
 ],
+"Q13391": [
+"yellow",
+"red"
+],
 "Q1346314": [
 "green",
 "white"
@@ -178,6 +194,10 @@
 "yellow",
 "black"
 ],
+"Q1422": [
+"black",
+"white"
+],
 "Q1423118": [
 "yellow",
 "red"
@@ -185,6 +205,12 @@
 "Q14551982": [
 "black",
 "white"
+],
+"Q1457": [
+"blue",
+"white",
+"red",
+"black"
 ],
 "Q1480985": [
 "yellow",
@@ -206,6 +232,10 @@
 "blue",
 "white"
 ],
+"Q1543": [
+"red",
+"black"
+],
 "Q1543501": [
 "green",
 "white"
@@ -223,6 +253,10 @@
 "blue",
 "white",
 "red"
+],
+"Q15786": [
+"red",
+"black"
 ],
 "Q15789": [
 "red",
@@ -248,6 +282,10 @@
 "black",
 "blue"
 ],
+"Q16844931": [
+"pink",
+"black"
+],
 "Q17479": [
 "red",
 "black"
@@ -268,7 +306,20 @@
 "red",
 "white"
 ],
+"Q18529": [
+"red",
+"white"
+],
+"Q18656": [
+"red",
+"white",
+"black"
+],
 "Q187326": [
+"red",
+"white"
+],
+"Q18739": [
 "red",
 "white"
 ],
@@ -284,6 +335,10 @@
 "blue",
 "red",
 "white"
+],
+"Q1893": [
+"red",
+"blue"
 ],
 "Q190526": [
 "yellow",
@@ -305,6 +360,18 @@
 "orange",
 "black"
 ],
+"Q19446": [
+"blue",
+"white"
+],
+"Q19451": [
+"white",
+"blue"
+],
+"Q19456": [
+"red",
+"white"
+],
 "Q19509": [
 "red",
 "black"
@@ -317,12 +384,20 @@
 "red",
 "white"
 ],
+"Q19518": [
+"purple",
+"white"
+],
 "Q19597": [
 "blue",
 "white"
 ],
 "Q19603": [
 "red",
+"white"
+],
+"Q19604": [
+"blue",
 "white"
 ],
 "Q196160": [
@@ -497,6 +572,10 @@
 "yellow",
 "blue"
 ],
+"Q2609": [
+"sky blue",
+"white"
+],
 "Q268776": [
 "blue",
 "white"
@@ -508,6 +587,10 @@
 "Q270051": [
 "red",
 "white"
+],
+"Q2714": [
+"yellow",
+"black"
 ],
 "Q272712": [
 "green",
@@ -568,6 +651,10 @@
 "black",
 "green",
 "white"
+],
+"Q318307": [
+"blue",
+"yellow"
 ],
 "Q318348": [
 "red",
@@ -681,6 +768,11 @@
 "blue",
 "white"
 ],
+"Q483020": [
+"blue",
+"red",
+"white"
+],
 "Q498473": [
 "red",
 "white"
@@ -789,12 +881,20 @@
 "yellow",
 "blue"
 ],
+"Q652516": [
+"yellow",
+"red"
+],
 "Q653119": [
 "red",
 "black"
 ],
 "Q659212": [
 "green",
+"white"
+],
+"Q6630": [
+"black",
 "white"
 ],
 "Q6641": [
@@ -816,6 +916,10 @@
 "Q689874": [
 "navy blue",
 "sky blue"
+],
+"Q692691": [
+"black",
+"white"
 ],
 "Q702455": [
 "white",
@@ -911,6 +1015,10 @@
 "green",
 "white"
 ],
+"Q845137": [
+"black",
+"white"
+],
 "Q845859": [
 "blue"
 ],
@@ -944,6 +1052,13 @@
 "Q867921": [
 "yellow",
 "black"
+],
+"Q8682": [
+"white"
+],
+"Q8701": [
+"red",
+"white"
 ],
 "Q870182": [
 "red",
