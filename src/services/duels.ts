@@ -1,3 +1,4 @@
+import { DUEL_ROUND_SIZE } from '../utils/duelRound';
 import { collection, doc, getDoc, getDocs, limit, onSnapshot, query, runTransaction, serverTimestamp, setDoc, Timestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { todayKey } from './dailyChallenge';
@@ -41,6 +42,8 @@ export type Duel = {
   mode: QuizMode;
   stake: number;
   seed: string;
+  /** Domande esatte del round (vedi utils/duelRound): presente solo se lo sfidante ha giocato con i giocatori scaricati. */
+  round: string[] | null;
   challengerResult: DuelResult;
   opponentResult: DuelResult | null;
   opponentStarted: boolean;
@@ -55,8 +58,8 @@ export type DuelOpponentChoice = { type: 'user'; uid: string; nickname: string }
 
 /** What a quiz screen needs to play a duel round. */
 export type DuelRun =
-  | { role: 'create'; id: string; seed: string; mode: QuizMode; stake: number; opponent: DuelOpponentChoice }
-  | { role: 'respond'; id: string; seed: string; mode: QuizMode };
+  | { role: 'create'; id: string; seed: string; mode: QuizMode; stake: number; opponent: DuelOpponentChoice; /** Compilato dalla schermata del quiz quando usa i giocatori scaricati. */ round?: string[] | null }
+  | { role: 'respond'; id: string; seed: string; mode: QuizMode; round?: string[] | null };
 
 export type DuelSettled =
   | { kind: 'created'; code: string; pool: DuelPool; opponentNick: string | null }
@@ -108,6 +111,7 @@ function readDuel(id: string, data: Record<string, any>): Duel | null {
     mode: data.mode as QuizMode,
     stake: typeof data.stake === 'number' ? data.stake : 20,
     seed: data.seed,
+    round: Array.isArray(data.round) && data.round.length === DUEL_ROUND_SIZE && data.round.every((x: unknown) => typeof x === 'string') ? data.round : null,
     challengerResult,
     opponentResult: readResult(data.opponentResult),
     opponentStarted: data.opponentStartedAt != null,
@@ -230,6 +234,7 @@ export async function createDuel(run: Extract<DuelRun, { role: 'create' }>, me: 
     mode: run.mode,
     stake: run.stake,
     seed: run.seed,
+    ...(run.round && run.round.length === DUEL_ROUND_SIZE ? { round: run.round } : {}),
     challengerResult: { correct: result.correct, points: result.points },
     opponentResult: null,
     opponentStartedAt: null,
@@ -242,13 +247,13 @@ export async function createDuel(run: Extract<DuelRun, { role: 'create' }>, me: 
   return { kind: 'created', code: run.id, pool, opponentNick };
 }
 
-export type StartDuelError = 'not-found' | 'finished' | 'expired' | 'own' | 'not-yours' | 'pair-limit' | 'already-started';
+export type StartDuelError = 'data-missing' | 'not-found' | 'finished' | 'expired' | 'own' | 'not-yours' | 'pair-limit' | 'already-started';
 
 /**
  * The opponent opens the round: claims an open duel if needed and marks it started.
  * Returns the duel to play, or the reason why it cannot be played.
  */
-export async function startDuelAsOpponent(code: string, me: MyIdentity, myDuels: Duel[]): Promise<{ duel: Duel } | { error: StartDuelError }> {
+export async function startDuelAsOpponent(code: string, me: MyIdentity, myDuels: Duel[], canPlay?: (duel: Duel) => boolean): Promise<{ duel: Duel } | { error: StartDuelError }> {
   const ref = doc(db, 'duels', normalizeDuelCode(code));
   return runTransaction(db, async (transaction) => {
     const snapshot = await transaction.get(ref);
@@ -260,6 +265,8 @@ export async function startDuelAsOpponent(code: string, me: MyIdentity, myDuels:
     if (duel.opponentUid && duel.opponentUid !== me.uid) return { error: 'not-yours' as const };
     if (duel.opponentStarted) return { error: 'already-started' as const };
     if (Date.now() > duel.expiresAt) return { error: 'expired' as const };
+    // Prima di segnare il round come iniziato: se mancano i giocatori del round non si perde il duello.
+    if (canPlay && !canPlay(duel)) return { error: 'data-missing' as const };
     if (!duel.opponentUid && duelsTodayWith(myDuels, duel.challengerUid) >= DUELS_PER_PAIR_PER_DAY) return { error: 'pair-limit' as const };
     transaction.update(ref, {
       opponentUid: me.uid,

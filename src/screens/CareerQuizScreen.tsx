@@ -16,7 +16,8 @@ import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
 import { careerPlayers } from '../data/careerPaths';
 import { coachPaths } from '../data/coachPaths';
-import { getFootballData } from '../services/footballData';
+import { findPathEntry, getFootballData } from '../services/footballData';
+import { decodeRound, encodeRound } from '../utils/duelRound';
 import { selectPlayers, toPathEntry } from '../utils/footballFormat';
 
 const ROUND_LENGTH = 10;
@@ -75,13 +76,27 @@ function createRound(pool: PathEntry[]): Question[] {
 
 export default function CareerQuizScreen({ locale, onBack, daily = null, duel = null, variant = 'player' }: Props) {
   const isCoach = variant === 'coach';
-  // I duelli usano ancora il gruppo fisso: i due giocatori devono avere le stesse domande, quindi gli stessi dati.
   // Si sceglie una volta sola all'apertura: filtrare migliaia di giocatori a ogni aggiornamento dello schermo sarebbe inutile.
-  const [pool] = useState<PathEntry[]>(() => (isCoach ? coachPaths : (!duel && downloadedPlayers()) || careerPlayers));
+  // Duello: chi lo crea gioca con i giocatori scaricati (se li ha) e salva le domande esatte nel duello; chi risponde le ricostruisce.
+  // Un duello senza domande salvate (vecchio o creato senza dati) si gioca con il gruppo fisso e il seme, come prima.
+  const [pool] = useState<PathEntry[]>(() => {
+    if (isCoach) return coachPaths;
+    if (duel?.role === 'respond' && !duel.round) return careerPlayers;
+    return downloadedPlayers() || careerPlayers;
+  });
   const coachText = COACH_TEXT[locale];
   const challenge = useChallengeRound(daily, locale, duel);
   const t = translations[locale];
-  const [questions, setQuestions] = useState<Question[]>(() => (duel ? withSeed(duel.seed, () => createRound(pool)) : createRound(pool)));
+  const [questions, setQuestions] = useState<Question[]>(() => {
+    if (duel?.role === 'respond' && duel.round) {
+      const fromRound = decodeRound(duel.round, findPathEntry);
+      if (fromRound) return fromRound;
+    }
+    const round = duel ? withSeed(duel.seed, () => createRound(pool)) : createRound(pool);
+    // Chi crea il duello con i giocatori scaricati lo registra con le domande esatte (si legge quando il duello viene inviato).
+    if (duel?.role === 'create' && round.every((q) => q.player.id.startsWith('wd-'))) duel.round = encodeRound(round);
+    return round;
+  });
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [hiddenOptionIds, setHiddenOptionIds] = useState<string[]>([]);

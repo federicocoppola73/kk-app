@@ -430,7 +430,7 @@ service cloud.firestore {
       function validNewDuel() {
         let d = request.resource.data;
         let me = request.auth.uid;
-        return d.keys().hasOnly(['challengerUid', 'challengerNick', 'challengerCountry', 'opponentUid', 'opponentNick', 'participants', 'pool', 'status', 'mode', 'stake', 'seed', 'challengerResult', 'opponentResult', 'opponentStartedAt', 'winner', 'pairKey', 'dayKey', 'createdAt', 'expiresAt'])
+        return d.keys().hasOnly(['challengerUid', 'challengerNick', 'challengerCountry', 'opponentUid', 'opponentNick', 'participants', 'pool', 'status', 'mode', 'stake', 'seed', 'round', 'challengerResult', 'opponentResult', 'opponentStartedAt', 'winner', 'pairKey', 'dayKey', 'createdAt', 'expiresAt'])
           && d.keys().hasAll(['challengerUid', 'challengerNick', 'challengerCountry', 'opponentUid', 'opponentNick', 'participants', 'pool', 'status', 'mode', 'stake', 'seed', 'challengerResult', 'opponentResult', 'opponentStartedAt', 'winner', 'pairKey', 'dayKey', 'createdAt', 'expiresAt'])
           && duelId.matches('^[A-Z2-9]{8}$')
           && d.challengerUid == me
@@ -439,6 +439,7 @@ service cloud.firestore {
           && d.mode in ['player', 'club', 'stadium', 'career', 'coach']
           && d.stake in [20, 30, 40, 50]
           && d.seed is string && d.seed.size() == 12
+          && (!('round' in d) || (d.round is list && d.round.size() == 70))
           && d.pool in ['user', 'random', 'code']
           && validDuelResult(d.challengerResult) && !('forfeit' in d.challengerResult)
           && d.opponentResult == null && d.opponentStartedAt == null && d.winner == null

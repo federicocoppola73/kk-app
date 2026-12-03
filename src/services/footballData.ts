@@ -12,7 +12,7 @@
  */
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Crypto from 'expo-crypto';
-import { expandPlayers, type ClubTable, type CompactPlayer, type FootballPlayer } from '../utils/footballFormat';
+import { expandPlayers, toPathEntry, type ClubTable, type CompactPlayer, type FootballPlayer, type PathEntry } from '../utils/footballFormat';
 
 /** Da cambiare in .../kk-data/main/... quando il ramo dati-wikidata sara' unito a main. */
 export const FOOTBALL_DATA_BASE_URL = 'https://raw.githubusercontent.com/federicocoppola73/kk-data/dati-wikidata/generated/wikidata-players/';
@@ -25,7 +25,7 @@ export type FootballManifest = {
   versione: string; creato: string; fonte: string;
   giocatori: { base: number; esperti: number }; club: number; file: ManifestFile[];
 };
-export type FootballData = { version: string; source: string; players: FootballPlayer[] };
+export type FootballData = { version: string; source: string; players: FootballPlayer[]; byId: Map<string, FootballPlayer> };
 export type SyncResult = 'aggiornato' | 'gia-aggiornato' | 'offline' | 'errore';
 
 let cache: FootballData | null = null;
@@ -122,7 +122,7 @@ async function doLoad(): Promise<FootballData | null> {
   if (!manifest || !clubs || !base) return null;
   const experts = (await readJson<CompactPlayer[]>('giocatori-esperti.json')) ?? [];
   const players = expandPlayers([...base, ...experts], clubs, new Date().getFullYear());
-  cache = { version: manifest.versione, source: manifest.fonte, players };
+  cache = { version: manifest.versione, source: manifest.fonte, players, byId: new Map(players.map((p) => [p.id, p])) };
   return cache;
 }
 
@@ -135,6 +135,12 @@ export function loadFootballData(): Promise<FootballData | null> {
 /** Dati gia' in memoria, subito (nessuna attesa). Null se non ancora scaricati o caricati. */
 export function getFootballData(): FootballData | null {
   return cache;
+}
+
+/** Un giocatore del database nel formato del quiz Career Path, dal suo codice (`wd-Q615`). Undefined se non c'e'. */
+export function findPathEntry(id: string): PathEntry | undefined {
+  const player = id.startsWith('wd-') ? cache?.byId.get(id.slice(3)) : undefined;
+  return player ? toPathEntry(player) : undefined;
 }
 
 /** All'avvio dell'app: aggiorna se serve e poi carica in memoria. Non blocca l'interfaccia. */
