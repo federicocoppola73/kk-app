@@ -202,5 +202,191 @@
   "paese": "MX",
   "nome": "Ascenso MX",
   "livello": 2
+ },
+ {
+  "qid": "Q182165",
+  "paese": "RU",
+  "nome": "Premier League",
+  "livello": 1
+ },
+ {
+  "qid": "Q206073",
+  "paese": "UA",
+  "nome": "Premier League",
+  "livello": 1
+ },
+ {
+  "qid": "Q44763",
+  "paese": "PL",
+  "nome": "Ekstraklasa",
+  "livello": 1
+ },
+ {
+  "qid": "Q217016",
+  "paese": "CZ",
+  "nome": "First League",
+  "livello": 1
+ },
+ {
+  "qid": "Q235114",
+  "paese": "GR",
+  "nome": "Super League",
+  "livello": 1
+ },
+ {
+  "qid": "Q204752",
+  "paese": "DK",
+  "nome": "Superliga",
+  "livello": 1
+ },
+ {
+  "qid": "Q202243",
+  "paese": "SE",
+  "nome": "Allsvenskan",
+  "livello": 1
+ },
+ {
+  "qid": "Q201671",
+  "paese": "NO",
+  "nome": "Eliteserien",
+  "livello": 1
+ },
+ {
+  "qid": "Q162604",
+  "paese": "HR",
+  "nome": "HNL",
+  "livello": 1
+ },
+ {
+  "qid": "Q235307",
+  "paese": "RS",
+  "nome": "SuperLiga",
+  "livello": 1
+ },
+ {
+  "qid": "Q237753",
+  "paese": "RO",
+  "nome": "Liga I",
+  "livello": 1
+ },
+ {
+  "qid": "Q276085",
+  "paese": "HU",
+  "nome": "NB I",
+  "livello": 1
+ },
+ {
+  "qid": "Q831202",
+  "paese": "IE",
+  "nome": "Premier Division",
+  "livello": 1
+ },
+ {
+  "qid": "Q12837728",
+  "paese": "BG",
+  "nome": "First League",
+  "livello": 1
+ },
+ {
+  "qid": "Q238113",
+  "paese": "SK",
+  "nome": "First League",
+  "livello": 1
+ },
+ {
+  "qid": "Q220875",
+  "paese": "FI",
+  "nome": "Veikkausliiga",
+  "livello": 1
+ },
+ {
+  "qid": "Q276445",
+  "paese": "JP",
+  "nome": "J1 League",
+  "livello": 1
+ },
+ {
+  "qid": "Q2386334",
+  "paese": "KR",
+  "nome": "K League 1",
+  "livello": 1
+ },
+ {
+  "qid": "Q219586",
+  "paese": "AU",
+  "nome": "A-League",
+  "livello": 1
+ },
+ {
+  "qid": "Q255633",
+  "paese": "SA",
+  "nome": "Pro League",
+  "livello": 1
+ },
+ {
+  "qid": "Q680619",
+  "paese": "EG",
+  "nome": "Premier League",
+  "livello": 1
+ },
+ {
+  "qid": "Q570246",
+  "paese": "MA",
+  "nome": "Botola Pro",
+  "livello": 1
+ },
+ {
+  "qid": "Q1033349",
+  "paese": "CO",
+  "nome": "Primera A",
+  "livello": 1
+ },
+ {
+  "qid": "Q606832",
+  "paese": "CL",
+  "nome": "Primera División",
+  "livello": 1
+ },
+ {
+  "qid": "Q287453",
+  "paese": "UY",
+  "nome": "Primera División",
+  "livello": 1
+ },
+ {
+  "qid": "Q954911",
+  "paese": "PY",
+  "nome": "Primera División",
+  "livello": 1
+ },
+ {
+  "qid": "Q2289847",
+  "paese": "EC",
+  "nome": "Serie A",
+  "livello": 1
+ },
+ {
+  "qid": "Q606652",
+  "paese": "PE",
+  "nome": "Primera División",
+  "livello": 1
+ },
+ {
+  "qid": "Q25000566",
+  "paese": "CA",
+  "nome": "Premier League",
+  "livello": 1
+ },
+ {
+  "qid": "Q209318",
+  "paese": "CN",
+  "nome": "Super League",
+  "livello": 1
+ },
+ {
+  "qid": "Q477309",
+  "paese": "IL",
+  "nome": "Premier League",
+  "livello": 1
  }
 ]
