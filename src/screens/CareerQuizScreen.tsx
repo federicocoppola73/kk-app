@@ -61,8 +61,8 @@ function downloadedPool(coach: boolean): PathEntry[] | null {
   const data = coach ? getCoachData() : getFootballData();
   if (!data) return null;
   const prefix = coach ? COACH_ID_PREFIX : PLAYER_ID_PREFIX;
-  // Gli allenatori hanno meno pagine Wikipedia dei giocatori: soglia piu' bassa.
-  const pool = selectPlayers(data.players, { minLinks: coach ? 25 : 40, minClubs: 3 }).map((p) => toPathEntry(p, prefix));
+  // Gli allenatori hanno meno pagine Wikipedia dei giocatori: soglia piu' bassa. Le soglie sono basse perche' i giri sono misti (vedi fameMix): i meno noti sono solo una parte di ogni giro.
+  const pool = selectPlayers(data.players, { minLinks: coach ? 15 : 35, minClubs: 3 }).map((p) => toPathEntry(p, prefix));
   return pool.length >= 100 ? pool : null;
 }
 

@@ -37,7 +37,7 @@ export type PlayerIdItem = {
 };
 
 /** Lingue minime della pagina Wikipedia per entrare nel quiz: tiene i giocatori che un appassionato puo' conoscere. */
-export const PLAYER_ID_MIN_LINKS = 45;
+export const PLAYER_ID_MIN_LINKS = 40;
 export const PLAYER_ID_MIN_POOL = 100;
 /** Un ultimo periodo senza fine conta come "ancora in attivita'" solo se e' iniziato da non piu' di tanti anni. */
 const ACTIVE_MAX_AGE = 6;
