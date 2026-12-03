@@ -3,7 +3,7 @@
  * (vedi `pickFresh`). Se la memoria del telefono non risponde non succede nulla: si pesca a caso come prima.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { markSeenIds, pickFresh } from '../utils/freshPick';
+import { markSeenIds, pickFresh, pickMixed } from '../utils/freshPick';
 
 export type SeenMode = 'player' | 'career' | 'coach' | 'club' | 'stadium';
 const MODES: SeenMode[] = ['player', 'career', 'coach', 'club', 'stadium'];
@@ -39,10 +39,13 @@ export function markSeen(mode: SeenMode, ids: string[]): void {
   persist(mode);
 }
 
-/** Sceglie `count` elementi dando la precedenza ai mai visti e li segna come visti. */
-export function pickUnseen<T extends { id: string }>(mode: SeenMode, pool: T[], count: number, shuffle: <U>(items: U[]) => U[]): T[] {
+/** Sceglie `count` elementi dando la precedenza ai mai visti (e, con `mix`, dosando facili/medi/difficili) e li segna come visti. */
+export function pickUnseen<T extends { id: string }>(
+  mode: SeenMode, pool: T[], count: number, shuffle: <U>(items: U[]) => U[], mix?: { tierOf: (item: T) => number; shares: number[] },
+): T[] {
   void load(mode);
-  const picked = pickFresh(pool, cache[mode] ?? [], count, shuffle);
+  const seen = cache[mode] ?? [];
+  const picked = mix ? pickMixed(pool, seen, count, shuffle, mix.tierOf, mix.shares) : pickFresh(pool, seen, count, shuffle);
   markSeen(mode, picked.map((item) => item.id));
   return picked;
 }

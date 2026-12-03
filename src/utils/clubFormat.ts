@@ -9,7 +9,7 @@ export type CompactClub = {
   i: string; n: string; p: string; v: number | null; g: string; f: number; k: string[]; c: string; ci?: string; w: number; s: string;
 };
 export type CompactStadium = {
-  i: string; n: string; p: string; v: number | null; g: string; a: number; k: number; c: string; ci?: string; b: string[];
+  i: string; n: string; p: string; v: number | null; g: string; a: number; k: number; c: string; ci?: string; b: string[]; w?: number;
 };
 
 export const CLUB_ID_PREFIX = 'wk-';
@@ -27,6 +27,8 @@ export type ClubItem = {
   city: string;
   cityIt?: string;
   points: number;
+  /** Pagine Wikipedia: misura quanto il club e' noto. */
+  links?: number;
 };
 
 export type StadiumItem = {
@@ -38,6 +40,8 @@ export type StadiumItem = {
   capacity: number;
   city: string;
   cityIt?: string;
+  /** Pagine Wikipedia del club piu' noto che ci gioca: misura quanto lo stadio e' noto. */
+  fame?: number;
   /** Solo gruppo fisso: testo gia' scritto ("circa 90.000 posti"). */
   capacityText?: { en: string; it: string };
 };
@@ -47,16 +51,27 @@ export function clubPoints(links: number): number {
   return links >= 80 ? 100 : links >= 55 ? 150 : links >= 40 ? 200 : 250;
 }
 
+/** Fascia di difficolta' da quanto e' noto (pagine Wikipedia): 0 facile (noto), 1 media, 2 difficile. Senza dato: media. */
+export function fameTier(links: number | undefined): 0 | 1 | 2 {
+  if (links === undefined) return 1;
+  return links >= 55 ? 0 : links >= 38 ? 1 : 2;
+}
+/** Quanta parte di un giro viene da ogni fascia (facili, medi, difficili). Gli stadi sono piu' duri, quindi piu' facili. */
+export const CLUB_MIX = [0.5, 0.3, 0.2];
+export const STADIUM_MIX = [0.6, 0.3, 0.1];
+/** Moltiplicatore dei punti di uno stadio: piu' e' raro, piu' vale. */
+export const STADIUM_TIER_POINTS = [1, 1.2, 1.4];
+
 export function expandClubs(list: CompactClub[]): ClubItem[] {
   return list.map((c) => ({
     id: CLUB_ID_PREFIX + c.i, name: c.n, country: c.p, league: c.g, founded: c.f, colors: c.k,
-    city: c.c, cityIt: c.ci, points: clubPoints(c.w),
+    city: c.c, cityIt: c.ci, points: clubPoints(c.w), links: c.w,
   }));
 }
 
 export function expandStadiums(list: CompactStadium[]): StadiumItem[] {
   return list.map((s) => ({
-    id: STADIUM_ID_PREFIX + s.i, name: s.n, country: s.p, league: s.g, opened: s.a, capacity: s.k, city: s.c, cityIt: s.ci,
+    id: STADIUM_ID_PREFIX + s.i, name: s.n, country: s.p, league: s.g, opened: s.a, capacity: s.k, city: s.c, cityIt: s.ci, fame: s.w,
   }));
 }
 

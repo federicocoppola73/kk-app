@@ -10,7 +10,7 @@ Scrive clubs.json, stadi.json e manifest.json (versione = hash del contenuto, sh
 
 Club:  { i: id Wikidata, n: nome da mostrare, p: paese, v: livello (1 prima, 2 seconda divisione), g: campionato,
          f: anno di fondazione, k: [colori in inglese], c: citta' (inglese), ci: citta' in italiano (solo se diversa), w: pagine Wikipedia, s: id stadio o "" }
-Stadio: { i, n: nome, p: paese, v: livello, g: campionato, a: anno di apertura, k: capienza, c: citta', b: [id club] }
+Stadio: { i, n: nome, p: paese, v: livello, g: campionato, a: anno di apertura, k: capienza, c: citta', b: [id club], w: pagine Wikipedia del club piu' noto che ci gioca }
 """
 import argparse, datetime, hashlib, json, os, re
 
@@ -93,6 +93,7 @@ def costruisci(dati, colori):
         per_nome.setdefault((c['p'], c['n'].lower()), c)
     club = sorted(per_nome.values(), key=lambda x: (x['p'], x['v'] or 9, -x['w']))
     ids = {c['i'] for c in club}
+    fama = {c['i']: c['w'] for c in club}
     stadi, visti = [], set()
     for s in dati['stadi']:
         if not completo_stadio(s):
@@ -105,7 +106,7 @@ def costruisci(dati, colori):
             continue
         visti.add(chiave)
         stadi.append({'i': s['id'], 'n': s['nome'], 'p': s['paese'], 'v': s['livello'], 'g': s['campionatoNome'], 'a': s['aperto'],
-                      'k': s['capienza'], 'c': citta_en_it(s)[0], 'b': ospiti})
+                      'k': s['capienza'], 'c': citta_en_it(s)[0], 'b': ospiti, 'w': max(fama[i] for i in ospiti)})
         if citta_en_it(s)[1]:
             stadi[-1]['ci'] = citta_en_it(s)[1]
     stadi.sort(key=lambda x: (x['p'], x['v'] or 9, x['n']))

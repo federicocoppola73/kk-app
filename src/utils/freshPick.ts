@@ -25,3 +25,27 @@ export function markSeenIds(seen: string[], ids: string[], max = 4000): string[]
   const fresh = new Set(ids);
   return [...seen.filter((id) => !fresh.has(id)), ...ids].slice(-max);
 }
+
+/**
+ * Come `pickFresh`, ma dosando la difficolta': `tierOf` dice a che fascia appartiene un elemento (0 facile, 1 media, 2 difficile)
+ * e `shares` quanta parte del giro viene da ogni fascia (somma 1). Se una fascia non ha abbastanza elementi, si completa con le altre.
+ * L'ordine finale e' mescolato.
+ */
+export function pickMixed<T extends WithId>(
+  pool: T[], seen: string[], count: number, shuffle: <U>(items: U[]) => U[], tierOf: (item: T) => number, shares: number[],
+): T[] {
+  let done = 0;
+  let cumulative = 0;
+  const picked: T[] = [];
+  shares.forEach((share, tier) => {
+    cumulative += share;
+    const quota = Math.round(cumulative * count) - done;
+    done += quota;
+    if (quota > 0) picked.push(...pickFresh(pool.filter((item) => tierOf(item) === tier), seen, quota, shuffle));
+  });
+  if (picked.length < count) {
+    const taken = new Set(picked.map((item) => item.id));
+    picked.push(...pickFresh(pool.filter((item) => !taken.has(item.id)), seen, count - picked.length, shuffle));
+  }
+  return shuffle(picked);
+}

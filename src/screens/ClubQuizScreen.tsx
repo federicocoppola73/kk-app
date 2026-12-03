@@ -16,7 +16,7 @@ import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
 import { clubIdClubs } from '../data/clubIdClubs';
 import { getClubData, findClubItem } from '../services/clubData';
-import { CLUB_ID_PREFIX, cityName, colorsText, leagueLabel, type ClubItem } from '../utils/clubFormat';
+import { CLUB_ID_PREFIX, cityName, colorsText, leagueLabel, type ClubItem, CLUB_MIX, fameTier } from '../utils/clubFormat';
 import { decodeRound, encodeRound } from '../utils/duelRound';
 import { markSeen, pickUnseen } from '../services/seenItems';
 
@@ -58,7 +58,7 @@ function downloadedClubs(): ClubItem[] | null {
 
 function createRound(pool: ClubItem[], track: boolean): QuizQuestion[] {
   // Con i club scaricati si danno la precedenza ai mai visti (il gruppo fisso resta casuale, serve ai duelli con il solo seme).
-  return (track ? pickUnseen('club', pool, ROUND_LENGTH, shuffle) : shuffle(pool).slice(0, ROUND_LENGTH))
+  return (track ? pickUnseen('club', pool, ROUND_LENGTH, shuffle, { tierOf: (club) => fameTier(club.links), shares: CLUB_MIX }) : shuffle(pool).slice(0, ROUND_LENGTH))
     .map((club) => {
       // Risposte sbagliate credibili: prima lo stesso campionato, poi lo stesso Paese, poi gli altri. Mai due club con lo stesso nome.
       const otherClubs = pool.filter((candidate) => candidate.id !== club.id && candidate.name !== club.name);

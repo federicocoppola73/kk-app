@@ -16,7 +16,7 @@ import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
 import { stadiums } from '../data/stadiums';
 import { getClubData, findClubItem } from '../services/clubData';
-import { STADIUM_ID_PREFIX, capacityText, cityName, leagueLabel, type StadiumItem } from '../utils/clubFormat';
+import { STADIUM_ID_PREFIX, STADIUM_MIX, STADIUM_TIER_POINTS, capacityText, cityName, fameTier, leagueLabel, type StadiumItem } from '../utils/clubFormat';
 import { decodeRound, encodeRound } from '../utils/duelRound';
 import { markSeen, pickUnseen } from '../services/seenItems';
 
@@ -52,7 +52,7 @@ function downloadedStadiums(): StadiumItem[] | null {
 
 function createRound(pool: StadiumItem[], track: boolean): QuizQuestion[] {
   // Con gli stadi scaricati si danno la precedenza ai mai visti (il gruppo fisso resta casuale, serve ai duelli con il solo seme).
-  return (track ? pickUnseen('stadium', pool, ROUND_LENGTH, shuffle) : shuffle(pool).slice(0, ROUND_LENGTH)).flatMap((stadium) => {
+  return (track ? pickUnseen('stadium', pool, ROUND_LENGTH, shuffle, { tierOf: (stadium) => fameTier(stadium.fame), shares: STADIUM_MIX }) : shuffle(pool).slice(0, ROUND_LENGTH)).flatMap((stadium) => {
     const otherStadiums = pool.filter((candidate) => candidate.id !== stadium.id && candidate.name !== stadium.name);
     const sameCity = shuffle(otherStadiums.filter((candidate) => candidate.city === stadium.city && candidate.country === stadium.country));
     const sameCountry = shuffle(otherStadiums.filter((candidate) => candidate.country === stadium.country && candidate.city !== stadium.city));
@@ -143,7 +143,9 @@ export default function StadiumQuizScreen({ locale, onBack, daily = null, duel =
   const clues = useMemo(() => question ? getClues(question.stadium, t, locale) : [], [question, t, locale]);
   const isCorrect = selectedAnswer === question?.stadium.id;
   const progress = ((questionIndex + 1) / ROUND_LENGTH) * 100;
-  const potentialPoints = POINTS_BY_CLUE[Math.min(revealStage, POINTS_BY_CLUE.length - 1)];
+  // Gli stadi poco noti valgono di piu'; senza il dato (gruppo fisso, dati vecchi) i punti restano quelli base.
+  const tierMultiplier = question && question.stadium.fame !== undefined ? STADIUM_TIER_POINTS[fameTier(question.stadium.fame)] : 1;
+  const potentialPoints = Math.round(POINTS_BY_CLUE[Math.min(revealStage, POINTS_BY_CLUE.length - 1)] * tierMultiplier);
 
   useEffect(() => {
     if (countdownActive || selectedAnswer !== null || showResult || revealStage >= LAST_CLUE) return;
