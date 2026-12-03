@@ -31,6 +31,8 @@ export type PlayerIdItem = {
   center: number;
   /** Solo gruppo fisso: indizi gia' scritti (en/it). */
   fixedClues?: FixedClue[];
+  /** Pagine Wikipedia: misura quanto e' noto (serve a dosare la difficolta' dei giri). */
+  links?: number;
   birthYear?: number; bio?: PlayerBio; activeFrom?: number; activeTo?: number | null; clubs?: number; countries?: number;
 };
 
@@ -69,7 +71,7 @@ export function toPlayerIdItem(player: FootballPlayer, bio: PlayerBio | undefine
   return {
     id: `wd-${player.id}`, name: player.name, nationality: player.nationality, role: player.role,
     center: (activeFrom + (activeTo ?? currentYear)) / 2,
-    birthYear: player.birthYear, bio, activeFrom, activeTo, clubs, countries,
+    links: player.links, birthYear: player.birthYear, bio, activeFrom, activeTo, clubs, countries,
   };
 }
 

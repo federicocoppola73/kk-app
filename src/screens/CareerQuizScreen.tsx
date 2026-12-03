@@ -19,6 +19,7 @@ import { coachPaths } from '../data/coachPaths';
 import { COACH_ID_PREFIX, PLAYER_ID_PREFIX, findPathEntry, getCoachData, getFootballData } from '../services/footballData';
 import { decodeRound, encodeRound } from '../utils/duelRound';
 import { markSeen, pickUnseen, type SeenMode } from '../services/seenItems';
+import { PEOPLE_MIX, fameTierOf } from '../utils/fameMix';
 import { selectPlayers, toPathEntry } from '../utils/footballFormat';
 
 const ROUND_LENGTH = 10;
@@ -27,7 +28,7 @@ const POINTS = [200, 160, 120, 80, 40];
 
 type PathClub = { name: string; flag: string; from: number; to: number | null; loan?: boolean; national?: boolean };
 /** A player or a coach with the list of teams, in order. The field is called `player` in the questions for both. */
-type PathEntry = { id: string; name: string; clubs: PathClub[] };
+type PathEntry = { id: string; name: string; clubs: PathClub[]; links?: number; endYear?: number | null };
 type Question = { player: PathEntry; options: PathEntry[] };
 type Props = { locale: SupportedLocale; onBack: () => void; daily?: DailyTemplate | null; duel?: DuelRun | null; /** 'coach' plays Coach Path with the coaches' careers. */ variant?: 'player' | 'coach' };
 
@@ -67,7 +68,7 @@ function downloadedPool(coach: boolean): PathEntry[] | null {
 
 function createRound(pool: PathEntry[], seenMode: SeenMode | null): Question[] {
   // Con i dati scaricati si danno la precedenza ai mai visti (il gruppo fisso resta casuale, serve ai duelli con il solo seme).
-  return (seenMode ? pickUnseen(seenMode, pool, ROUND_LENGTH, shuffle) : shuffle(pool).slice(0, ROUND_LENGTH)).map((player) => {
+  return (seenMode ? pickUnseen(seenMode, pool, ROUND_LENGTH, shuffle, { tierOf: fameTierOf(pool, (entry) => entry.links, (entry) => entry.endYear), shares: PEOPLE_MIX }) : shuffle(pool).slice(0, ROUND_LENGTH)).map((player) => {
     // Due giocatori con lo stesso nome non devono comparire insieme tra le risposte.
     const candidates = pool.filter((candidate) => candidate.id !== player.id && candidate.name !== player.name)
       .map((candidate) => ({ candidate, score: similarity(player, candidate) }))

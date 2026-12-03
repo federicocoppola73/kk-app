@@ -19,6 +19,7 @@ import { findPlayerIdItem, getPlayerIdPool } from '../services/footballData';
 import { playerIdClues, type PlayerClueKey, type PlayerIdItem } from '../utils/playerIdFormat';
 import { decodeRound, encodeRound } from '../utils/duelRound';
 import { markSeen, pickUnseen } from '../services/seenItems';
+import { PEOPLE_MIX, fameTierOf } from '../utils/fameMix';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
@@ -73,7 +74,7 @@ function buildOptions(player: PlayerIdItem, pool: PlayerIdItem[]): PlayerIdItem[
 
 function createRound(pool: PlayerIdItem[], track: boolean): QuizQuestion[] {
   // Con i giocatori scaricati si danno la precedenza ai mai visti (il gruppo fisso resta casuale, serve ai duelli con il solo seme).
-  return (track ? pickUnseen('player', pool, ROUND_LENGTH, shuffle) : shuffle(pool).slice(0, ROUND_LENGTH)).map((player) => ({ player, options: buildOptions(player, pool) }));
+  return (track ? pickUnseen('player', pool, ROUND_LENGTH, shuffle, { tierOf: fameTierOf(pool, (item) => item.links, (item) => item.activeTo), shares: PEOPLE_MIX }) : shuffle(pool).slice(0, ROUND_LENGTH)).map((player) => ({ player, options: buildOptions(player, pool) }));
 }
 
 const clueLabelKeys: Record<PlayerClueKey, 'playerClueNationality' | 'playerClueBirthplace' | 'playerClueRole' | 'playerClueEra' | 'playerClueFact'> = {

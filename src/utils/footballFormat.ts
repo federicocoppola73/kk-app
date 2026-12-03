@@ -20,7 +20,7 @@ export type FootballPlayer = {
 
 /** Stesso formato usato dal quiz Career Path. */
 export type PathClub = { name: string; flag: string; from: number; to: number | null; loan?: boolean };
-export type PathEntry = { id: string; name: string; clubs: PathClub[] };
+export type PathEntry = { id: string; name: string; clubs: PathClub[]; /** Pagine Wikipedia e ultimo anno di attivita': servono a dosare la difficolta' dei giri. */ links?: number; endYear?: number | null };
 
 const DIFFICULTY: Record<string, FootballDifficulty> = { i: 'iconic', k: 'known', h: 'hard', e: 'expert' };
 const HOME_NATION_FLAG: Record<string, string> = {
@@ -87,5 +87,7 @@ export function toPathEntry(p: FootballPlayer, idPrefix = 'wd-'): PathEntry {
     id: `${idPrefix}${p.id}`,
     name: p.name,
     clubs: p.stints.map((s) => ({ name: s.club, flag: flagEmoji(s.country), from: s.from, to: s.to, ...(s.loan ? { loan: true } : {}) })),
+    links: p.links,
+    endYear: p.stints.some((s) => s.to === null) ? null : Math.max(...p.stints.map((s) => s.to as number)),
   };
 }
