@@ -14,14 +14,17 @@ import type { DuelRun } from '../services/duels';
 import type { DailyTemplate } from '../data/challengeCatalog';
 import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
-import { clubIdClubs, type ClubIdClub } from '../data/clubIdClubs';
+import { clubIdClubs } from '../data/clubIdClubs';
+import { getClubData, findClubItem } from '../services/clubData';
+import { CLUB_ID_PREFIX, cityName, colorsText, leagueLabel, type ClubItem } from '../utils/clubFormat';
+import { decodeRound, encodeRound } from '../utils/duelRound';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
 
 type QuizQuestion = {
-  club: ClubIdClub;
-  options: ClubIdClub[];
+  club: ClubItem;
+  options: ClubItem[];
 };
 
 type Props = {
@@ -40,37 +43,60 @@ function shuffle<T>(items: T[]): T[] {
   return shuffled;
 }
 
-function createRound(): QuizQuestion[] {
-  return shuffle(clubIdClubs)
+/** Il gruppo fisso (12 club), usato se i dati scaricati non ci sono ancora e per i vecchi duelli senza domande salvate. */
+const FIXED_CLUBS: ClubItem[] = clubIdClubs.map((club) => ({
+  id: club.id, name: club.displayName, country: club.country, league: club.country, founded: club.foundedYear,
+  colors: [], colorsText: { en: club.colors, it: club.colorsIt }, city: club.city, cityIt: club.cityIt, points: club.points,
+}));
+
+/** I club scaricati da Wikidata (con tutti e 4 gli indizi); null se non sono ancora disponibili. */
+function downloadedClubs(): ClubItem[] | null {
+  const data = getClubData();
+  return data && data.clubs.length >= 100 ? data.clubs : null;
+}
+
+function createRound(pool: ClubItem[]): QuizQuestion[] {
+  return shuffle(pool)
     .slice(0, ROUND_LENGTH)
     .map((club) => {
-      const otherClubs = clubIdClubs.filter((candidate) => candidate.id !== club.id);
-      const sameCity = shuffle(otherClubs.filter((candidate) => candidate.city === club.city));
-      const sameCountry = shuffle(otherClubs.filter(
-        (candidate) => candidate.country === club.country && candidate.city !== club.city,
-      ));
-      const otherCountries = shuffle(otherClubs.filter((candidate) => candidate.country !== club.country));
-      const distractors = [...sameCity, ...sameCountry, ...otherCountries].slice(0, 5);
+      // Risposte sbagliate credibili: prima lo stesso campionato, poi lo stesso Paese, poi gli altri. Mai due club con lo stesso nome.
+      const otherClubs = pool.filter((candidate) => candidate.id !== club.id && candidate.name !== club.name);
+      const sameLeague = shuffle(otherClubs.filter((candidate) => candidate.league === club.league && candidate.country === club.country));
+      const sameCountry = shuffle(otherClubs.filter((candidate) => candidate.country === club.country && candidate.league !== club.league));
+      const others = shuffle(otherClubs.filter((candidate) => candidate.country !== club.country));
+      const distractors = [...sameLeague.slice(0, 3), ...sameCountry, ...sameLeague.slice(3), ...others].slice(0, 5);
       return { club, options: shuffle([club, ...distractors]) };
     });
 }
 
-function getClues(club: ClubIdClub, t: typeof translations.en, locale: SupportedLocale): Clue[] {
-  const clues: Clue[] = [
-    { icon: '📅', label: t.clueFounded, value: String(club.foundedYear) },
-    { icon: '🎨', label: t.clueColors, value: locale === 'it' ? club.colorsIt : club.colors },
-    { icon: '🏟️', label: t.clueStadium, value: club.stadium },
+/** Gli indizi, dal piu' difficile al piu' facile: anno di fondazione, colori, campionato, citta'. */
+function getClues(club: ClubItem, t: typeof translations.en, locale: SupportedLocale): Clue[] {
+  return [
+    { icon: '📅', label: t.clueFounded, value: String(club.founded) },
+    { icon: '🎨', label: t.clueColors, value: colorsText(club, locale) },
+    { icon: '🏆', label: t.clueLeague, value: leagueLabel(club, locale) },
+    { icon: '📍', label: t.clueCity, value: cityName(club, locale) },
   ];
-  if (club.nickname?.trim()) clues.push({ icon: '🏷️', label: t.clueNickname, value: club.nickname });
-  clues.push({ icon: '📍', label: t.clueCity, value: locale === 'it' ? club.cityIt : club.city });
-  return clues;
 }
 
 export default function ClubQuizScreen({ locale, onBack, daily = null, duel = null }: Props) {
   const challenge = useChallengeRound(daily, locale, duel);
   const t = translations[locale];
 
-  const [questions, setQuestions] = useState<QuizQuestion[]>(() => (duel ? withSeed(duel.seed, createRound) : createRound()));
+  // Si sceglie una volta sola all'apertura. Duello: chi lo crea con i club scaricati salva le domande esatte nel duello,
+  // chi risponde le ricostruisce; un duello senza domande salvate si gioca con il gruppo fisso e il seme, come prima.
+  const [pool] = useState<ClubItem[]>(() => (duel?.role === 'respond' && !duel.round ? FIXED_CLUBS : downloadedClubs() ?? FIXED_CLUBS));
+  const [questions, setQuestions] = useState<QuizQuestion[]>(() => {
+    if (duel?.role === 'respond' && duel.round) {
+      const fromRound = decodeRound(duel.round, findClubItem);
+      if (fromRound) return fromRound.map((q) => ({ club: q.player as ClubItem, options: q.options as ClubItem[] }));
+    }
+    const round = duel ? withSeed(duel.seed, () => createRound(pool)) : createRound(pool);
+    if (duel?.role === 'create' && round.every((q) => q.club.id.startsWith(CLUB_ID_PREFIX))) {
+      duel.round = encodeRound(round.map((q) => ({ player: q.club, options: q.options })));
+    }
+    return round;
+  });
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [hiddenOptionIds, setHiddenOptionIds] = useState<string[]>([]);
@@ -119,7 +145,7 @@ export default function ClubQuizScreen({ locale, onBack, daily = null, duel = nu
   const clues = getClues(question.club, t, locale);
   const isCorrect = selectedAnswer === question.club.id;
   const progress = ((questionIndex + 1) / ROUND_LENGTH) * 100;
-  const multipliers = clues.length === 5 ? [1, 0.8, 0.6, 0.4, 0.2] : [1, 0.75, 0.5, 0.25];
+  const multipliers = [1, 0.75, 0.5, 0.25];
   const potentialPoints = Math.round(question.club.points * multipliers[Math.min(revealStage, clues.length - 1)]);
 
   useEffect(() => {
@@ -137,7 +163,7 @@ export default function ClubQuizScreen({ locale, onBack, daily = null, duel = nu
   const restart = () => {
     setCountdownActive(true);
     setCountdownKey((value) => value + 1);
-    setQuestions(createRound());
+    setQuestions(createRound(pool));
     resultIdRef.current = null;
     challenge.reset();
     setQuestionIndex(0);
@@ -171,7 +197,7 @@ export default function ClubQuizScreen({ locale, onBack, daily = null, duel = nu
   return (
     <>
       <QuizFrame kind="club" onBack={handleBack} points={totalPoints} index={questionIndex} total={ROUND_LENGTH} question={t.clubQuestionPrompt} hideBody={showResult} footer={!showResult && selectedAnswer !== null ? (
-        <FeedbackCard correct={isCorrect} title={isCorrect ? t.correct : t.incorrect} detail={isCorrect ? `+${potentialPoints} ${t.pointsLabel}` : `${t.correctWas} ${question.club.displayName}`} buttonLabel={questionIndex === ROUND_LENGTH - 1 ? t.seeResults : t.continue} onContinue={continueRound} />
+        <FeedbackCard correct={isCorrect} title={isCorrect ? t.correct : t.incorrect} detail={isCorrect ? `+${potentialPoints} ${t.pointsLabel}` : `${t.correctWas} ${question.club.name}`} buttonLabel={questionIndex === ROUND_LENGTH - 1 ? t.seeResults : t.continue} onContinue={continueRound} />
       ) : null}>
         {!showResult ? (
           <>
@@ -181,7 +207,7 @@ export default function ClubQuizScreen({ locale, onBack, daily = null, duel = nu
             <SectionLabel text={t.selectAnswer} />
             <QuizHelpControls key={questionIndex} locale={locale} optionIds={question.options.map((answer) => answer.id)} correctAnswerId={question.club.id} disabled={selectedAnswer !== null} onFiftyFifty={setHiddenOptionIds} onRevealAnswer={setSelectedAnswer} />
             <View style={{ height: 10 }} />
-            <AnswerGrid answers={question.options.filter((answer) => !hiddenOptionIds.includes(answer.id)).map((answer) => ({ id: answer.id, label: answer.displayName }))} selectedId={selectedAnswer} correctId={question.club.id} onSelect={setSelectedAnswer} />
+            <AnswerGrid answers={question.options.filter((answer) => !hiddenOptionIds.includes(answer.id)).map((answer) => ({ id: answer.id, label: answer.name }))} selectedId={selectedAnswer} correctId={question.club.id} onSelect={setSelectedAnswer} />
           </>
         ) : (
           <QuizResult locale={locale} overlay={challenge.overlay} bonus={challenge.banner} saveFailedText={saveFailed ? `${kkCopy[locale].saveFailed} (${saveReason})` : null} title={t.resultTitle} scoreLabel={t.resultScore} correct={correctCount} total={ROUND_LENGTH} points={totalPoints} pointsLabel={t.pointsLabel} xp={calculateQuizXp(correctCount)} correctLabel={t.correctAnswers} playAgainLabel={t.playAgain} homeLabel={t.backHome} onPlayAgain={restart} onHome={handleBack} />

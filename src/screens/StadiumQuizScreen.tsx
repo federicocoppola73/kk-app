@@ -14,13 +14,17 @@ import type { DuelRun } from '../services/duels';
 import type { DailyTemplate } from '../data/challengeCatalog';
 import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
-import { stadiums, type Stadium } from '../data/stadiums';
+import { stadiums } from '../data/stadiums';
+import { getClubData, findClubItem } from '../services/clubData';
+import { STADIUM_ID_PREFIX, capacityText, cityName, leagueLabel, type StadiumItem } from '../utils/clubFormat';
+import { decodeRound, encodeRound } from '../utils/duelRound';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
-const POINTS_BY_CLUE = [200, 160, 120, 80, 40];
+const POINTS_BY_CLUE = [200, 150, 100, 50];
+const LAST_CLUE = POINTS_BY_CLUE.length - 1;
 
-type QuizQuestion = { stadium: Stadium; options: Stadium[] };
+type QuizQuestion = { stadium: StadiumItem; options: StadiumItem[] };
 type Props = { locale: SupportedLocale; onBack: () => void; daily?: DailyTemplate | null; duel?: DuelRun | null };
 type Clue = { icon: string; label: string; value: string };
 
@@ -33,38 +37,59 @@ function shuffle<T>(items: T[]): T[] {
   return shuffled;
 }
 
-function createRound(): QuizQuestion[] {
-  return shuffle(stadiums).slice(0, ROUND_LENGTH).flatMap((stadium) => {
-    const otherStadiums = stadiums.filter((candidate) => candidate.id !== stadium.id);
-    const sameCity = shuffle(otherStadiums.filter(
-      (candidate) => candidate.city === stadium.city && candidate.country === stadium.country,
-    ));
-    const sameCountry = shuffle(otherStadiums.filter(
-      (candidate) => candidate.country === stadium.country && candidate.city !== stadium.city,
-    ));
+/** Il gruppo fisso (30 stadi), usato se i dati scaricati non ci sono ancora e per i vecchi duelli senza domande salvate. */
+const FIXED_STADIUMS: StadiumItem[] = stadiums.map((stadium) => ({
+  id: stadium.id, name: stadium.name, country: stadium.country, league: stadium.country, opened: stadium.openedYear, capacity: 0,
+  capacityText: { en: stadium.capacityEn, it: stadium.capacityIt }, city: stadium.city, cityIt: stadium.cityIt,
+}));
+
+/** Gli stadi scaricati da Wikidata (con tutti e 4 gli indizi); null se non sono ancora disponibili. */
+function downloadedStadiums(): StadiumItem[] | null {
+  const data = getClubData();
+  return data && data.stadiums.length >= 100 ? data.stadiums : null;
+}
+
+function createRound(pool: StadiumItem[]): QuizQuestion[] {
+  return shuffle(pool).slice(0, ROUND_LENGTH).flatMap((stadium) => {
+    const otherStadiums = pool.filter((candidate) => candidate.id !== stadium.id && candidate.name !== stadium.name);
+    const sameCity = shuffle(otherStadiums.filter((candidate) => candidate.city === stadium.city && candidate.country === stadium.country));
+    const sameCountry = shuffle(otherStadiums.filter((candidate) => candidate.country === stadium.country && candidate.city !== stadium.city));
     const otherCountries = shuffle(otherStadiums.filter((candidate) => candidate.country !== stadium.country));
     const distractors = [...sameCity, ...sameCountry, ...otherCountries].slice(0, 5);
 
-    // Never serve a question with fewer than three geographically valid distractors.
+    // Never serve a question with fewer than five distractors.
     if (distractors.length !== 5) return [];
     return [{ stadium, options: shuffle([stadium, ...distractors]) }];
   });
 }
 
-function getClues(stadium: Stadium, t: typeof translations.en, locale: SupportedLocale): Clue[] {
+/** Gli indizi, dal piu' difficile al piu' facile: anno di apertura, capienza, campionato, citta'. */
+function getClues(stadium: StadiumItem, t: typeof translations.en, locale: SupportedLocale): Clue[] {
   return [
-    { icon: '📅', label: t.clueOpened, value: String(stadium.openedYear) },
-    { icon: '👥', label: t.clueCapacity, value: locale === 'it' ? stadium.capacityIt : stadium.capacityEn },
-    { icon: '🏆', label: t.clueEvent, value: locale === 'it' ? stadium.eventIt : stadium.eventEn },
-    { icon: '📍', label: t.clueLocation, value: locale === 'it' ? stadium.cityIt + ', ' + stadium.countryIt : stadium.city + ', ' + stadium.country },
-    { icon: '⚽', label: t.clueHomeTeams, value: (locale === 'it' ? stadium.homeTeamsIt : stadium.homeTeamsEn).join(', ') },
+    { icon: '📅', label: t.clueOpened, value: String(stadium.opened) },
+    { icon: '👥', label: t.clueCapacity, value: capacityText(stadium, locale) },
+    { icon: '🏆', label: t.clueLeague, value: leagueLabel(stadium, locale) },
+    { icon: '📍', label: t.clueCity, value: cityName(stadium, locale) },
   ];
 }
 
 export default function StadiumQuizScreen({ locale, onBack, daily = null, duel = null }: Props) {
   const challenge = useChallengeRound(daily, locale, duel);
   const t = translations[locale];
-  const [questions, setQuestions] = useState<QuizQuestion[]>(() => (duel ? withSeed(duel.seed, createRound) : createRound()));
+  // Si sceglie una volta sola all'apertura. Duello: chi lo crea con gli stadi scaricati salva le domande esatte nel duello,
+  // chi risponde le ricostruisce; un duello senza domande salvate si gioca con il gruppo fisso e il seme, come prima.
+  const [pool] = useState<StadiumItem[]>(() => (duel?.role === 'respond' && !duel.round ? FIXED_STADIUMS : downloadedStadiums() ?? FIXED_STADIUMS));
+  const [questions, setQuestions] = useState<QuizQuestion[]>(() => {
+    if (duel?.role === 'respond' && duel.round) {
+      const fromRound = decodeRound(duel.round, findClubItem);
+      if (fromRound) return fromRound.map((q) => ({ stadium: q.player as StadiumItem, options: q.options as StadiumItem[] }));
+    }
+    const round = duel ? withSeed(duel.seed, () => createRound(pool)) : createRound(pool);
+    if (duel?.role === 'create' && round.length === ROUND_LENGTH && round.every((q) => q.stadium.id.startsWith(STADIUM_ID_PREFIX))) {
+      duel.round = encodeRound(round.map((q) => ({ player: q.stadium, options: q.options })));
+    }
+    return round;
+  });
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [hiddenOptionIds, setHiddenOptionIds] = useState<string[]>([]);
@@ -116,15 +141,15 @@ export default function StadiumQuizScreen({ locale, onBack, daily = null, duel =
   const potentialPoints = POINTS_BY_CLUE[Math.min(revealStage, POINTS_BY_CLUE.length - 1)];
 
   useEffect(() => {
-    if (countdownActive || selectedAnswer !== null || showResult || revealStage >= 4) return;
-    const timeout = setTimeout(() => setRevealStage((stage) => Math.min(stage + 1, 4)), REVEAL_INTERVAL_MS);
+    if (countdownActive || selectedAnswer !== null || showResult || revealStage >= LAST_CLUE) return;
+    const timeout = setTimeout(() => setRevealStage((stage) => Math.min(stage + 1, LAST_CLUE)), REVEAL_INTERVAL_MS);
     return () => clearTimeout(timeout);
   }, [questionIndex, selectedAnswer, showResult, revealStage, countdownActive]);
 
-  const revealNextClue = () => setRevealStage((stage) => Math.min(stage + 1, 4));
+  const revealNextClue = () => setRevealStage((stage) => Math.min(stage + 1, LAST_CLUE));
 
   const restart = () => {
-    const nextRound = createRound();
+    const nextRound = createRound(pool);
     if (nextRound.length !== ROUND_LENGTH) return;
     setCountdownActive(true);
     setCountdownKey((value) => value + 1);
@@ -165,9 +190,9 @@ export default function StadiumQuizScreen({ locale, onBack, daily = null, duel =
       ) : null}>
         {!showResult ? (
           <>
-            <ClueHeader left={`${t.clueCounter} ${revealStage + 1} / 5`} points={potentialPoints} pointsLabel={t.pointsAvailable} />
+            <ClueHeader left={`${t.clueCounter} ${revealStage + 1} / ${clues.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} />
             <CluePanel clues={clues.map((clue, index) => ({ key: clue.label, icon: clue.icon, label: clue.label, value: clue.value, revealed: index <= revealStage }))} />
-            {selectedAnswer === null && revealStage < 4 ? <GhostButton label={t.revealNextClue} onPress={revealNextClue} /> : null}
+            {selectedAnswer === null && revealStage < LAST_CLUE ? <GhostButton label={t.revealNextClue} onPress={revealNextClue} /> : null}
             <SectionLabel text={t.selectAnswer} />
             <QuizHelpControls key={questionIndex} locale={locale} optionIds={question.options.map((answer) => answer.id)} correctAnswerId={question.stadium.id} disabled={selectedAnswer !== null} onFiftyFifty={setHiddenOptionIds} onRevealAnswer={setSelectedAnswer} />
             <View style={{ height: 10 }} />
