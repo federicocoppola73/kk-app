@@ -17,3 +17,17 @@ python extract.py --role coach  --country Q38 --country Q414 --country Q155 --ou
 
 Wikidata limita le richieste lunghe: lo script divide per Paese e per gruppi di anni di nascita e aspetta tra una richiesta e l'altra, quindi un pilota di 3 Paesi può richiedere qualche decina di minuti.
 Crediti da citare nell'app: dati da Wikidata (CC0).
+
+## Dati biografici per Player ID (`estrai_bio.py`)
+
+La sfida Player ID usa i giocatori gia' scaricati piu' un file `bio.json` con luogo e data di nascita, altezza, piede preferito
+e premi principali (Pallone d'Oro, FIFA World Player, Scarpe d'oro, Golden Boy...). Si lancia sul proprio computer:
+
+```
+python estrai_bio.py --kk-data C:\percorso\kk-data
+```
+
+Legge `generated/wikidata-players/giocatori-*.json`, tiene i giocatori con almeno 30 lingue (`--min-links`), scrive
+`bio.json` e aggiorna `manifest.json` (nuova `versione`). Se si interrompe basta rilanciarlo: riparte da `bio-parziale.json`.
+Poi: commit e push di kk-data (ramo `dati-wikidata`). Senza `bio.json` l'app usa i 20 giocatori fissi.
+Gli indizi: nazionalita', luogo e data di nascita, periodo di attivita', ruolo e fisico, carriera in numeri e premi.

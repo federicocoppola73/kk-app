@@ -2,6 +2,7 @@
  * Club e stadi del database Wikidata (kk-data/generated/wikidata-clubs) nel formato usato dai quiz Club ID e Stadium ID,
  * con la traduzione dei colori e dei Paesi nelle lingue dell'app.
  */
+import { COUNTRY_NAMES } from './countryNames';
 import type { SupportedLocale } from '../i18n/locales';
 
 export type CompactClub = {
@@ -90,27 +91,6 @@ export function colorsText(club: ClubItem, locale: SupportedLocale): string {
     : `${names.slice(0, -1).join(', ')} ${AND[locale]} ${names[names.length - 1]}`;
   return capitalize(joined);
 }
-
-const COUNTRY_NAMES: Record<string, Record<SupportedLocale, string>> = {
-  IT: { en: 'Italy', it: 'Italia', es: 'Italia', fr: 'Italie', de: 'Italien' },
-  'GB-ENG': { en: 'England', it: 'Inghilterra', es: 'Inglaterra', fr: 'Angleterre', de: 'England' },
-  'GB-SCT': { en: 'Scotland', it: 'Scozia', es: 'Escocia', fr: 'Écosse', de: 'Schottland' },
-  'GB-WLS': { en: 'Wales', it: 'Galles', es: 'Gales', fr: 'Pays de Galles', de: 'Wales' },
-  'GB-NIR': { en: 'Northern Ireland', it: 'Irlanda del Nord', es: 'Irlanda del Norte', fr: 'Irlande du Nord', de: 'Nordirland' },
-  ES: { en: 'Spain', it: 'Spagna', es: 'España', fr: 'Espagne', de: 'Spanien' },
-  DE: { en: 'Germany', it: 'Germania', es: 'Alemania', fr: 'Allemagne', de: 'Deutschland' },
-  FR: { en: 'France', it: 'Francia', es: 'Francia', fr: 'France', de: 'Frankreich' },
-  PT: { en: 'Portugal', it: 'Portogallo', es: 'Portugal', fr: 'Portugal', de: 'Portugal' },
-  NL: { en: 'Netherlands', it: 'Paesi Bassi', es: 'Países Bajos', fr: 'Pays-Bas', de: 'Niederlande' },
-  BE: { en: 'Belgium', it: 'Belgio', es: 'Bélgica', fr: 'Belgique', de: 'Belgien' },
-  TR: { en: 'Turkey', it: 'Turchia', es: 'Turquía', fr: 'Turquie', de: 'Türkei' },
-  CH: { en: 'Switzerland', it: 'Svizzera', es: 'Suiza', fr: 'Suisse', de: 'Schweiz' },
-  AT: { en: 'Austria', it: 'Austria', es: 'Austria', fr: 'Autriche', de: 'Österreich' },
-  BR: { en: 'Brazil', it: 'Brasile', es: 'Brasil', fr: 'Brésil', de: 'Brasilien' },
-  AR: { en: 'Argentina', it: 'Argentina', es: 'Argentina', fr: 'Argentine', de: 'Argentinien' },
-  US: { en: 'United States', it: 'Stati Uniti', es: 'Estados Unidos', fr: 'États-Unis', de: 'USA' },
-  MX: { en: 'Mexico', it: 'Messico', es: 'México', fr: 'Mexique', de: 'Mexiko' },
-};
 
 /** Nome del Paese dal codice; un testo che non e' un codice (gruppo fisso) resta com'e'. */
 export function countryName(code: string, locale: SupportedLocale): string {

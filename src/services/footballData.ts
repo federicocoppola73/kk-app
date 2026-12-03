@@ -7,13 +7,14 @@ import { createDownloadedStore, type SyncResult } from './downloadedData';
 import { expandPlayers, toPathEntry, type ClubTable, type CompactPlayer, type FootballPlayer, type PathEntry } from '../utils/footballFormat';
 import { findClubItem, prepareClubData, refreshClubData } from './clubData';
 import type { ClubItem, StadiumItem } from '../utils/clubFormat';
+import { expandBio, PLAYER_ID_MIN_POOL, toPlayerIdItem, type CompactBio, type PlayerBio, type PlayerIdItem } from '../utils/playerIdFormat';
 
 export { FOOTBALL_DATA_ROOT_URL } from './downloadedData';
-export type FootballData = { version: string; source: string; players: FootballPlayer[]; byId: Map<string, FootballPlayer> };
+export type FootballData = { version: string; source: string; players: FootballPlayer[]; byId: Map<string, FootballPlayer>; bio: Map<string, PlayerBio> };
 export type { SyncResult };
 
 /** Un tipo di dati: i giocatori e gli allenatori hanno cartelle e file separati ma lo stesso formato. */
-type DatasetConfig = { folder: string; files: string; idPrefix: string };
+type DatasetConfig = { folder: string; files: string; idPrefix: string; /** Legge anche bio.json (luogo di nascita, altezza, premi): solo i giocatori. */ bio?: boolean };
 
 function createDataset(config: DatasetConfig) {
   const store = createDownloadedStore<FootballData>({
@@ -24,7 +25,9 @@ function createDataset(config: DatasetConfig) {
       if (!clubs || !base) return null;
       const experts = (await read<CompactPlayer[]>(`${config.files}-esperti.json`)) ?? [];
       const players = expandPlayers([...base, ...experts], clubs, new Date().getFullYear());
-      return { version: manifest.versione, source: manifest.fonte, players, byId: new Map(players.map((p) => [p.id, p])) };
+      const compactBio = config.bio ? await read<Record<string, CompactBio>>('bio.json') : null;
+      const bio = new Map<string, PlayerBio>(Object.entries(compactBio ?? {}).map(([id, b]) => [id, expandBio(b)]));
+      return { version: manifest.versione, source: manifest.fonte, players, byId: new Map(players.map((p) => [p.id, p])), bio };
     },
   });
   return {
@@ -37,7 +40,7 @@ function createDataset(config: DatasetConfig) {
   };
 }
 
-const playersSet = createDataset({ folder: 'wikidata-players', files: 'giocatori', idPrefix: 'wd-' });
+const playersSet = createDataset({ folder: 'wikidata-players', files: 'giocatori', idPrefix: 'wd-', bio: true });
 const coachesSet = createDataset({ folder: 'wikidata-coaches', files: 'allenatori', idPrefix: 'wc-' });
 
 export const syncFootballData = () => playersSet.sync();
@@ -48,6 +51,32 @@ export const loadCoachData = () => coachesSet.load();
 export const getCoachData = () => coachesSet.get();
 export const PLAYER_ID_PREFIX = playersSet.idPrefix;
 export const COACH_ID_PREFIX = coachesSet.idPrefix;
+
+type PlayerIdPool = { version: string; items: PlayerIdItem[]; byId: Map<string, PlayerIdItem> };
+let playerIdPool: PlayerIdPool | null = null;
+
+/** I giocatori che si possono usare in Player ID (con tutti e 5 gli indizi), calcolati una volta per versione dei dati. */
+function getPlayerIdPoolData(): PlayerIdPool | null {
+  const data = playersSet.get();
+  if (!data) return null;
+  if (playerIdPool?.version !== data.version) {
+    const year = new Date().getFullYear();
+    const items = data.players.flatMap((p) => { const item = toPlayerIdItem(p, data.bio.get(p.id), year); return item ? [item] : []; });
+    playerIdPool = { version: data.version, items, byId: new Map(items.map((i) => [i.id, i])) };
+  }
+  return playerIdPool;
+}
+
+/** Il gruppo di giocatori di Player ID dai dati scaricati; null se non ci sono ancora o sono troppo pochi. */
+export function getPlayerIdPool(): PlayerIdItem[] | null {
+  const pool = getPlayerIdPoolData();
+  return pool && pool.items.length >= PLAYER_ID_MIN_POOL ? pool.items : null;
+}
+
+/** Un giocatore di Player ID dal suo codice (`wd-Q615`), per ricostruire le domande di un duello. */
+export function findPlayerIdItem(id: string): PlayerIdItem | undefined {
+  return getPlayerIdPoolData()?.byId.get(id);
+}
 
 /** Un giocatore o un allenatore del database nel formato del quiz Career Path, dal suo codice (`wd-Q615`, `wc-Q123`). */
 export function findPathEntry(id: string): PathEntry | undefined {
