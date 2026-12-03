@@ -26,17 +26,22 @@ PAESI = {
 
 
 def query(stato, minimo):
+    """Parte dai campionati del Paese (pochi) e conta i loro club: molto piu' leggera che partire da tutti i club."""
     return (
-        'SELECT ?league ?leagueLabel (COUNT(DISTINCT ?club) AS ?n) WHERE { '
-        f'?club wdt:P17 wd:{stato} ; p:P118 ?st . '
-        '?st ps:P118 ?league . FILTER NOT EXISTS { ?st pq:P582 ?fine } '
-        'SERVICE wikibase:label { bd:serviceParam wikibase:language "en,it". } '
-        f'}} GROUP BY ?league ?leagueLabel HAVING (COUNT(DISTINCT ?club) >= {minimo}) ORDER BY DESC(?n)')
+        'SELECT ?league (COUNT(DISTINCT ?club) AS ?n) WHERE { '
+        f'?league wdt:P17 wd:{stato} . ?club wdt:P118 ?league . '
+        f'}} GROUP BY ?league HAVING (COUNT(DISTINCT ?club) >= {minimo})')
+
+
+def query_etichette(ids):
+    return ('SELECT ?league ?leagueLabel WHERE { VALUES ?league { ' + ' '.join('wd:' + i for i in ids) + ' } '
+            'SERVICE wikibase:label { bd:serviceParam wikibase:language "en,it". } }')
 
 
 def leggi(righe):
     """Righe SPARQL -> [{'qid', 'nome', 'club'}], dal campionato con piu' club al meno."""
     out = [{'qid': qid(val(r, 'league')), 'nome': val(r, 'leagueLabel') or '', 'club': int(val(r, 'n') or 0)} for r in righe]
+    out = [c for c in out if c['qid']]
     return sorted(out, key=lambda x: -x['club'])
 
 
@@ -54,10 +59,19 @@ def main():
             continue
         try:
             righe = sparql(query(PAESI[paese], args.minimo))
+            nomi = {}
+            ids = [qid(val(r, 'league')) for r in righe]
+            for i in range(0, len(ids), 50):
+                for r in sparql(query_etichette(ids[i:i + 50])):
+                    nomi[qid(val(r, 'league'))] = val(r, 'leagueLabel') or ''
+            for r in righe:
+                r['leagueLabel'] = {'value': nomi.get(qid(val(r, 'league')), '')}
         except Exception as e:  # un Paese che non risponde non ferma gli altri
             print(f'{paese}: errore ({e})', file=sys.stderr)
             continue
         risultato[paese] = leggi(righe)
+        with open(args.out, 'w', encoding='utf-8') as f:  # salvataggio parziale: un timeout dopo non fa perdere i Paesi gia' fatti
+            json.dump(risultato, f, ensure_ascii=False, indent=1)
         print(f'\n{paese} ({PAESI[paese]})')
         for c in risultato[paese]:
             print(f"  {c['qid']:<11} {c['club']:>3} club  {c['nome']}")
@@ -72,6 +86,7 @@ def selftest():
     r = leggi(righe)
     assert [c['qid'] for c in r] == ['Q2', 'Q1'] and r[0]['club'] == 21, r
     assert 'wd:Q38' in query('Q38', 6) and 'HAVING (COUNT(DISTINCT ?club) >= 6)' in query('Q38', 6)
+    assert 'wd:Q9' in query_etichette(['Q9', 'Q8']) and 'VALUES' in query_etichette(['Q9'])
     print('OK')
 
 
