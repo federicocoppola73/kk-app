@@ -16,7 +16,9 @@ import argparse, json, re, sys, time, urllib.parse, urllib.request
 
 ENDPOINT = 'https://query.wikidata.org/sparql'
 UA = 'KitAndKickDataBuilder/0.1 (info.fc.developer@gmail.com)'
-ROLE = {'player': dict(occupation='Q937857', prop='P54'), 'coach': dict(occupation='Q628099', prop='P6087')}
+ROLE = {'player': dict(occupation='Q937857', prop='P54'), 'coach': dict(occupation='Q628099', prop='P6087'),
+        # panchine lette dal lato del club (P286 "allenatore" sulla voce del club): spesso più complete di P6087
+        'coach-club': dict(occupation=None, prop='P286', reverse=True)}
 
 # Squadre da escludere in base al TIPO su Wikidata (riserve, giovanili, nazionali, femminili...) e a qualche nome inequivocabile.
 NOT_A_CLUB_TYPE = re.compile(r"reserve|youth|national|under-?\d|junior team|academy|women|futsal|beach|olympic|all-star|selection", re.I)
@@ -154,9 +156,14 @@ def usable(career, min_clubs):
 
 def players_query(role, country, a, b, min_links, max_links=None):
     cfg = ROLE[role]
-    occupation_filter = ('VALUES ?occ { wd:Q937857 wd:Q628099 } ?p wdt:P106 ?occ .' if role == 'player' else f"?p wdt:P106 wd:{cfg['occupation']} .")
+    occupation_filter = ('VALUES ?occ { wd:Q937857 wd:Q628099 } ?p wdt:P106 ?occ .' if role == 'player'
+                         else f"?p wdt:P106 wd:{cfg['occupation']} ." if cfg['occupation'] else '')
+    link = (lambda t, st: f"?{t} p:{cfg['prop']} ?{st} . ?{st} ps:{cfg['prop']} ?p .") if cfg.get('reverse') \
+        else (lambda t, st: f"?p p:{cfg['prop']} ?{st} . ?{st} ps:{cfg['prop']} ?{t} .")
     if country:  # persone con almeno un club di quel Paese
-        club_filter = f"?p p:{cfg['prop']} ?st . ?st ps:{cfg['prop']} ?team . ?team wdt:P31 wd:Q476028 ; wdt:P17 wd:{country} ."
+        club_filter = f"{link('team', 'st')} ?team wdt:P31 wd:Q476028 ; wdt:P17 wd:{country} ."
+    elif cfg.get('reverse'):
+        club_filter = f"?anyTeam wdt:{cfg['prop']} ?p ."
     else:  # tutti, per notorietà (numero di lingue della pagina)
         club_filter = f"?p wdt:{cfg['prop']} ?anyTeam ."
     return f'''SELECT DISTINCT ?p ?pLabel ?birth ?links ?natIso ?posLabel WHERE {{
@@ -175,7 +182,7 @@ def careers_query(role, ids):
     values = ' '.join('wd:' + i for i in ids)
     return f'''SELECT ?p ?team ?teamLabel ?start ?end ?loanLabel ?iso ?cLabel (GROUP_CONCAT(DISTINCT ?clsLabel; separator="|") AS ?classes) WHERE {{
   VALUES ?p {{ {values} }}
-  ?p p:{cfg['prop']} ?st . ?st ps:{cfg['prop']} ?team .
+  {('?team p:%s ?st . ?st ps:%s ?p .' if cfg.get('reverse') else '?p p:%s ?st . ?st ps:%s ?team .') % (cfg['prop'], cfg['prop'])}
   OPTIONAL {{ ?st pq:P580 ?start }} OPTIONAL {{ ?st pq:P582 ?end }} OPTIONAL {{ ?st pq:P1642 ?loan }}
   OPTIONAL {{ ?team wdt:P17 ?c . OPTIONAL {{ ?c wdt:P297 ?iso }} }}
   OPTIONAL {{ ?team wdt:P31 ?cls . ?cls rdfs:label ?clsLabel . FILTER(lang(?clsLabel) = "en") }}
@@ -326,7 +333,7 @@ def selftest():
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--role', choices=['player', 'coach'], default='player')
+    ap.add_argument('--role', choices=['player', 'coach', 'coach-club'], default='player')
     ap.add_argument('--country', action='append', default=[], help='QID del Paese del club (ripetibile)')
     ap.add_argument('--from-year', type=int, default=1900, help='anno di nascita minimo')
     ap.add_argument('--to-year', type=int, default=2008, help='anno di nascita massimo (escluso)')
