@@ -142,7 +142,14 @@ def aggiorna_manifest(cartella, nome='bio.json'):
 
 def run(args):
     cartella = os.path.join(args.kk_data, PLAYERS_DIR)
+    if not os.path.isdir(cartella):
+        sys.exit(f'Cartella non trovata: {cartella}\n'
+                 'Con --kk-data serve il percorso vero del repository kk-data sul tuo computer '
+                 '(quello che contiene la cartella "generated"), con il ramo dati-wikidata attivo.')
     ids = leggi_giocatori(cartella, args.min_links)
+    if not ids:
+        sys.exit(f'Nessun giocatore trovato in {cartella}: mancano giocatori-base.json e giocatori-esperti.json? '
+                 'Controlla di essere sul ramo dati-wikidata (git checkout dati-wikidata && git pull).')
     print(f'{len(ids)} giocatori con almeno {args.min_links} lingue')
     parziale = os.path.join(cartella, 'bio-parziale.json')
     bio = {}
