@@ -18,6 +18,7 @@ import { careerPlayers } from '../data/careerPaths';
 import { coachPaths } from '../data/coachPaths';
 import { COACH_ID_PREFIX, PLAYER_ID_PREFIX, findPathEntry, getCoachData, getFootballData } from '../services/footballData';
 import { decodeRound, encodeRound } from '../utils/duelRound';
+import { markSeen, pickUnseen, type SeenMode } from '../services/seenItems';
 import { selectPlayers, toPathEntry } from '../utils/footballFormat';
 
 const ROUND_LENGTH = 10;
@@ -64,8 +65,9 @@ function downloadedPool(coach: boolean): PathEntry[] | null {
   return pool.length >= 100 ? pool : null;
 }
 
-function createRound(pool: PathEntry[]): Question[] {
-  return shuffle(pool).slice(0, ROUND_LENGTH).map((player) => {
+function createRound(pool: PathEntry[], seenMode: SeenMode | null): Question[] {
+  // Con i dati scaricati si danno la precedenza ai mai visti (il gruppo fisso resta casuale, serve ai duelli con il solo seme).
+  return (seenMode ? pickUnseen(seenMode, pool, ROUND_LENGTH, shuffle) : shuffle(pool).slice(0, ROUND_LENGTH)).map((player) => {
     // Due giocatori con lo stesso nome non devono comparire insieme tra le risposte.
     const candidates = pool.filter((candidate) => candidate.id !== player.id && candidate.name !== player.name)
       .map((candidate) => ({ candidate, score: similarity(player, candidate) }))
@@ -86,15 +88,19 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
     if (duel?.role === 'respond' && !duel.round) return fixed;
     return downloadedPool(isCoach) || fixed;
   });
+  const seenMode: SeenMode | null = pool === (isCoach ? coachPaths : careerPlayers) ? null : isCoach ? 'coach' : 'career';
   const coachText = COACH_TEXT[locale];
   const challenge = useChallengeRound(daily, locale, duel);
   const t = translations[locale];
   const [questions, setQuestions] = useState<Question[]>(() => {
     if (duel?.role === 'respond' && duel.round) {
       const fromRound = decodeRound(duel.round, findPathEntry);
-      if (fromRound) return fromRound;
+      if (fromRound) {
+        if (seenMode) markSeen(seenMode, fromRound.map((q) => q.player.id));
+        return fromRound;
+      }
     }
-    const round = duel ? withSeed(duel.seed, () => createRound(pool)) : createRound(pool);
+    const round = duel ? withSeed(duel.seed, () => createRound(pool, seenMode)) : createRound(pool, seenMode);
     // Chi crea il duello con i giocatori scaricati lo registra con le domande esatte (si legge quando il duello viene inviato).
     if (duel?.role === 'create' && round.every((q) => /^w[dc]-/.test(q.player.id))) duel.round = encodeRound(round);
     return round;
@@ -171,7 +177,7 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
   const restart = () => {
     setCountdownActive(true);
     setCountdownKey((value) => value + 1);
-    setQuestions(createRound(pool));
+    setQuestions(createRound(pool, seenMode));
     resultIdRef.current = null;
     challenge.reset();
     setQuestionIndex(0);

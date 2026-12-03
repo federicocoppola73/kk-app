@@ -51,6 +51,7 @@ import { dailyBonusId, todayKey, weekKey, weeklyBonusId } from './src/services/d
 import { claimDailyReward, type DailyRewardResult } from './src/services/dailyRewards';
 import DailyRewardModal from './src/components/DailyRewardModal';
 import { prepareFootballData } from './src/services/footballData';
+import { prepareSeenItems } from './src/services/seenItems';
 import MissionRewardModal, { type MissionReward } from './src/components/kk/MissionRewardModal';
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
@@ -95,7 +96,7 @@ function AppContent() {
   const [leaderboardMetric, setLeaderboardMetric] = useState<'xp' | 'points'>('xp');
 
   // Database dei giocatori (Wikidata): si aggiorna in silenzio all'avvio e si carica in memoria, senza bloccare niente.
-  useEffect(() => { prepareFootballData(); }, []);
+  useEffect(() => { prepareFootballData(); prepareSeenItems(); }, []);
 
   useEffect(() => {
     void flushPendingReports().catch((error) => console.warn('Unable to retry pending reports:', error));

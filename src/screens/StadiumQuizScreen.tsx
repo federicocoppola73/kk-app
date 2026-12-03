@@ -18,6 +18,7 @@ import { stadiums } from '../data/stadiums';
 import { getClubData, findClubItem } from '../services/clubData';
 import { STADIUM_ID_PREFIX, capacityText, cityName, leagueLabel, type StadiumItem } from '../utils/clubFormat';
 import { decodeRound, encodeRound } from '../utils/duelRound';
+import { markSeen, pickUnseen } from '../services/seenItems';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
@@ -49,8 +50,9 @@ function downloadedStadiums(): StadiumItem[] | null {
   return data && data.stadiums.length >= 100 ? data.stadiums : null;
 }
 
-function createRound(pool: StadiumItem[]): QuizQuestion[] {
-  return shuffle(pool).slice(0, ROUND_LENGTH).flatMap((stadium) => {
+function createRound(pool: StadiumItem[], track: boolean): QuizQuestion[] {
+  // Con gli stadi scaricati si danno la precedenza ai mai visti (il gruppo fisso resta casuale, serve ai duelli con il solo seme).
+  return (track ? pickUnseen('stadium', pool, ROUND_LENGTH, shuffle) : shuffle(pool).slice(0, ROUND_LENGTH)).flatMap((stadium) => {
     const otherStadiums = pool.filter((candidate) => candidate.id !== stadium.id && candidate.name !== stadium.name);
     const sameCity = shuffle(otherStadiums.filter((candidate) => candidate.city === stadium.city && candidate.country === stadium.country));
     const sameCountry = shuffle(otherStadiums.filter((candidate) => candidate.country === stadium.country && candidate.city !== stadium.city));
@@ -82,9 +84,12 @@ export default function StadiumQuizScreen({ locale, onBack, daily = null, duel =
   const [questions, setQuestions] = useState<QuizQuestion[]>(() => {
     if (duel?.role === 'respond' && duel.round) {
       const fromRound = decodeRound(duel.round, findClubItem);
-      if (fromRound) return fromRound.map((q) => ({ stadium: q.player as StadiumItem, options: q.options as StadiumItem[] }));
+      if (fromRound) {
+        markSeen('stadium', fromRound.map((q) => q.player.id));
+        return fromRound.map((q) => ({ stadium: q.player as StadiumItem, options: q.options as StadiumItem[] }));
+      }
     }
-    const round = duel ? withSeed(duel.seed, () => createRound(pool)) : createRound(pool);
+    const round = duel ? withSeed(duel.seed, () => createRound(pool, pool !== FIXED_STADIUMS)) : createRound(pool, pool !== FIXED_STADIUMS);
     if (duel?.role === 'create' && round.length === ROUND_LENGTH && round.every((q) => q.stadium.id.startsWith(STADIUM_ID_PREFIX))) {
       duel.round = encodeRound(round.map((q) => ({ player: q.stadium, options: q.options })));
     }
@@ -149,7 +154,7 @@ export default function StadiumQuizScreen({ locale, onBack, daily = null, duel =
   const revealNextClue = () => setRevealStage((stage) => Math.min(stage + 1, LAST_CLUE));
 
   const restart = () => {
-    const nextRound = createRound(pool);
+    const nextRound = createRound(pool, pool !== FIXED_STADIUMS);
     if (nextRound.length !== ROUND_LENGTH) return;
     setCountdownActive(true);
     setCountdownKey((value) => value + 1);

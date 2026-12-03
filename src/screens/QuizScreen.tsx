@@ -18,6 +18,7 @@ import { playerIdPlayers } from '../data/playerIdClues';
 import { findPlayerIdItem, getPlayerIdPool } from '../services/footballData';
 import { playerIdClues, type PlayerClueKey, type PlayerIdItem } from '../utils/playerIdFormat';
 import { decodeRound, encodeRound } from '../utils/duelRound';
+import { markSeen, pickUnseen } from '../services/seenItems';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
@@ -70,8 +71,9 @@ function buildOptions(player: PlayerIdItem, pool: PlayerIdItem[]): PlayerIdItem[
   return shuffle([player, ...selected]);
 }
 
-function createRound(pool: PlayerIdItem[]): QuizQuestion[] {
-  return shuffle(pool).slice(0, ROUND_LENGTH).map((player) => ({ player, options: buildOptions(player, pool) }));
+function createRound(pool: PlayerIdItem[], track: boolean): QuizQuestion[] {
+  // Con i giocatori scaricati si danno la precedenza ai mai visti (il gruppo fisso resta casuale, serve ai duelli con il solo seme).
+  return (track ? pickUnseen('player', pool, ROUND_LENGTH, shuffle) : shuffle(pool).slice(0, ROUND_LENGTH)).map((player) => ({ player, options: buildOptions(player, pool) }));
 }
 
 const clueLabelKeys: Record<PlayerClueKey, 'playerClueNationality' | 'playerClueBirthplace' | 'playerClueRole' | 'playerClueEra' | 'playerClueFact'> = {
@@ -104,9 +106,12 @@ export default function QuizScreen({ locale, onBack, daily = null, duel = null }
   const [questions, setQuestions] = useState<QuizQuestion[]>(() => {
     if (duel?.role === 'respond' && duel.round) {
       const fromRound = decodeRound(duel.round, findPlayerIdItem);
-      if (fromRound) return fromRound;
+      if (fromRound) {
+        markSeen('player', fromRound.map((q) => q.player.id));
+        return fromRound;
+      }
     }
-    const round = duel ? withSeed(duel.seed, () => createRound(pool)) : createRound(pool);
+    const round = duel ? withSeed(duel.seed, () => createRound(pool, pool !== FIXED_PLAYERS)) : createRound(pool, pool !== FIXED_PLAYERS);
     if (duel?.role === 'create' && round.length === ROUND_LENGTH && round.every((q) => q.player.id.startsWith('wd-'))) {
       duel.round = encodeRound(round);
     }
@@ -172,7 +177,7 @@ export default function QuizScreen({ locale, onBack, daily = null, duel = null }
   const restart = () => {
     setCountdownActive(true);
     setCountdownKey((value) => value + 1);
-    setQuestions(createRound(pool));
+    setQuestions(createRound(pool, pool !== FIXED_PLAYERS));
     resultIdRef.current = null;
     challenge.reset();
     setQuestionIndex(0);

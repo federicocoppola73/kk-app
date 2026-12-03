@@ -18,6 +18,7 @@ import { clubIdClubs } from '../data/clubIdClubs';
 import { getClubData, findClubItem } from '../services/clubData';
 import { CLUB_ID_PREFIX, cityName, colorsText, leagueLabel, type ClubItem } from '../utils/clubFormat';
 import { decodeRound, encodeRound } from '../utils/duelRound';
+import { markSeen, pickUnseen } from '../services/seenItems';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
@@ -55,9 +56,9 @@ function downloadedClubs(): ClubItem[] | null {
   return data && data.clubs.length >= 100 ? data.clubs : null;
 }
 
-function createRound(pool: ClubItem[]): QuizQuestion[] {
-  return shuffle(pool)
-    .slice(0, ROUND_LENGTH)
+function createRound(pool: ClubItem[], track: boolean): QuizQuestion[] {
+  // Con i club scaricati si danno la precedenza ai mai visti (il gruppo fisso resta casuale, serve ai duelli con il solo seme).
+  return (track ? pickUnseen('club', pool, ROUND_LENGTH, shuffle) : shuffle(pool).slice(0, ROUND_LENGTH))
     .map((club) => {
       // Risposte sbagliate credibili: prima lo stesso campionato, poi lo stesso Paese, poi gli altri. Mai due club con lo stesso nome.
       const otherClubs = pool.filter((candidate) => candidate.id !== club.id && candidate.name !== club.name);
@@ -89,9 +90,12 @@ export default function ClubQuizScreen({ locale, onBack, daily = null, duel = nu
   const [questions, setQuestions] = useState<QuizQuestion[]>(() => {
     if (duel?.role === 'respond' && duel.round) {
       const fromRound = decodeRound(duel.round, findClubItem);
-      if (fromRound) return fromRound.map((q) => ({ club: q.player as ClubItem, options: q.options as ClubItem[] }));
+      if (fromRound) {
+        markSeen('club', fromRound.map((q) => q.player.id));
+        return fromRound.map((q) => ({ club: q.player as ClubItem, options: q.options as ClubItem[] }));
+      }
     }
-    const round = duel ? withSeed(duel.seed, () => createRound(pool)) : createRound(pool);
+    const round = duel ? withSeed(duel.seed, () => createRound(pool, pool !== FIXED_CLUBS)) : createRound(pool, pool !== FIXED_CLUBS);
     if (duel?.role === 'create' && round.every((q) => q.club.id.startsWith(CLUB_ID_PREFIX))) {
       duel.round = encodeRound(round.map((q) => ({ player: q.club, options: q.options })));
     }
@@ -163,7 +167,7 @@ export default function ClubQuizScreen({ locale, onBack, daily = null, duel = nu
   const restart = () => {
     setCountdownActive(true);
     setCountdownKey((value) => value + 1);
-    setQuestions(createRound(pool));
+    setQuestions(createRound(pool, pool !== FIXED_CLUBS));
     resultIdRef.current = null;
     challenge.reset();
     setQuestionIndex(0);
