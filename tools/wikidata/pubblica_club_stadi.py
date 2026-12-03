@@ -44,10 +44,21 @@ def citta_ok(c):
     return bool(c) and not re.fullmatch(r'Q\d+', c)
 
 
+# Citta' che su Wikidata sono un ente amministrativo e non il nome che la gente usa: nome inglese -> (inglese, italiano)
+CITTA_NOMI = {
+    'Commune of Monaco': ('Monaco (Monte Carlo)', 'Monaco (Montecarlo)'),
+    'London Borough of Haringey': ('London', 'Londra'),
+    'London Borough of Newham': ('London', 'Londra'),
+    'Aguascalientes City': ('Aguascalientes', None),
+}
+
+
 def citta_en_it(o):
     """(nome inglese, nome italiano o None se uguale): il nome mostrato dipende dalla lingua dell'app."""
     en = o.get('citta') if citta_ok(o.get('citta')) else o.get('cittaIt')
     it = o.get('cittaIt') if citta_ok(o.get('cittaIt')) else None
+    if en in CITTA_NOMI:
+        en, it = CITTA_NOMI[en]
     return en, (it if it and it != en else None)
 
 
