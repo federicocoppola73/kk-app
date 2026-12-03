@@ -39,4 +39,4 @@ Un club entra solo se tutte le parole sono colori riconosciuti e le lingue non s
 
     python colori_wikipedia.py club-stadi.json --out colori-wikipedia.json
 
-Poi si pubblica con `colori-manuali.json` (precedenza ai manuali) e `colori-wikipedia.json`.
+Poi: `python pubblica_club_stadi.py club-stadi.json --colori colori-wikipedia.json colori-manuali.json --out ...` (l'ultimo file ha la precedenza).

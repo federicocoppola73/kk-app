@@ -145,7 +145,7 @@ def selftest():
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('input', nargs='?')
-    ap.add_argument('--colori')
+    ap.add_argument('--colori', nargs='+', help='uno o piu\' file: i successivi hanno la precedenza (metti colori-manuali.json per ultimo)')
     ap.add_argument('--out', default='generated/wikidata-clubs')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
@@ -153,7 +153,9 @@ if __name__ == '__main__':
         selftest()
     else:
         dati = json.load(open(a.input, encoding='utf-8'))
-        colori = json.load(open(a.colori, encoding='utf-8')) if a.colori else {}
+        colori = {}
+        for f in (a.colori or []):
+            colori.update(json.load(open(f, encoding='utf-8')))
         club, stadi = costruisci(dati, colori)
         m = scrivi(club, stadi, a.out)
         print(f"Versione {m['versione']}: {len(club)} club e {len(stadi)} stadi completi, {sum(f['byte'] for f in m['file']) / 1e6:.2f} MB")
