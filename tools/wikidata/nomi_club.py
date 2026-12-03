@@ -52,7 +52,8 @@ CORREZIONI = {
     'Asociación Civil Mineros de Guayana': 'Mineros de Guayana', 'Instituto Atlético Central Córdoba': 'Instituto',
     'Fuenlabrada Promesas Madrid 2021': 'Fuenlabrada Promesas', 'Deportivo Independiente Medellín': 'Independiente Medellín',
     'San Francisco Golden Gate Gales': 'SF Golden Gate Gales', 'Racing Club de France Football': 'Racing Paris',
-    'Montpellier Hérault Sport Club': 'Montpellier',
+    'Montpellier Hérault Sport Club': 'Montpellier', 'Grêmio Esportivo Novorizontino': 'Novorizontino',
+    'Club Universitario de Deportes': 'Universitario',
 }
 
 def abbrevia(nome):
@@ -148,6 +149,7 @@ def main():
             else:
                 nomi[cid], f = abbrevia(etichette.get(cid) or originali[cid]), 'regola'
         fonte[f] += 1
+    nomi = {k: CORREZIONI.get(v, v) for k, v in nomi.items()}
 
     for p in persone:
         for c in p['clubs']:
