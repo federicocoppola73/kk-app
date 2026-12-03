@@ -44,6 +44,17 @@ MARCATORI = re.compile(
     r"de\s+la\s+universidad|of\s+sport|sport\s+association)\b.*$", re.I)
 
 
+# Nomi che la regola lascia troppo lunghi: nome ottenuto -> nome breve da usare (si applica ai file già abbreviati o no)
+CORREZIONI = {
+    'Bagnères-de-Luchon Sports Cierp-Gaud-Marignac': 'Luchon-Cierp', 'Merchants United Social, Sports and Cultural': 'Merchants United',
+    'Ethnikos Omilos Filathlon Pireos Falirou': 'Ethnikos Pireo', 'Escuela Municipal Deportivo Binacional': 'Binacional',
+    'Football Bourg-en-Bresse Péronnas 01': 'Bourg-Péronnas', 'Club de Gimnasia y Esgrima La Plata': 'Gimnasia La Plata',
+    'Asociación Civil Mineros de Guayana': 'Mineros de Guayana', 'Instituto Atlético Central Córdoba': 'Instituto',
+    'Fuenlabrada Promesas Madrid 2021': 'Fuenlabrada Promesas', 'Deportivo Independiente Medellín': 'Independiente Medellín',
+    'San Francisco Golden Gate Gales': 'SF Golden Gate Gales', 'Racing Club de France Football': 'Racing Paris',
+    'Montpellier Hérault Sport Club': 'Montpellier',
+}
+
 def abbrevia(nome):
     """Regola di ripiego: toglie prefissi e forme giuridiche, ma non lascia mai un nome vuoto o di una lettera."""
     n = re.sub(r"\s*\([^)]*\)", "", (nome or '')).strip()
@@ -141,6 +152,7 @@ def main():
     for p in persone:
         for c in p['clubs']:
             c['short'] = nomi.get(c.get('id'), abbrevia(c['name']))
+            c['short'] = CORREZIONI.get(c['short'], c['short'])
 
     with open(args.out, 'w', encoding='utf-8') as f:
         json.dump(persone, f, ensure_ascii=False, separators=(',', ':'))
