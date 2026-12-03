@@ -82,9 +82,9 @@ export function selectPlayers(players: FootballPlayer[], f: PlayerFilter): Footb
 }
 
 /** Per il quiz Career Path: stessa forma dei giocatori scritti a mano. */
-export function toPathEntry(p: FootballPlayer): PathEntry {
+export function toPathEntry(p: FootballPlayer, idPrefix = 'wd-'): PathEntry {
   return {
-    id: `wd-${p.id}`,
+    id: `${idPrefix}${p.id}`,
     name: p.name,
     clubs: p.stints.map((s) => ({ name: s.club, flag: flagEmoji(s.country), from: s.from, to: s.to, ...(s.loan ? { loan: true } : {}) })),
   };

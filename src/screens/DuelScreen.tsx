@@ -1,4 +1,4 @@
-import { findPathEntry, loadFootballData, syncFootballData } from '../services/footballData';
+import { findPathEntry, refreshAllFootballData } from '../services/footballData';
 import { decodeRound } from '../utils/duelRound';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Share, TextInput, View } from 'react-native';
@@ -175,12 +175,11 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
     try {
       const me = await getMyIdentity(uid, '');
       // Con i giocatori scaricati il round contiene i codici esatti: servono i dati in memoria (e, se mancano, quelli piu' recenti).
-      await loadFootballData();
+      await refreshAllFootballData().catch(() => undefined);
       const canPlay = (duel: Duel) => !duel.round || decodeRound(duel.round, findPathEntry) !== null;
       let res = await startDuelAsOpponent(code, me, list, canPlay);
       if ('error' in res && res.error === 'data-missing') {
-        await syncFootballData();
-        await loadFootballData();
+        await refreshAllFootballData().catch(() => undefined);
         res = await startDuelAsOpponent(code, me, list, canPlay);
       }
       if ('error' in res) {

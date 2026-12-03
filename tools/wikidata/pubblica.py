@@ -2,12 +2,14 @@
 """Prepara i file da pubblicare su GitHub (scaricati dall'app on demand, come le audioguide).
 
 Uso:
-    python pubblica.py pacchetto-finale.json --out ../../data/calcio
+    python pubblica.py pacchetto-finale.json --out ../kk-data/generated/wikidata-players
+    python pubblica.py allenatori-finale.json --nome allenatori --out ../kk-data/generated/wikidata-coaches
 
 Scrive nella cartella di destinazione:
   club.json               { idClub: [nomeBreve, codicePaese] }   (una volta sola per tutti)
   giocatori-base.json     giocatori iconic + known   (basta per il gioco normale)
   giocatori-esperti.json  giocatori hard + expert    (livelli difficili)
+  (con --nome allenatori i file si chiamano allenatori-base.json e allenatori-esperti.json)
   manifest.json           versione, data, conteggi, fonte e, per ogni file, byte e sha256
 
 Giocatore compatto:
@@ -62,6 +64,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('input')
     ap.add_argument('--out', default='data/calcio')
+    ap.add_argument('--nome', default='giocatori', choices=['giocatori', 'allenatori'],
+                    help="prefisso dei file: giocatori-base.json ... oppure allenatori-base.json ...")
     args = ap.parse_args()
 
     with open(args.input, encoding='utf-8') as f:
@@ -72,8 +76,8 @@ def main():
 
     os.makedirs(args.out, exist_ok=True)
     file = [scrivi(args.out, 'club.json', club),
-            scrivi(args.out, 'giocatori-base.json', base),
-            scrivi(args.out, 'giocatori-esperti.json', esperti)]
+            scrivi(args.out, f'{args.nome}-base.json', base),
+            scrivi(args.out, f'{args.nome}-esperti.json', esperti)]
     versione = hashlib.sha256(''.join(x['sha256'] for x in file).encode()).hexdigest()[:12]
     manifest = {'versione': versione, 'creato': datetime.date.today().isoformat(), 'fonte': FONTE,
                 'giocatori': {'base': len(base), 'esperti': len(esperti)}, 'club': len(club), 'file': file}

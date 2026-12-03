@@ -16,7 +16,7 @@ import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
 import { careerPlayers } from '../data/careerPaths';
 import { coachPaths } from '../data/coachPaths';
-import { findPathEntry, getFootballData } from '../services/footballData';
+import { COACH_ID_PREFIX, PLAYER_ID_PREFIX, findPathEntry, getCoachData, getFootballData } from '../services/footballData';
 import { decodeRound, encodeRound } from '../utils/duelRound';
 import { selectPlayers, toPathEntry } from '../utils/footballFormat';
 
@@ -54,11 +54,13 @@ function similarity(a: PathEntry, b: PathEntry): number {
   return b.clubs.reduce((score, club) => score + (aClubs.has(club.name) ? 1 : 0), 0);
 }
 
-/** Giocatori noti (almeno 40 pagine Wikipedia e 3 club) dal database Wikidata scaricato; null se non e' ancora disponibile. */
-function downloadedPlayers(): PathEntry[] | null {
-  const data = getFootballData();
+/** Dal database scaricato (giocatori o allenatori) quelli noti e con almeno 3 club; null se non e' ancora disponibile. */
+function downloadedPool(coach: boolean): PathEntry[] | null {
+  const data = coach ? getCoachData() : getFootballData();
   if (!data) return null;
-  const pool = selectPlayers(data.players, { minLinks: 40, minClubs: 3 }).map(toPathEntry);
+  const prefix = coach ? COACH_ID_PREFIX : PLAYER_ID_PREFIX;
+  // Gli allenatori hanno meno pagine Wikipedia dei giocatori: soglia piu' bassa.
+  const pool = selectPlayers(data.players, { minLinks: coach ? 25 : 40, minClubs: 3 }).map((p) => toPathEntry(p, prefix));
   return pool.length >= 100 ? pool : null;
 }
 
@@ -80,9 +82,9 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
   // Duello: chi lo crea gioca con i giocatori scaricati (se li ha) e salva le domande esatte nel duello; chi risponde le ricostruisce.
   // Un duello senza domande salvate (vecchio o creato senza dati) si gioca con il gruppo fisso e il seme, come prima.
   const [pool] = useState<PathEntry[]>(() => {
-    if (isCoach) return coachPaths;
-    if (duel?.role === 'respond' && !duel.round) return careerPlayers;
-    return downloadedPlayers() || careerPlayers;
+    const fixed = isCoach ? coachPaths : careerPlayers;
+    if (duel?.role === 'respond' && !duel.round) return fixed;
+    return downloadedPool(isCoach) || fixed;
   });
   const coachText = COACH_TEXT[locale];
   const challenge = useChallengeRound(daily, locale, duel);
@@ -94,7 +96,7 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
     }
     const round = duel ? withSeed(duel.seed, () => createRound(pool)) : createRound(pool);
     // Chi crea il duello con i giocatori scaricati lo registra con le domande esatte (si legge quando il duello viene inviato).
-    if (duel?.role === 'create' && round.every((q) => q.player.id.startsWith('wd-'))) duel.round = encodeRound(round);
+    if (duel?.role === 'create' && round.every((q) => /^w[dc]-/.test(q.player.id))) duel.round = encodeRound(round);
     return round;
   });
   const [questionIndex, setQuestionIndex] = useState(0);
