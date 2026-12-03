@@ -1,0 +1,1001 @@
+{
+"Q101959": [
+"black",
+"white",
+"green"
+],
+"Q1023227": [
+"green",
+"yellow"
+],
+"Q1023235": [
+"blue",
+"white"
+],
+"Q1023532": [
+"red",
+"black"
+],
+"Q1024264": [
+"red",
+"white"
+],
+"Q102720": [
+"blue",
+"white"
+],
+"Q10286": [
+"red",
+"navy blue"
+],
+"Q10300": [
+"white",
+"red"
+],
+"Q1031200": [
+"green",
+"yellow"
+],
+"Q10407": [
+"red",
+"white"
+],
+"Q1045811": [
+"red",
+"white"
+],
+"Q1046440": [
+"black",
+"white"
+],
+"Q104761": [
+"red",
+"black"
+],
+"Q10499": [
+"white",
+"green"
+],
+"Q1051013": [
+"blue",
+"white"
+],
+"Q1052219": [
+"black",
+"white"
+],
+"Q105844": [
+"blue",
+"white",
+"black"
+],
+"Q105853": [
+"blue",
+"white"
+],
+"Q1059399": [
+"yellow",
+"black"
+],
+"Q1061627": [
+"red",
+"white"
+],
+"Q106394": [
+"red",
+"white",
+"black"
+],
+"Q1067737": [
+"red",
+"white"
+],
+"Q107818": [
+"red",
+"white"
+],
+"Q1103168": [
+"red",
+"black"
+],
+"Q1108181": [
+"blue",
+"white"
+],
+"Q1132418": [
+"blue",
+"white"
+],
+"Q1136016": [
+"blue",
+"red"
+],
+"Q1143000": [
+"blue",
+"gold"
+],
+"Q118919": [
+"yellow",
+"purple"
+],
+"Q11938": [
+"red",
+"white"
+],
+"Q11945": [
+"red",
+"white"
+],
+"Q11961": [
+"black",
+"white"
+],
+"Q11979": [
+"yellow",
+"blue"
+],
+"Q12168": [
+"blue",
+"white"
+],
+"Q126334": [
+"blue",
+"white"
+],
+"Q1280895": [
+"red",
+"white"
+],
+"Q13361030": [
+"sky blue",
+"navy blue"
+],
+"Q1346314": [
+"green",
+"white"
+],
+"Q138230": [
+"blue",
+"white"
+],
+"Q1387105": [
+"blue",
+"white"
+],
+"Q1387710": [
+"white",
+"red"
+],
+"Q1387855": [
+"red",
+"white"
+],
+"Q1398111": [
+"red",
+"black"
+],
+"Q141931": [
+"yellow",
+"black"
+],
+"Q1423118": [
+"yellow",
+"red"
+],
+"Q14551982": [
+"black",
+"white"
+],
+"Q1480985": [
+"yellow",
+"red"
+],
+"Q15214308": [
+"purple",
+"white"
+],
+"Q153539": [
+"green",
+"white"
+],
+"Q154053": [
+"yellow",
+"blue"
+],
+"Q154293": [
+"blue",
+"white"
+],
+"Q1543501": [
+"green",
+"white"
+],
+"Q157352": [
+"black",
+"blue"
+],
+"Q15755": [
+"red",
+"green",
+"white"
+],
+"Q157828": [
+"blue",
+"white",
+"red"
+],
+"Q15789": [
+"red",
+"white"
+],
+"Q160530": [
+"purple",
+"white"
+],
+"Q162251": [
+"red",
+"blue"
+],
+"Q16344": [
+"red",
+"white"
+],
+"Q1636019": [
+"orange",
+"green"
+],
+"Q167615": [
+"black",
+"blue"
+],
+"Q17479": [
+"red",
+"black"
+],
+"Q1815297": [
+"blue",
+"white"
+],
+"Q182876": [
+"white",
+"blue"
+],
+"Q18380286": [
+"black",
+"gold"
+],
+"Q18519": [
+"red",
+"white"
+],
+"Q187326": [
+"red",
+"white"
+],
+"Q188277": [
+"blue",
+"white"
+],
+"Q1886": [
+"black",
+"blue"
+],
+"Q188841": [
+"blue",
+"red",
+"white"
+],
+"Q190526": [
+"yellow",
+"black"
+],
+"Q191264": [
+"red",
+"white"
+],
+"Q191843": [
+"red",
+"yellow"
+],
+"Q192597": [
+"green",
+"white"
+],
+"Q192873": [
+"orange",
+"black"
+],
+"Q19509": [
+"red",
+"black"
+],
+"Q19512": [
+"yellow",
+"blue"
+],
+"Q19516": [
+"red",
+"white"
+],
+"Q19597": [
+"blue",
+"white"
+],
+"Q19603": [
+"red",
+"white"
+],
+"Q196160": [
+"yellow",
+"blue"
+],
+"Q198034": [
+"red",
+"black"
+],
+"Q200321": [
+"blue",
+"white"
+],
+"Q201360": [
+"blue",
+"white"
+],
+"Q202093": [
+"maroon",
+"white"
+],
+"Q204220": [
+"red",
+"white"
+],
+"Q204357": [
+"white",
+"navy blue"
+],
+"Q204675": [
+"red",
+"green",
+"white"
+],
+"Q206692": [
+"white",
+"blue"
+],
+"Q208228": [
+"red",
+"white"
+],
+"Q208399": [
+"blue",
+"white"
+],
+"Q20855983": [
+"orange",
+"blue"
+],
+"Q209895": [
+"red",
+"white"
+],
+"Q210864": [
+"yellow",
+"red"
+],
+"Q210961": [
+"blue",
+"white"
+],
+"Q216459": [
+"black",
+"white"
+],
+"Q216503": [
+"red",
+"green"
+],
+"Q216523": [
+"maroon",
+"yellow"
+],
+"Q216661": [
+"white",
+"blue"
+],
+"Q218372": [
+"red",
+"white"
+],
+"Q219098": [
+"red",
+"black"
+],
+"Q219120": [
+"black",
+"white"
+],
+"Q219233": [
+"yellow",
+"black"
+],
+"Q219241": [
+"navy blue"
+],
+"Q220621": [
+"red",
+"white"
+],
+"Q221927": [
+"blue",
+"white"
+],
+"Q223262": [
+"blue",
+"white"
+],
+"Q223620": [
+"blue",
+"white"
+],
+"Q2268833": [
+"purple",
+"white"
+],
+"Q22707": [
+"blue",
+"white"
+],
+"Q2317584": [
+"red",
+"white"
+],
+"Q2318771": [
+"white",
+"red"
+],
+"Q2332493": [
+"black",
+"white"
+],
+"Q2373463": [
+"red",
+"white"
+],
+"Q238593": [
+"black",
+"red"
+],
+"Q24185298": [
+"gold",
+"navy blue"
+],
+"Q24680": [
+"red",
+"white"
+],
+"Q24689": [
+"yellow",
+"black"
+],
+"Q24699": [
+"yellow",
+"blue"
+],
+"Q24711": [
+"green",
+"white"
+],
+"Q24719": [
+"yellow",
+"black"
+],
+"Q24904": [
+"green",
+"yellow"
+],
+"Q2562022": [
+"yellow",
+"blue"
+],
+"Q268776": [
+"blue",
+"white"
+],
+"Q2693": [
+"yellow",
+"blue"
+],
+"Q270051": [
+"red",
+"white"
+],
+"Q272712": [
+"green",
+"blue"
+],
+"Q2768": [
+"maroon"
+],
+"Q2798": [
+"black",
+"white"
+],
+"Q287129": [
+"black",
+"white"
+],
+"Q288419": [
+"yellow",
+"blue"
+],
+"Q289707": [
+"maroon",
+"white"
+],
+"Q291848": [
+"red",
+"white"
+],
+"Q2945011": [
+"green",
+"yellow"
+],
+"Q298217": [
+"green",
+"white"
+],
+"Q303121": [
+"yellow",
+"black"
+],
+"Q308683": [
+"red",
+"navy blue"
+],
+"Q309059": [
+"blue",
+"red"
+],
+"Q309095": [
+"navy blue",
+"red"
+],
+"Q309400": [
+"red",
+"black"
+],
+"Q316865": [
+"black",
+"green",
+"white"
+],
+"Q318348": [
+"red",
+"green",
+"black"
+],
+"Q319136": [
+"black",
+"white"
+],
+"Q328313": [
+"orange",
+"white"
+],
+"Q329812": [
+"sky blue",
+"navy blue"
+],
+"Q332664": [
+"red",
+"white",
+"blue"
+],
+"Q335483": [
+"blue",
+"white"
+],
+"Q33748": [
+"red",
+"black",
+"white"
+],
+"Q344328": [
+"yellow",
+"black"
+],
+"Q35933": [
+"white",
+"black"
+],
+"Q369349": [
+"red",
+"white"
+],
+"Q370712": [
+"black",
+"red"
+],
+"Q372599": [
+"red",
+"white"
+],
+"Q374069": [
+"blue",
+"white"
+],
+"Q38568": [
+"white",
+"red",
+"black"
+],
+"Q390256": [
+"black",
+"white"
+],
+"Q391353": [
+"red",
+"blue"
+],
+"Q417685": [
+"green",
+"white"
+],
+"Q430993": [
+"white",
+"red"
+],
+"Q434929": [
+"black",
+"white"
+],
+"Q43710": [
+"red",
+"white"
+],
+"Q4382304": [
+"white",
+"black"
+],
+"Q457163": [
+"yellow",
+"black"
+],
+"Q459090": [
+"yellow",
+"blue"
+],
+"Q460448": [
+"yellow",
+"blue"
+],
+"Q47518754": [
+"gold",
+"navy blue"
+],
+"Q478317": [
+"white",
+"green"
+],
+"Q479351": [
+"blue",
+"white"
+],
+"Q498473": [
+"red",
+"white"
+],
+"Q501372": [
+"red",
+"yellow"
+],
+"Q501693": [
+"blue",
+"white"
+],
+"Q503321": [
+"red",
+"white"
+],
+"Q513237": [
+"green",
+"black"
+],
+"Q513840": [
+"green",
+"white"
+],
+"Q51976": [
+"green",
+"white"
+],
+"Q522283": [
+"green",
+"white"
+],
+"Q541744": [
+"white",
+"red"
+],
+"Q575370": [
+"blue",
+"black"
+],
+"Q576285": [
+"white"
+],
+"Q598834": [
+"yellow",
+"black",
+"white"
+],
+"Q606210": [
+"blue",
+"white"
+],
+"Q60643348": [
+"green",
+"black"
+],
+"Q611653": [
+"black",
+"white"
+],
+"Q621120": [
+"black",
+"white"
+],
+"Q622432": [
+"green",
+"white"
+],
+"Q623730": [
+"red",
+"white"
+],
+"Q632511": [
+"green",
+"blue"
+],
+"Q633223": [
+"green",
+"white"
+],
+"Q639525": [
+"black",
+"white"
+],
+"Q641373": [
+"red",
+"black"
+],
+"Q642291": [
+"red",
+"blue"
+],
+"Q642408": [
+"maroon",
+"sky blue"
+],
+"Q643107": [
+"green",
+"black"
+],
+"Q646596": [
+"white",
+"blue"
+],
+"Q650365": [
+"yellow",
+"blue"
+],
+"Q653119": [
+"red",
+"black"
+],
+"Q659212": [
+"green",
+"white"
+],
+"Q6641": [
+"white",
+"red"
+],
+"Q66642491": [
+"red",
+"navy blue"
+],
+"Q6673": [
+"maroon",
+"white"
+],
+"Q670186": [
+"red",
+"white"
+],
+"Q689874": [
+"navy blue",
+"sky blue"
+],
+"Q702455": [
+"white",
+"red"
+],
+"Q736937": [
+"white",
+"blue"
+],
+"Q738060": [
+"orange",
+"black"
+],
+"Q73971": [
+"red",
+"white"
+],
+"Q740637": [
+"red",
+"white"
+],
+"Q744353": [
+"black",
+"white"
+],
+"Q745246": [
+"green",
+"white"
+],
+"Q749589": [
+"red",
+"yellow"
+],
+"Q757470": [
+"sky blue",
+"white"
+],
+"Q760736": [
+"orange",
+"black"
+],
+"Q768253": [
+"blue",
+"white"
+],
+"Q770740": [
+"red",
+"blue"
+],
+"Q80955": [
+"white",
+"black"
+],
+"Q80958": [
+"black",
+"white"
+],
+"Q80964": [
+"green",
+"white"
+],
+"Q80987": [
+"maroon",
+"green",
+"white"
+],
+"Q81888": [
+"white",
+"red"
+],
+"Q822722": [
+"red",
+"yellow"
+],
+"Q824850": [
+"red",
+"black"
+],
+"Q838134": [
+"red",
+"green"
+],
+"Q838534": [
+"red",
+"blue",
+"white"
+],
+"Q8408": [
+"yellow",
+"blue"
+],
+"Q843396": [
+"green",
+"white"
+],
+"Q845859": [
+"blue"
+],
+"Q8476": [
+"maroon"
+],
+"Q849823": [
+"yellow",
+"blue"
+],
+"Q849949": [
+"red",
+"blue"
+],
+"Q852079": [
+"white",
+"black"
+],
+"Q854167": [
+"yellow",
+"black"
+],
+"Q856119": [
+"blue",
+"white"
+],
+"Q8623": [
+"red",
+"green"
+],
+"Q867921": [
+"yellow",
+"black"
+],
+"Q870182": [
+"red",
+"blue"
+],
+"Q8723": [
+"green",
+"white"
+],
+"Q8749": [
+"sky blue",
+"white"
+],
+"Q875120": [
+"yellow",
+"blue"
+],
+"Q8760": [
+"blue",
+"white"
+],
+"Q876568": [
+"red",
+"yellow"
+],
+"Q8812": [
+"red",
+"white"
+],
+"Q8823": [
+"red",
+"blue"
+],
+"Q910444": [
+"green",
+"white"
+],
+"Q916199": [
+"white",
+"green"
+],
+"Q926438": [
+"red",
+"blue"
+],
+"Q971490": [
+"yellow",
+"green"
+],
+"Q97905916": [
+"red",
+"green",
+"white"
+]
+}
