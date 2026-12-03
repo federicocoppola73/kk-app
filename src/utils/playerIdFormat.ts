@@ -41,6 +41,11 @@ export const PLAYER_ID_MIN_POOL = 100;
 const ACTIVE_MAX_AGE = 6;
 /** Wikidata include il settore giovanile: la carriera "vera" si conta dai 16 anni. */
 const SENIOR_AGE = 16;
+/**
+ * Paesi i cui giocatori hanno molte lingue Wikipedia anche se sono noti quasi solo in patria: chi non ha mai giocato all'estero
+ * entra solo con almeno tante lingue (Giappone: 139 giocatori nel gruppo, ma 61 hanno giocato solo in Giappone).
+ */
+const DOMESTIC_ONLY_MIN_LINKS: Record<string, number> = { JP: 60 };
 
 /** Null se mancano dati indispensabili o se non si sa se il giocatore e' ancora in attivita'. */
 export function toPlayerIdItem(player: FootballPlayer, bio: PlayerBio | undefined, currentYear: number): PlayerIdItem | null {
@@ -57,6 +62,8 @@ export function toPlayerIdItem(player: FootballPlayer, bio: PlayerBio | undefine
   const clubs = new Set(senior.map((s) => s.clubId)).size;
   if (clubs < 1) return null;
   const countries = new Set(senior.map((s) => s.country).filter(Boolean)).size;
+  const domesticOnlyMin = DOMESTIC_ONLY_MIN_LINKS[player.nationality];
+  if (domesticOnlyMin && player.links < domesticOnlyMin && !senior.some((s) => s.country && s.country !== player.nationality)) return null;
   const activeFrom = Math.max(Math.min(...senior.map((s) => s.from)), seniorFrom);
   if (activeTo !== null && activeTo < activeFrom) return null;
   return {
