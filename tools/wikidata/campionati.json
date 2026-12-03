@@ -202,5 +202,71 @@
   "paese": "MX",
   "nome": "Ascenso MX",
   "livello": 2
+ },
+ {
+  "qid": "Q607965",
+  "paese": "IT",
+  "nome": "Serie C",
+  "livello": 3
+ },
+ {
+  "qid": "Q154069",
+  "paese": "DE",
+  "nome": "3. Liga",
+  "livello": 3
+ },
+ {
+  "qid": "Q669073",
+  "paese": "CH",
+  "nome": "Challenge League",
+  "livello": 2
+ },
+ {
+  "qid": "Q650236",
+  "paese": "AT",
+  "nome": "Austrian Football Second League",
+  "livello": 2
+ },
+ {
+  "qid": "Q2037826",
+  "paese": "BR",
+  "nome": "Campeonato Brasileiro Série C",
+  "livello": 3
+ },
+ {
+  "qid": "Q864298",
+  "paese": "FR",
+  "nome": "Ligue 3",
+  "livello": 3
+ },
+ {
+  "qid": "Q1061291",
+  "paese": "FR",
+  "nome": "Championnat National",
+  "livello": 3
+ },
+ {
+  "qid": "Q100486747",
+  "paese": "ES",
+  "nome": "Primera Federación",
+  "livello": 3
+ },
+ {
+  "qid": "Q1780954",
+  "paese": "TR",
+  "nome": "TFF Second League",
+  "livello": 3
+ },
+ {
+  "qid": "Q17446411",
+  "paese": "AR",
+  "nome": "Torneo Federal A",
+  "livello": 3
+ },
+ {
+  "qid": "Q1146403",
+  "paese": "AR",
+  "nome": "Primera B Metropolitana",
+  "livello": 3
  }
 ]

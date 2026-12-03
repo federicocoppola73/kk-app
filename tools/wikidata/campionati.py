@@ -22,6 +22,11 @@ from extract import sparql, val, qid
 PAESI = {
     'IT': 'Q38', 'GB': 'Q145', 'ES': 'Q29', 'DE': 'Q183', 'FR': 'Q142', 'PT': 'Q45', 'NL': 'Q55', 'BE': 'Q31',
     'TR': 'Q43', 'CH': 'Q39', 'AT': 'Q40', 'BR': 'Q155', 'AR': 'Q414', 'US': 'Q30', 'MX': 'Q96',
+    # Altri Paesi per allargare club e stadi
+    'RU': 'Q159', 'UA': 'Q212', 'PL': 'Q36', 'CZ': 'Q213', 'GR': 'Q41', 'DK': 'Q35', 'SE': 'Q34', 'NO': 'Q20',
+    'HR': 'Q224', 'RS': 'Q403', 'RO': 'Q218', 'HU': 'Q28', 'IE': 'Q27', 'BG': 'Q219', 'SK': 'Q214', 'FI': 'Q33',
+    'JP': 'Q17', 'KR': 'Q884', 'AU': 'Q408', 'SA': 'Q851', 'EG': 'Q79', 'MA': 'Q1028', 'CO': 'Q739', 'CL': 'Q298',
+    'UY': 'Q77', 'PY': 'Q733', 'EC': 'Q736', 'PE': 'Q419', 'CA': 'Q16', 'CN': 'Q148', 'IL': 'Q801',
 }
 
 
