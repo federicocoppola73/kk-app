@@ -39,7 +39,8 @@ def query_club(lega):
         'SELECT ?club ?clubLabel ?inc ?stad ?col ?colLabel ?hq ?hqLabel ?hqIt ?links ?short (LANG(?short) AS ?sl) WHERE { '
         f'?club p:P118 ?st . ?st ps:P118 wd:{lega} . FILTER NOT EXISTS {{ ?st pq:P582 ?fine }} '
         'FILTER NOT EXISTS { ?club wdt:P576 ?sciolto } '
-        'OPTIONAL { ?club wdt:P571 ?inc } OPTIONAL { ?club wdt:P115 ?stad } OPTIONAL { ?club wdt:P6364 ?col } '
+        '?club wdt:P31/wdt:P279* wd:Q476028 . '  # solo club di calcio (senza questo entrano anche calciatori e squadre di altri sport)
+        'OPTIONAL { ?club wdt:P571 ?inc } OPTIONAL { ?club wdt:P115 ?stad } OPTIONAL { ?club wdt:P6364|wdt:P462 ?col } '
         'OPTIONAL { ?club wdt:P159 ?hq . OPTIONAL { ?hq rdfs:label ?hqIt FILTER(LANG(?hqIt) = "it") } } '
         'OPTIONAL { ?club wdt:P1813 ?short } ?club wikibase:sitelinks ?links . '
         'SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }')
@@ -148,7 +149,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--campionati', default='campionati.json')
     ap.add_argument('--out', default='club-stadi.json')
+    ap.add_argument('--per-lega', type=int, default=30, help='quanti club tenere per campionato (i piu noti): scarta i club storici senza data di fine')
+    ap.add_argument('--colori', help='file JSON {idClub: ["bianco", "rosso"]} per completare i colori mancanti a mano')
     args = ap.parse_args()
+    manuali = json.load(open(args.colori, encoding='utf-8')) if args.colori else {}
     with open(args.campionati, encoding='utf-8') as f:
         leghe = json.load(f)
 
@@ -156,8 +160,12 @@ def main():
     for lega in leghe:
         print(f"{lega['paese']} {lega['nome']} ({lega['qid']})...")
         club = leggi_club(sparql(query_club(lega['qid'])), lega)
-        print(f'  {len(club)} club')
-        tutti_club.extend(club.values())
+        scelti = sorted(club.values(), key=lambda c: -c['links'])[:args.per_lega]
+        print(f'  {len(club)} club, tenuti i {len(scelti)} piu noti')
+        tutti_club.extend(scelti)
+    for c in tutti_club:
+        if c['id'] in manuali:
+            c['colori'] = manuali[c['id']]
 
     ids_stadi = sorted({c['stadioId'] for c in tutti_club if c['stadioId']})
     stadi = {}
@@ -177,6 +185,8 @@ def main():
     print('Club completi per campionato:', dict(collections.Counter(f"{c['paese']} {c['campionatoNome']}" for c in c_ok)))
     print('Mancano -> fondazione:', sum(1 for c in club if not c['fondato']), '| colori:', sum(1 for c in club if not c['colori']),
           '| citta:', sum(1 for c in club if not c['citta']), '| stadio:', sum(1 for c in club if not c['stadioId']))
+    senza_colori = [c for c in club if not c['colori'] and c['fondato'] and c['citta']]
+    print('Club noti a cui mancano SOLO i colori (da completare a mano):', [(c['id'], c['breve']) for c in senza_colori[:60]])
     print('Stadi: senza anno', sum(1 for s in out_stadi if not s.get('aperto')), '| senza capienza', sum(1 for s in out_stadi if not s.get('capienza')))
 
 
