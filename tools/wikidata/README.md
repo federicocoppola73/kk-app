@@ -31,3 +31,12 @@ Legge `generated/wikidata-players/giocatori-*.json`, tiene i giocatori con almen
 `bio.json` e aggiorna `manifest.json` (nuova `versione`). Se si interrompe basta rilanciarlo: riparte da `bio-parziale.json`.
 Poi: commit e push di kk-data (ramo `dati-wikidata`). Senza `bio.json` l'app usa i 20 giocatori fissi.
 Gli indizi: nazionalita', luogo e data di nascita, periodo di attivita', ruolo e fisico, carriera in numeri e premi.
+
+## colori_wikipedia.py
+
+Completa i colori dei club che su Wikidata non li hanno, leggendo il campo "colori" dell'infobox delle voci Wikipedia (de, it, fr, es, pt, en, nl, pl).
+Un club entra solo se tutte le parole sono colori riconosciuti e le lingue non si contraddicono; il resto finisce in `colori-wikipedia-revisione.txt`.
+
+    python colori_wikipedia.py club-stadi.json --out colori-wikipedia.json
+
+Poi si pubblica con `colori-manuali.json` (precedenza ai manuali) e `colori-wikipedia.json`.
