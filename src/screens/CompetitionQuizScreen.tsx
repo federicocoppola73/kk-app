@@ -41,7 +41,7 @@ function shuffle<T>(items: T[]): T[] {
 
 const yearOf = (year: string): number => Number.parseInt(year, 10) || 0;
 
-/** Gli indizi dal piu' difficile al piu' facile: edizione, un fatto del torneo, piazzamento, allenatore. Servono almeno tre indizi. */
+/** Gli indizi dal piu' difficile al piu' facile: edizione, piazzamento, allenatore. Solo fatti della squadra in quell'edizione: niente curiosita' del torneo (capocannoniere, miglior giocatore) che non portano alla squadra. */
 function getClues(item: CompetitionItem, data: CompetitionData, locale: SupportedLocale): Clue[] {
   const copy = kkCopy[locale];
   const { edition, team } = item;
@@ -52,8 +52,6 @@ function getClues(item: CompetitionItem, data: CompetitionData, locale: Supporte
     qf: copy.outQuarter, r16: copy.outR16, r32: copy.outR32, g2: copy.outGroup2, g: copy.outGroup,
   };
   const clues: Clue[] = [{ icon: '📅', label: copy.clueEdition, value: `${edition.y} ${tournamentName(tornei, edition.t, locale)}${host}` }];
-  if (edition.s?.length) clues.push({ icon: '⚽', label: copy.clueScorer, value: edition.s.join(', ') });
-  else if (edition.m?.length) clues.push({ icon: '⭐', label: copy.clueBestPlayer, value: edition.m.join(', ') });
   clues.push({ icon: '🏅', label: copy.cluePlacement, value: placing[item.outcome] ?? item.outcome });
   const coach = edition.c?.[team];
   if (coach) clues.push({ icon: '🧑‍💼', label: copy.clueCoach, value: coach });
@@ -195,7 +193,7 @@ function CompetitionRound({ locale, onBack, data }: Props & { data: CompetitionD
   const question = questions[questionIndex];
   const clues = getClues(question.item, data, locale);
   const isCorrect = selectedAnswer === question.item.team;
-  const multipliers = clues.length >= 4 ? [1, 0.75, 0.5, 0.25] : [1, 0.6, 0.3];
+  const multipliers = [1, 0.6, 0.3];
   const potentialPoints = Math.round(question.item.points * multipliers[Math.min(revealStage, clues.length - 1)]);
   const label = (team: string) => `${teamFlag(squadre, team)} ${teamName(squadre, team, locale)}`.trim();
 
