@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { AnswerGrid, CareerTimeline, ClueHeader, CluePanel, DemoNotice, FeedbackCard, GhostButton, QuizFrame, QuizResult, SectionLabel } from '../components/kk/quiz';
 import { kkCopy } from '../i18n/kkCopy';
+import { difficultyBadge } from '../utils/fameMix';
 import QuizCountdown from '../components/QuizCountdown';
 import QuizHelpControls from '../components/QuizHelpControls';
 import type { SupportedLocale } from '../i18n/locales';
@@ -150,6 +151,7 @@ export default function ClubQuizScreen({ locale, onBack, daily = null, duel = nu
   const isCorrect = selectedAnswer === question.club.id;
   const progress = ((questionIndex + 1) / ROUND_LENGTH) * 100;
   const multipliers = [1, 0.75, 0.5, 0.25];
+  const tier = question.club.links !== undefined ? fameTier(question.club.links) : undefined;
   const potentialPoints = Math.round(question.club.points * multipliers[Math.min(revealStage, clues.length - 1)]);
 
   useEffect(() => {
@@ -205,7 +207,7 @@ export default function ClubQuizScreen({ locale, onBack, daily = null, duel = nu
       ) : null}>
         {!showResult ? (
           <>
-            <ClueHeader left={`${t.clueCounter} ${revealStage + 1} / ${clues.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} />
+            <ClueHeader left={`${t.clueCounter} ${revealStage + 1} / ${clues.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} difficulty={difficultyBadge(tier, kkCopy[locale])} />
             <CluePanel clues={clues.map((clue, index) => ({ key: clue.label, icon: clue.icon, label: clue.label, value: clue.value, revealed: index <= revealStage }))} />
             {selectedAnswer === null && revealStage < clues.length - 1 ? <GhostButton label={t.revealNextClue} onPress={revealNextClue} /> : null}
             <SectionLabel text={t.selectAnswer} />

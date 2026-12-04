@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { AnswerGrid, CareerTimeline, ClueHeader, CluePanel, DemoNotice, FeedbackCard, GhostButton, QuizFrame, QuizResult, SectionLabel } from '../components/kk/quiz';
 import { kkCopy } from '../i18n/kkCopy';
+import { difficultyBadge } from '../utils/fameMix';
 import QuizCountdown from '../components/QuizCountdown';
 import QuizHelpControls from '../components/QuizHelpControls';
 import type { SupportedLocale } from '../i18n/locales';
@@ -144,7 +145,8 @@ export default function StadiumQuizScreen({ locale, onBack, daily = null, duel =
   const isCorrect = selectedAnswer === question?.stadium.id;
   const progress = ((questionIndex + 1) / ROUND_LENGTH) * 100;
   // Gli stadi poco noti valgono di piu'; senza il dato (gruppo fisso, dati vecchi) i punti restano quelli base.
-  const tierMultiplier = question && question.stadium.fame !== undefined ? STADIUM_TIER_POINTS[fameTier(question.stadium.fame)] : 1;
+  const tier = question && question.stadium.fame !== undefined ? fameTier(question.stadium.fame) : undefined;
+  const tierMultiplier = tier !== undefined ? STADIUM_TIER_POINTS[tier] : 1;
   const potentialPoints = Math.round(POINTS_BY_CLUE[Math.min(revealStage, POINTS_BY_CLUE.length - 1)] * tierMultiplier);
 
   useEffect(() => {
@@ -197,7 +199,7 @@ export default function StadiumQuizScreen({ locale, onBack, daily = null, duel =
       ) : null}>
         {!showResult ? (
           <>
-            <ClueHeader left={`${t.clueCounter} ${revealStage + 1} / ${clues.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} />
+            <ClueHeader left={`${t.clueCounter} ${revealStage + 1} / ${clues.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} difficulty={difficultyBadge(tier, kkCopy[locale])} />
             <CluePanel clues={clues.map((clue, index) => ({ key: clue.label, icon: clue.icon, label: clue.label, value: clue.value, revealed: index <= revealStage }))} />
             {selectedAnswer === null && revealStage < LAST_CLUE ? <GhostButton label={t.revealNextClue} onPress={revealNextClue} /> : null}
             <SectionLabel text={t.selectAnswer} />

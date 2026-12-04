@@ -10,7 +10,8 @@ export const TIER_POINTS = [1, 1.2, 1.4];
 /** Chi ha smesso prima di questo anno e' considerato "d'altri tempi". */
 export const OLD_BEFORE_YEAR = 1995;
 
-type Tiering<T> = (item: T) => number;
+type Tier = 0 | 1 | 2;
+type Tiering<T> = (item: T) => Tier;
 const cache = new WeakMap<object, Tiering<never>>();
 
 /** `endYearOf`: ultimo anno di attivita' (null = ancora in attivita'). Senza dati la fascia e' quella media. */
@@ -25,10 +26,15 @@ export function fameTierOf<T extends { id: string }>(
   const tierOf: Tiering<T> = (item) => {
     const links = linksOf(item);
     if (links === undefined) return 1;
-    const base = links > high ? 0 : links > mid ? 1 : 2;
+    const base: Tier = links > high ? 0 : links > mid ? 1 : 2;
     const end = endYearOf(item);
-    return typeof end === 'number' && end < OLD_BEFORE_YEAR ? Math.min(2, base + 1) : base;
+    return typeof end === 'number' && end < OLD_BEFORE_YEAR ? (base === 0 ? 1 : 2) : base;
   };
   cache.set(pool, tierOf as Tiering<never>);
   return tierOf;
+}
+
+/** Etichetta di difficolta' per la fascia di una domanda (0 facile, 1 media, 2 difficile); senza fascia nessuna etichetta. */
+export function difficultyBadge(tier: 0 | 1 | 2 | undefined, copy: { levelEasy: string; levelMedium: string; levelHard: string }): { tier: 0 | 1 | 2; label: string } | undefined {
+  return tier === undefined ? undefined : { tier, label: [copy.levelEasy, copy.levelMedium, copy.levelHard][tier] };
 }

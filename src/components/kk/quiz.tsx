@@ -82,12 +82,29 @@ export function QuizFrame({ kind, onBack, points, index, total, question, hideBo
 }
 
 /** Small header line above the clue panel: counter on the left, available points on the right. */
-export function ClueHeader({ left, points, pointsLabel }: { left: string; points: number; pointsLabel: string }) {
+/** Difficulty colours: green easy, yellow medium, red hard. */
+const TIER_COLORS = ['#3DDC84', kk.yellow, '#FF5A4F'] as const;
+
+export function DifficultyBadge({ tier, label }: { tier: 0 | 1 | 2; label: string }) {
+  const s = useS();
+  const color = TIER_COLORS[tier];
+  return (
+    <View accessibilityLabel={label} style={{ marginLeft: s(8), flexDirection: 'row', alignItems: 'center', paddingHorizontal: s(8), paddingVertical: s(2), borderRadius: s(10), borderWidth: 1.5, borderColor: color, backgroundColor: 'rgba(3,22,48,0.55)' }}>
+      <View style={{ width: s(7), height: s(7), borderRadius: s(4), backgroundColor: color, marginRight: s(5) }} />
+      <KText numberOfLines={1} style={{ fontFamily: fonts.heavy, fontSize: s(11), letterSpacing: 0.8, color }}>{label}</KText>
+    </View>
+  );
+}
+
+export function ClueHeader({ left, points, pointsLabel, difficulty }: { left: string; points: number; pointsLabel: string; difficulty?: { tier: 0 | 1 | 2; label: string } }) {
   const s = useS();
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: s(17), marginTop: s(12), marginBottom: s(6) }}>
-      <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(18), letterSpacing: 0.8, color: '#A9C4E4' }}>{left}</KText>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
+        <KText numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.condHeavy, fontSize: s(18), letterSpacing: 0.8, color: '#A9C4E4' }}>{left}</KText>
+        {difficulty ? <DifficultyBadge tier={difficulty.tier} label={difficulty.label} /> : null}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: s(8) }}>
         <Star size={s(17)} />
         <KText style={{ marginLeft: s(4), fontFamily: fonts.heavy, fontSize: s(16), color: kk.yellow }}>{pointsLabel}: {points}</KText>
       </View>

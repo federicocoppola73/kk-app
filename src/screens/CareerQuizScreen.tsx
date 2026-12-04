@@ -19,7 +19,7 @@ import { coachPaths } from '../data/coachPaths';
 import { COACH_ID_PREFIX, PLAYER_ID_PREFIX, findPathEntry, getCoachData, getFootballData } from '../services/footballData';
 import { decodeRound, encodeRound } from '../utils/duelRound';
 import { markSeen, pickUnseen, type SeenMode } from '../services/seenItems';
-import { PEOPLE_MIX, TIER_POINTS, fameTierOf } from '../utils/fameMix';
+import { PEOPLE_MIX, TIER_POINTS, difficultyBadge, fameTierOf } from '../utils/fameMix';
 import { selectPlayers, toPathEntry } from '../utils/footballFormat';
 
 const ROUND_LENGTH = 10;
@@ -152,7 +152,8 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
   const question = questions[questionIndex];
   const visibleClubs = question.player.clubs;
   // I giocatori e gli allenatori poco noti o di altri tempi valgono di piu'; il gruppo fisso (senza dato) resta ai punti base.
-  const tierMultiplier = question && question.player.links !== undefined ? TIER_POINTS[fameTierOf(pool, (entry) => entry.links, (entry) => entry.endYear)(question.player)] : 1;
+  const tier = question && question.player.links !== undefined ? fameTierOf(pool, (entry) => entry.links, (entry) => entry.endYear)(question.player) : undefined;
+  const tierMultiplier = tier !== undefined ? TIER_POINTS[tier] : 1;
   const potentialPoints = Math.round(POINTS[Math.min(revealStage - 1, POINTS.length - 1)] * tierMultiplier);
 
   useEffect(() => {
@@ -202,7 +203,7 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
       ) : null}>
         {!showResult ? (
           <>
-            <ClueHeader left={`${isCoach ? coachText.counter : t.careerClueCounter}: ${revealStage}/${question.player.clubs.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} />
+            <ClueHeader left={`${isCoach ? coachText.counter : t.careerClueCounter}: ${revealStage}/${question.player.clubs.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} difficulty={difficultyBadge(tier, kkCopy[locale])} />
             <CareerTimeline key={`timeline-${questionIndex}`} focusIndex={revealStage - 1} loanLabel={t.careerLoan} rows={visibleClubs.map((club, index) => ({ key: `${club.name}-${index}`, flag: club.flag, name: club.name, years: yearsText(club), loan: !!club.loan, tag: club.national ? coachText.national : undefined, revealed: index < revealStage }))} />
             {selectedAnswer === null && revealStage < question.player.clubs.length ? <GhostButton label={t.revealNextClue} onPress={() => setRevealStage((stage) => Math.min(stage + 1, question.player.clubs.length))} /> : null}
             <SectionLabel text={t.selectAnswer} />

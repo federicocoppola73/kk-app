@@ -19,7 +19,7 @@ import { findPlayerIdItem, getPlayerIdPool } from '../services/footballData';
 import { playerIdClues, type PlayerClueKey, type PlayerIdItem } from '../utils/playerIdFormat';
 import { decodeRound, encodeRound } from '../utils/duelRound';
 import { markSeen, pickUnseen } from '../services/seenItems';
-import { PEOPLE_MIX, TIER_POINTS, fameTierOf } from '../utils/fameMix';
+import { PEOPLE_MIX, TIER_POINTS, difficultyBadge, fameTierOf } from '../utils/fameMix';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
@@ -166,7 +166,8 @@ export default function QuizScreen({ locale, onBack, daily = null, duel = null }
   const isCorrect = selectedAnswer === question.player.id;
   const progress = ((questionIndex + 1) / ROUND_LENGTH) * 100;
   // I giocatori poco noti o di altri tempi valgono di piu'; il gruppo fisso (senza dato) resta ai punti base.
-  const tierMultiplier = question && question.player.links !== undefined ? TIER_POINTS[fameTierOf(pool, (item) => item.links, (item) => item.activeTo)(question.player)] : 1;
+  const tier = question && question.player.links !== undefined ? fameTierOf(pool, (item) => item.links, (item) => item.activeTo)(question.player) : undefined;
+  const tierMultiplier = tier !== undefined ? TIER_POINTS[tier] : 1;
   const pointsAvailable = Math.round(POINTS_BY_CLUE[revealStage] * tierMultiplier);
   const clues = getClues(question.player, t, locale);
   const visibleClues = clues;
@@ -215,7 +216,7 @@ export default function QuizScreen({ locale, onBack, daily = null, duel = null }
       ) : null}>
         {!showResult ? (
           <>
-            <ClueHeader left={`${t.playerClueCounter} ${revealStage + 1} / 5`} points={pointsAvailable} pointsLabel={t.pointsAvailable} />
+            <ClueHeader left={`${t.playerClueCounter} ${revealStage + 1} / 5`} points={pointsAvailable} pointsLabel={t.pointsAvailable} difficulty={difficultyBadge(tier, kkCopy[locale])} />
             <CluePanel clues={visibleClues.map((clue, index) => ({ key: clue.label, icon: clue.icon, label: clue.label, value: clue.value, revealed: index <= revealStage }))} />
             {selectedAnswer === null && revealStage < 4 ? <GhostButton label={t.revealNextClue} onPress={() => setRevealStage((stage) => Math.min(stage + 1, 4))} /> : null}
             <SectionLabel text={t.selectAnswer} />
