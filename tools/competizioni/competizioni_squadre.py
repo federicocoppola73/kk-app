@@ -13,7 +13,7 @@ import argparse, html, json, re, sys, time
 import urllib.parse
 from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
 
-VERSIONE = 'classifica v8b (HTML per primo, testo solo con Final result, controlli di coerenza)'
+VERSIONE = 'classifica v9 (righe corte incluse + confronto con le rose)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -157,7 +157,7 @@ def classifica_html(pagina_html):
         out, resto, esito_corrente = [], 0, ''
         for r in righe:
             celle_h = re.findall(r'<t([dh])([^>]*)>(.*?)</t[dh]>', r, flags=re.S)
-            if len(celle_h) < ncol - 1:
+            if len(celle_h) <= col:
                 continue
             testi = [_testo_html(c[2]) for c in celle_h]
             if len(celle_h) >= ncol:
@@ -167,11 +167,12 @@ def classifica_html(pagina_html):
                 resto -= 1
             else:
                 esito_corrente = ''
-            if not re.fullmatch(r'\d{1,2}', testi[0]):
+            mp = re.match(r'\d{1,2}', testi[0])
+            if not mp:
                 continue
             squadra = pulisci_nome(re.sub(r'\s*\((?:H|C|T|W|Q)\)\s*$|\s*\[[^\]]*\]', '', testi[col]))
             if squadra:
-                out.append({'pos': int(testi[0]), 'squadra': squadra, 'esito': esito_corrente})
+                out.append({'pos': int(mp.group(0)), 'squadra': squadra, 'esito': esito_corrente})
         if len(out) > len(migliore):
             migliore = out
     return migliore
@@ -295,8 +296,11 @@ def main():
             nsq = sq if isinstance(sq, int) else len(sq or [])
             ncl = len({x['squadra'] for x in r['classifica']})
             ccampioni = [x['squadra'] for x in r['classifica'] if x['pos'] == 1]
-            if nsq and abs(nsq - ncl) > 2:
-                scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica con {ncl} squadre, partecipanti {nsq}")
+            in_cl = {x['squadra'] for x in r['classifica']}
+            solo_rose = sorted(set(r['coach']) - in_cl)
+            solo_cl = sorted(in_cl - set(r['coach']))
+            if solo_rose or solo_cl:
+                scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica {ncl} squadre, partecipanti {nsq}; nelle rose ma non in classifica: {solo_rose}; in classifica ma non nelle rose: {solo_cl}")
             if len(r['classifica']) and (len(ccampioni) != 1 or len(ccampioni[0]) <= 1):
                 scarti.append(f"{e['torneo']} | {i} | {e['nome']}: vincitrice dubbia {ccampioni}")
         risultato[i] = r
