@@ -49,7 +49,8 @@ SIGLE = {
 }
 # stessa squadra scritta in modi diversi
 UNIFICA = {"Côte d'Ivoire": 'Ivory Coast', "People's Republic of China": 'China', 'Kingdom of Yugoslavia': 'Yugoslavia',
-           'Czech Republic': 'Czechia', 'Republic of Ireland': 'Republic of Ireland'}
+           'Czech Republic': 'Czechia', 'Republic of Ireland': 'Republic of Ireland',
+           'China PR': 'China', 'IR Iran': 'Iran', 'Korea Republic': 'South Korea', 'Korea DPR': 'North Korea', 'USA': 'United States'}
 
 
 def chiama(url, tentativi=5):

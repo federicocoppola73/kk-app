@@ -13,7 +13,7 @@ import argparse, html, json, re, sys, time
 import urllib.parse
 from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
 
-VERSIONE = 'classifica v9 (righe corte incluse + confronto con le rose)'
+VERSIONE = 'classifica v10 (alias nomi + elenco partecipanti)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -37,7 +37,7 @@ def coach_per_squadra(testo):
         squadra = voci('[[' + titolo + ']]' if '[[' not in titolo and '{{' not in titolo else titolo)
         ct = voci(m.group(1), False)
         if squadra and ct:
-            out.setdefault(squadra[0]['nome'], [x['nome'] for x in ct])
+            out.setdefault(pulisci_nome(squadra[0]['nome']), [x['nome'] for x in ct])
     return out
 
 
@@ -303,6 +303,7 @@ def main():
                 scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica {ncl} squadre, partecipanti {nsq}; nelle rose ma non in classifica: {solo_rose}; in classifica ma non nelle rose: {solo_cl}")
             if len(r['classifica']) and (len(ccampioni) != 1 or len(ccampioni[0]) <= 1):
                 scarti.append(f"{e['torneo']} | {i} | {e['nome']}: vincitrice dubbia {ccampioni}")
+        r['partecipanti'] = sorted(set(r['coach']) | {x['squadra'] for x in r['classifica']})
         risultato[i] = r
         if n % 20 == 0:
             print(f'  {n}/{len(ed)}')
