@@ -348,6 +348,7 @@ function AppContent() {
   const quizScreens: Record<PlayMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz', coach: 'coachQuiz', competition: 'competitionQuiz' };
   const startMode = (mode: PlayMode) => { setDailyRun(false); setDuelRun(null); setScreen(quizScreens[mode]); };
   const startDuel = (run: DuelRun) => { setDailyRun(false); setDuelRun(run); setScreen(quizScreens[run.mode]); };
+  const quizScreenNames: Record<string, true> = { playerQuiz: true, clubQuiz: true, stadiumQuiz: true, careerQuiz: true, coachQuiz: true, competitionQuiz: true };
   const leaveQuiz = () => { const wasDuel = duelRun !== null; setDailyRun(false); setDuelRun(null); setScreen(wasDuel ? 'duels' : 'home'); };
   const dailyTemplate = pickDailyTemplate(todayKey());
   const dailyDone = (claimedBonusIds ?? []).includes(dailyBonusId(todayKey()));
@@ -452,7 +453,8 @@ function AppContent() {
   return (
     <>
       {renderScreen()}
-      {missionRewards.length > 0 ? <MissionRewardModal reward={missionRewards[0]} locale={activeLocale} onClose={() => setMissionRewards((queue) => queue.slice(1))} /> : null}
+      {/* Mai insieme alla finestra del risultato del duello: su iPhone due finestre sovrapposte bloccano i tocchi. La ricompensa arriva appena si esce dal quiz. */}
+      {missionRewards.length > 0 && !(screen in quizScreenNames) ? <MissionRewardModal reward={missionRewards[0]} locale={activeLocale} onClose={() => setMissionRewards((queue) => queue.slice(1))} /> : null}
     </>
   );
 }
