@@ -13,7 +13,7 @@ import argparse, html, json, re, sys, time
 import urllib.parse
 from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
 
-VERSIONE = 'classifica v7 (con lettura dalla pagina HTML)'
+VERSIONE = 'classifica v8 (HTML per primo, testo solo con Final result, controlli di coerenza)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -53,7 +53,7 @@ def celle(riga):
     return c
 
 
-def classifica(testo):
+def classifica(testo, richiedi_esito=False):
     """Classifica finale: la tabella con intestazione 'Team' + (Pld, Pts o 'Final result'), ovunque sia nella pagina.
     [{pos, squadra, esito}] (solo posizioni numeriche; esito = ultima cella se testuale, es. 'Eliminated in quarterfinals'). Vuota se non si capisce."""
     testo = testo or ''
@@ -70,6 +70,8 @@ def classifica(testo):
         righe = blocco.split('\n|-')
         intest = ' '.join(righe[:2])
         if not (re.search(r'\bTeam\b', intest) and re.search(r'Pld|Pts|Final result', intest)):
+            continue
+        if richiedi_esito and 'Final result' not in blocco:
             continue
         out = []
         col = next((k for r in righe[:2] for k, x in enumerate(celle(r)) if re.fullmatch(r'\s*Team\s*', re.sub(r'<[^>]*>', '', x.split('|')[-1]))), None)
@@ -279,15 +281,22 @@ def main():
         if not r['coach']:
             scarti.append(f"{e['torneo']} | {i} | {e['nome']}: nessun ct trovato nelle rose")
         if e['torneo'] == 'FIFA World Cup':
-            r['classifica'] = classifica(wikitesto(e['pagina']))
+            r['classifica'] = classifica_html(html_pagina(e['pagina']))
+            if len(r['classifica']) < 8:
+                r['classifica'] = classifica(wikitesto(e['pagina']), richiedi_esito=True)
             if len(r['classifica']) < 8:
                 espanso = wikitesto_espanso(e['pagina'])
-                r['classifica'] = classifica(espanso)
-                if len(r['classifica']) < 8:
-                    r['classifica'] = classifica_html(html_pagina(e['pagina']))
+                r['classifica'] = classifica(espanso, richiedi_esito=True)
                 if len(r['classifica']) < 8:
                     dump.append('=== ' + e['nome'] + ' ===\n' + intorno(espanso, 'Final result') + '\n--- tabelle: ' + str(riassunto_tabelle(espanso)))
                     scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica finale non letta ({len(r['classifica'])} righe); tabelle con Team: {intestazioni(espanso)[:3]}")
+        if e['torneo'] == 'FIFA World Cup':
+            nsq, ncl = len(e.get('squadre') or []), len({x['squadra'] for x in r['classifica']})
+            ccampioni = [x['squadra'] for x in r['classifica'] if x['pos'] == 1]
+            if nsq and abs(nsq - ncl) > 2:
+                scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica con {ncl} squadre, partecipanti {nsq}")
+            if len(r['classifica']) and (len(ccampioni) != 1 or len(ccampioni[0]) <= 1):
+                scarti.append(f"{e['torneo']} | {i} | {e['nome']}: vincitrice dubbia {ccampioni}")
         risultato[i] = r
         if n % 20 == 0:
             print(f'  {n}/{len(ed)}')
