@@ -19,7 +19,7 @@ import { findPlayerIdItem, getPlayerIdPool } from '../services/footballData';
 import { playerIdClues, type PlayerClueKey, type PlayerIdItem } from '../utils/playerIdFormat';
 import { decodeRound, encodeRound } from '../utils/duelRound';
 import { markSeen, pickUnseen } from '../services/seenItems';
-import { PEOPLE_MIX, fameTierOf } from '../utils/fameMix';
+import { PEOPLE_MIX, TIER_POINTS, fameTierOf } from '../utils/fameMix';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
@@ -165,7 +165,9 @@ export default function QuizScreen({ locale, onBack, daily = null, duel = null }
   const question = questions[questionIndex];
   const isCorrect = selectedAnswer === question.player.id;
   const progress = ((questionIndex + 1) / ROUND_LENGTH) * 100;
-  const pointsAvailable = POINTS_BY_CLUE[revealStage];
+  // I giocatori poco noti o di altri tempi valgono di piu'; il gruppo fisso (senza dato) resta ai punti base.
+  const tierMultiplier = question && question.player.links !== undefined ? TIER_POINTS[fameTierOf(pool, (item) => item.links, (item) => item.activeTo)(question.player)] : 1;
+  const pointsAvailable = Math.round(POINTS_BY_CLUE[revealStage] * tierMultiplier);
   const clues = getClues(question.player, t, locale);
   const visibleClues = clues;
 

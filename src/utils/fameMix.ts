@@ -5,6 +5,8 @@
  * Chi ha chiuso la carriera da tanto tempo e' meno conosciuto da chi gioca oggi: scala di una fascia verso il difficile.
  */
 export const PEOPLE_MIX = [0.5, 0.3, 0.2];
+/** Moltiplicatore dei punti per fascia: facili x1, medi x1,2, difficili x1,4 (i meno noti e i piu' lontani nel tempo valgono di piu'). */
+export const TIER_POINTS = [1, 1.2, 1.4];
 /** Chi ha smesso prima di questo anno e' considerato "d'altri tempi". */
 export const OLD_BEFORE_YEAR = 1995;
 

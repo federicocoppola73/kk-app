@@ -19,7 +19,7 @@ import { coachPaths } from '../data/coachPaths';
 import { COACH_ID_PREFIX, PLAYER_ID_PREFIX, findPathEntry, getCoachData, getFootballData } from '../services/footballData';
 import { decodeRound, encodeRound } from '../utils/duelRound';
 import { markSeen, pickUnseen, type SeenMode } from '../services/seenItems';
-import { PEOPLE_MIX, fameTierOf } from '../utils/fameMix';
+import { PEOPLE_MIX, TIER_POINTS, fameTierOf } from '../utils/fameMix';
 import { selectPlayers, toPathEntry } from '../utils/footballFormat';
 
 const ROUND_LENGTH = 10;
@@ -151,7 +151,9 @@ export default function CareerQuizScreen({ locale, onBack, daily = null, duel = 
 
   const question = questions[questionIndex];
   const visibleClubs = question.player.clubs;
-  const potentialPoints = POINTS[Math.min(revealStage - 1, POINTS.length - 1)];
+  // I giocatori e gli allenatori poco noti o di altri tempi valgono di piu'; il gruppo fisso (senza dato) resta ai punti base.
+  const tierMultiplier = question && question.player.links !== undefined ? TIER_POINTS[fameTierOf(pool, (entry) => entry.links, (entry) => entry.endYear)(question.player)] : 1;
+  const potentialPoints = Math.round(POINTS[Math.min(revealStage - 1, POINTS.length - 1)] * tierMultiplier);
 
   useEffect(() => {
     if (countdownActive || selectedAnswer !== null || showResult || revealStage >= question.player.clubs.length) return;
