@@ -13,7 +13,7 @@ import argparse, html, json, re, sys, time
 import urllib.parse
 from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
 
-VERSIONE = 'classifica v8 (HTML per primo, testo solo con Final result, controlli di coerenza)'
+VERSIONE = 'classifica v8b (HTML per primo, testo solo con Final result, controlli di coerenza)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -291,7 +291,9 @@ def main():
                     dump.append('=== ' + e['nome'] + ' ===\n' + intorno(espanso, 'Final result') + '\n--- tabelle: ' + str(riassunto_tabelle(espanso)))
                     scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica finale non letta ({len(r['classifica'])} righe); tabelle con Team: {intestazioni(espanso)[:3]}")
         if e['torneo'] == 'FIFA World Cup':
-            nsq, ncl = len(e.get('squadre') or []), len({x['squadra'] for x in r['classifica']})
+            sq = e.get('squadre')
+            nsq = sq if isinstance(sq, int) else len(sq or [])
+            ncl = len({x['squadra'] for x in r['classifica']})
             ccampioni = [x['squadra'] for x in r['classifica'] if x['pos'] == 1]
             if nsq and abs(nsq - ncl) > 2:
                 scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica con {ncl} squadre, partecipanti {nsq}")
