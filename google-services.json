@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "177867688081",
+    "project_id": "kitkick-d9e41",
+    "storage_bucket": "kitkick-d9e41.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:177867688081:android:5771c0db466c8114535730",
+        "android_client_info": {
+          "package_name": "com.kitkick.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "177867688081-imut6mf57g00it4rvqh2oa4eh7odvibu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kitkick.app",
+            "certificate_hash": "4204b9acd01854b603ac8ee16eb05870ec6c2f48"
+          }
+        },
+        {
+          "client_id": "177867688081-jbjnse9ibi0sa7bvvtesf1dtj889174o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBexUA7FQv8DecqiZubDCHjh3jZx7hpmi0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "177867688081-jbjnse9ibi0sa7bvvtesf1dtj889174o.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "177867688081-omn5f63pov9fdbh47rrqcu0fk57f05ns.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.kitkick.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
