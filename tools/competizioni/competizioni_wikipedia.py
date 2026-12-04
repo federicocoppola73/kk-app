@@ -19,10 +19,10 @@ API_WP = 'https://en.wikipedia.org/w/api.php'
 ANNO_MAX = 2026
 
 CAMPI_POSIZIONE = {
-    1: ['champions', 'champion', 'winner', 'winners', 'first'],
-    2: ['runnersup', 'runnerup', 'second'],
-    3: ['third', 'thirdplace'],
-    4: ['fourth', 'fourthplace'],
+    1: ['champions', 'champion', 'winner', 'winners', 'first', 'championsother'],
+    2: ['runnersup', 'runnerup', 'second', 'runnerupother', 'runnersupother'],
+    3: ['third', 'thirdplace', 'thirdplaceother'],   # senza finale per il terzo posto qui ci sono le due semifinaliste
+    4: ['fourth', 'fourthplace', 'fourthplaceother'],
 }
 CAMPI_OSPITE = ['hostcountries', 'hostcountry', 'hosts', 'host', 'hostnations', 'hostnation', 'countries', 'country']
 CAMPI_CAPOCANNONIERE = ['topscorer', 'topscorers', 'topgoalscorer', 'topgoalscorers', 'goldenboot']
@@ -186,6 +186,7 @@ def voci(v, squadre=True):
         m = re.search(r'\(\s*(\d+)\s*goals?\s*\)', riga)
         if m:
             gol = int(m.group(1))
+        prima = len(out)
         if link:
             nome = pulisci_nome(link[1]) if squadre else re.sub(r'\s+', ' ', link[1]).strip()
             out.append({'nome': nome, 'link': link[0], 'codice': codice, 'gol': gol})
@@ -195,6 +196,8 @@ def voci(v, squadre=True):
             semplice = re.sub(r'\{\{.*?\}\}', '', riga).strip(' ,;')   # testo senza collegamenti ("country = Italy")
             if semplice and len(semplice) < 40 and not re.search(r'\d|[\[\]{}<>]', semplice):
                 out.append({'nome': pulisci_nome(semplice) if squadre else semplice, 'link': None, 'codice': codice, 'gol': gol})
+        if squadre and len(out) == prima and codice and codice.upper() in SIGLE:
+            out.append({'nome': SIGLE[codice.upper()], 'link': None, 'codice': codice, 'gol': gol})
     return [x for x in out if x['nome']]
 
 
@@ -258,6 +261,8 @@ text {{other}}"""
     assert r['posizioni'][1][0]['nome'] == 'Uruguay' and r['posizioni'][2][0]['nome'] == 'Argentina' and r['posizioni'][3][0]['nome'] == 'Ivory Coast', r
     assert [x['nome'] for x in r['semifinaliste']] == ['England', 'France'] and r['capocannoniere'][0]['nome'] == 'Ali Daei' and 'champions' in r['campi'], r
     assert not edizione_principale('2009 African Nations Championship', 2009, 'x')
+    r = leggi_infobox('{{Infobox football tournament |championsother = [[Senegal]] |runnerupother = {{fb|EGY}} |thirdplaceother = [[England]]<br>[[France]] }}')
+    assert r['posizioni'][1][0]['nome'] == 'Senegal' and r['posizioni'][2][0]['nome'] == 'Egypt' and [x['nome'] for x in r['posizioni'][3]] == ['England', 'France'], r
     assert edizione_principale('1990 FIFA World Cup', 1990, 'x') and not edizione_principale('2014 FIFA World Cup qualification – UEFA Group C', 2014, 'x')
     assert not edizione_principale('2018–19 UEFA Nations League A', 2018, 'x') and not edizione_principale('2019 UEFA Nations League Finals', 2019, 'x')
     assert not edizione_principale('list of 1956 South American Championship squads', 1956, 'x') and not edizione_principale('2030 FIFA World Cup', 2030, 'x')
