@@ -44,6 +44,7 @@ SIGLE = {
     'PNG': 'Papua New Guinea', 'POR': 'Portugal', 'PRC': 'China', 'PRK': 'North Korea', 'QAT': 'Qatar', 'RSA': 'South Africa',
     'SEN': 'Senegal', 'SLV': 'El Salvador', 'SOL': 'Solomon Islands', 'SUI': 'Switzerland', 'TAH': 'Tahiti', 'TCH': 'Czechoslovakia',
     'TRI': 'Trinidad and Tobago', 'TUN': 'Tunisia', 'TUR': 'Turkey', 'UAE': 'United Arab Emirates', 'URS': 'Soviet Union',
+    'THA': 'Thailand', 'SIN': 'Singapore', 'IDN': 'Indonesia', 'MAS': 'Malaysia', 'LBN': 'Lebanon', 'SYR': 'Syria', 'OMA': 'Oman', 'TKM': 'Turkmenistan', 'TPE': 'Chinese Taipei',
     'URU': 'Uruguay', 'US': 'United States', 'USA': 'United States', 'UZB': 'Uzbekistan', 'VAN': 'Vanuatu', 'YUG': 'Yugoslavia',
 }
 # stessa squadra scritta in modi diversi
