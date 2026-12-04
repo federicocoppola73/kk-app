@@ -28,8 +28,27 @@ CAMPI_OSPITE = ['hostcountries', 'hostcountry', 'hosts', 'host', 'hostnations', 
 CAMPI_CAPOCANNONIERE = ['topscorer', 'topscorers', 'topgoalscorer', 'topgoalscorers', 'goldenboot']
 CAMPI_MIGLIORE = ['bestplayer', 'player', 'mvp', 'goldenball', 'playeroftournament']
 CAMPI_SQUADRE = ['teams', 'numberofteams', 'numteams']
+CAMPI_SEMIFINALISTE = ['semifinalists', 'semifinalist', 'semifinal', 'semis', 'semifinals']
 
-NON_PRINCIPALE = re.compile(r'qualif|squad|list of|group|round|play-?off|\b[ABCD]$|finals?$', re.I)
+NON_PRINCIPALE = re.compile(r'qualif|squad|list of|group|round|play-?off|\b[ABCD]$|finals?$|african nations championship', re.I)
+
+SIGLE = {
+    'ALG': 'Algeria', 'ANT': 'Netherlands Antilles', 'ARG': 'Argentina', 'AUS': 'Australia', 'BEL': 'Belgium', 'BFA': 'Burkina Faso',
+    'BHR': 'Bahrain', 'BOL': 'Bolivia', 'BRA': 'Brazil', 'CAN': 'Canada', 'CHI': 'Chile', 'CHN': 'China', 'CIV': 'Ivory Coast',
+    'CMR': 'Cameroon', 'COD': 'DR Congo', 'COL': 'Colombia', 'CRC': 'Costa Rica', 'CRO': 'Croatia', 'CUB': 'Cuba', 'CZE': 'Czechia',
+    'DEN': 'Denmark', 'EGY': 'Egypt', 'ENG': 'England', 'ESP': 'Spain', 'FIJ': 'Fiji', 'FRA': 'France', 'FRG': 'West Germany',
+    'GER': 'Germany', 'GHA': 'Ghana', 'GRE': 'Greece', 'GUA': 'Guatemala', 'HKG': 'Hong Kong', 'HON': 'Honduras', 'HUN': 'Hungary',
+    'IND': 'India', 'IRN': 'Iran', 'IRQ': 'Iraq', 'ISR': 'Israel', 'ITA': 'Italy', 'JAM': 'Jamaica', 'JOR': 'Jordan', 'JPN': 'Japan',
+    'KOR': 'South Korea', 'KSA': 'Saudi Arabia', 'KUW': 'Kuwait', 'MAR': 'Morocco', 'MEX': 'Mexico', 'NCL': 'New Caledonia',
+    'NED': 'Netherlands', 'NGA': 'Nigeria', 'NZL': 'New Zealand', 'PAN': 'Panama', 'PAR': 'Paraguay', 'PER': 'Peru',
+    'PNG': 'Papua New Guinea', 'POR': 'Portugal', 'PRC': 'China', 'PRK': 'North Korea', 'QAT': 'Qatar', 'RSA': 'South Africa',
+    'SEN': 'Senegal', 'SLV': 'El Salvador', 'SOL': 'Solomon Islands', 'SUI': 'Switzerland', 'TAH': 'Tahiti', 'TCH': 'Czechoslovakia',
+    'TRI': 'Trinidad and Tobago', 'TUN': 'Tunisia', 'TUR': 'Turkey', 'UAE': 'United Arab Emirates', 'URS': 'Soviet Union',
+    'URU': 'Uruguay', 'US': 'United States', 'USA': 'United States', 'UZB': 'Uzbekistan', 'VAN': 'Vanuatu', 'YUG': 'Yugoslavia',
+}
+# stessa squadra scritta in modi diversi
+UNIFICA = {"Côte d'Ivoire": 'Ivory Coast', "People's Republic of China": 'China', 'Kingdom of Yugoslavia': 'Yugoslavia',
+           'Czech Republic': 'Czechia', 'Republic of Ireland': 'Republic of Ireland'}
 
 
 def chiama(url, tentativi=5):
@@ -142,10 +161,11 @@ NOMI_SQUADRA = re.compile(r"\s*\b(men's )?national (association )?(football|socc
 
 def pulisci_nome(s):
     s = NOMI_SQUADRA.sub('', s).strip(' ,;')
-    return re.sub(r'\s+', ' ', s)
+    s = re.sub(r'\s+', ' ', s)
+    return UNIFICA.get(SIGLE.get(s, s), SIGLE.get(s, s))
 
 
-def voci(v):
+def voci(v, squadre=True):
     """Valore di un campo -> lista di {nome, link, codice, gol}."""
     out = []
     for riga in re.split(r'\n|^\s*\*', senza_rumore(v)):
@@ -167,14 +187,14 @@ def voci(v):
         if m:
             gol = int(m.group(1))
         if link:
-            nome = pulisci_nome(link[1])
+            nome = pulisci_nome(link[1]) if squadre else re.sub(r'\s+', ' ', link[1]).strip()
             out.append({'nome': nome, 'link': link[0], 'codice': codice, 'gol': gol})
         elif codice and not re.fullmatch(r'[A-Z]{2,3}', codice):
             out.append({'nome': pulisci_nome(codice), 'link': None, 'codice': None, 'gol': gol})
         else:
             semplice = re.sub(r'\{\{.*?\}\}', '', riga).strip(' ,;')   # testo senza collegamenti ("country = Italy")
             if semplice and len(semplice) < 40 and not re.search(r'\d|[\[\]{}<>]', semplice):
-                out.append({'nome': pulisci_nome(semplice), 'link': None, 'codice': codice, 'gol': gol})
+                out.append({'nome': pulisci_nome(semplice) if squadre else semplice, 'link': None, 'codice': codice, 'gol': gol})
     return [x for x in out if x['nome']]
 
 
@@ -183,11 +203,11 @@ def leggi_infobox(testo):
     if not ib:
         return None
     p = parametri(ib)
-    def valori(chiavi):
+    def valori(chiavi, squadre=True):
         """Il primo campo (in ordine di priorita') che da' almeno una voce."""
         for k in chiavi:
             if p.get(k):
-                x = voci(p[k])
+                x = voci(p[k], squadre)
                 if x:
                     return x
         return []
@@ -196,8 +216,12 @@ def leggi_infobox(testo):
         x = valori(chiavi)
         if x:
             r['posizioni'][pos] = x
-    for chiave, chiavi in (('ospiti', CAMPI_OSPITE), ('capocannoniere', CAMPI_CAPOCANNONIERE), ('miglior_giocatore', CAMPI_MIGLIORE)):
-        r[chiave] = valori(chiavi)
+    r['ospiti'] = valori(CAMPI_OSPITE)
+    r['capocannoniere'] = valori(CAMPI_CAPOCANNONIERE, False)
+    r['miglior_giocatore'] = valori(CAMPI_MIGLIORE, False)
+    # dove non c'e' la finale per il terzo posto le semifinaliste stanno in un campo a parte
+    r['semifinaliste'] = valori(CAMPI_SEMIFINALISTE)
+    r['campi'] = sorted(p)   # per capire come e' scritta una pagina che non si legge
     v = next((p[k] for k in CAMPI_SQUADRE if p.get(k)), None)
     m = re.search(r'\d+', senza_rumore(v)) if v else None
     r['squadre'] = int(m.group(0)) if m else None
@@ -230,6 +254,10 @@ text {{other}}"""
     assert r['posizioni'][1][0]['nome'] == 'France' and [x['nome'] for x in r['posizioni'][3]] == ['Netherlands', 'Portugal'], r
     assert 4 not in r['posizioni'] and [x['nome'] for x in r['capocannoniere']] == ['Patrick Kluivert', 'Savo Milošević'], r
     assert leggi_infobox('niente') is None
+    r = leggi_infobox('{{Infobox international football competition |champions = {{fb|URU}} URU |runners-up = [[Argentina national football team|ARG]] |third = [[Côte d\'Ivoire national football team|Côte d\'Ivoire]] |semifinalists = [[England]]<br>[[France]] |top scorer = [[Ali Daei]] (8 goals)}}')
+    assert r['posizioni'][1][0]['nome'] == 'Uruguay' and r['posizioni'][2][0]['nome'] == 'Argentina' and r['posizioni'][3][0]['nome'] == 'Ivory Coast', r
+    assert [x['nome'] for x in r['semifinaliste']] == ['England', 'France'] and r['capocannoniere'][0]['nome'] == 'Ali Daei' and 'champions' in r['campi'], r
+    assert not edizione_principale('2009 African Nations Championship', 2009, 'x')
     assert edizione_principale('1990 FIFA World Cup', 1990, 'x') and not edizione_principale('2014 FIFA World Cup qualification – UEFA Group C', 2014, 'x')
     assert not edizione_principale('2018–19 UEFA Nations League A', 2018, 'x') and not edizione_principale('2019 UEFA Nations League Finals', 2019, 'x')
     assert not edizione_principale('list of 1956 South American Championship squads', 1956, 'x') and not edizione_principale('2030 FIFA World Cup', 2030, 'x')
@@ -265,12 +293,15 @@ def main():
             continue
         info = leggi_infobox(wikitesto(t))
         if not info or 1 not in info['posizioni']:
-            scarti.append(f'{torneo} | {i} | {nome} ({t}): infobox senza vincitrice')
+            scarti.append(f"{torneo} | {i} | {nome} ({t}): infobox senza vincitrice; campi: {', '.join(info['campi']) if info else 'nessun infobox'}")
             continue
         risultato[i] = {'torneo': torneo, 'nome': nome, 'anno': anno, 'pagina': t, **info}
         if n % 20 == 0:
             print(f'  {n}/{len(scelte)}')
         time.sleep(0.15)
+    ignote = sorted({x['nome'] for r in risultato.values() for ps in r['posizioni'].values() for x in ps if re.fullmatch(r'[A-Z]{2,4}', x['nome'])})
+    if ignote:
+        scarti.append('SIGLE NON RICONOSCIUTE: ' + ', '.join(ignote))
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(risultato, f, ensure_ascii=False, indent=1)
     with open('competizioni-wikipedia-revisione.txt', 'w', encoding='utf-8') as f:
