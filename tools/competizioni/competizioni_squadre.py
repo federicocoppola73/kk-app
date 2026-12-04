@@ -13,7 +13,7 @@ import argparse, html, json, re, sys, time
 import urllib.parse
 from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
 
-VERSIONE = 'classifica v10 (alias nomi + elenco partecipanti)'
+VERSIONE = 'classifica v11 (giocatori piu\' presenti per squadra)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -135,6 +135,45 @@ def _testo_html(h):
     h = re.sub(r'<style.*?</style>|<sup[^>]*>.*?</sup>|<templatestyles[^>]*>', '', h or '', flags=re.S)
     h = re.sub(r'<[^>]+>', '', h)
     return re.sub(r'\s+', ' ', html.unescape(h).replace('\xa0', ' ')).strip()
+
+
+def _celle_html(riga):
+    return [_testo_html(c) for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', riga, flags=re.S)]
+
+
+def giocatori_html(pagina_html, quanti=2):
+    """Pagina delle rose resa in HTML -> {squadra: [nomi]}: i `quanti` giocatori con piu' presenze (caps) di ogni squadra.
+
+    Ogni squadra e' un'intestazione seguita da una tabella con colonne 'Player' e 'Caps'. Se mancano le presenze
+    la squadra non ha giocatori (meglio nessun indizio che uno a caso)."""
+    out = {}
+    parti = re.split(r'<h([2-4])[^>]*>(.*?)</h\1>', pagina_html or '', flags=re.S)
+    for k in range(1, len(parti) - 2, 3):
+        titolo = re.sub(r'\[edit\]|\[modifica\]', '', _testo_html(parti[k + 1])).strip()
+        tab = re.search(r'<table.*?</table>', parti[k + 2], flags=re.S)
+        if not titolo or not tab:
+            continue
+        righe = re.findall(r'<tr.*?</tr>', tab.group(0), flags=re.S)
+        intest = next((_celle_html(r) for r in righe if 'Player' in _celle_html(r)), None)
+        if not intest or 'Caps' not in intest:
+            continue
+        ip, ic = intest.index('Player'), intest.index('Caps')
+        gioc = []
+        for r in righe:
+            c = _celle_html(r)
+            if len(c) != len(intest) or c == intest:
+                continue
+            nome = re.sub(r'\s*\((?:c|captain|vice-captain|vc)\)', '', c[ip], flags=re.I).strip()
+            m = re.search(r'\d+', c[ic])
+            if nome and m:
+                gioc.append((int(m.group(0)), nome))
+        if not gioc:
+            continue
+        gioc.sort(key=lambda x: -x[0])      # a parita' di presenze resta l'ordine della tabella
+        squadra = voci('[[' + titolo + ']]')
+        nome_sq = pulisci_nome(squadra[0]['nome']) if squadra else pulisci_nome(titolo)
+        out.setdefault(nome_sq, [n for _, n in gioc[:quanti]])
+    return out
 
 
 def classifica_html(pagina_html):
@@ -259,6 +298,13 @@ nothing"""
          '<tr><td>6</td><td>A</td><th><a>Czechoslovakia</a></th><td>5</td></tr></table>'
     ch = classifica_html(ph)
     assert [(x['pos'], x['squadra'], x['esito']) for x in ch] == [(1, 'West Germany', 'Champions'), (2, 'Argentina', 'Runners-up'), (5, 'Yugoslavia', 'Eliminated in quarterfinals'), (6, 'Czechoslovakia', 'Eliminated in quarterfinals')], ch
+    h = '''<h2>Group A</h2><h3 id="Italy">Italy[edit]</h3><table class="wikitable"><tr><th>No.</th><th>Pos.</th><th>Player</th><th>Date of birth (age)</th><th>Caps</th><th>Club</th></tr>
+<tr><td>1</td><td>GK</td><th scope="row">Walter Zenga</th><td>28 April 1960</td><td>35</td><td>Inter</td></tr>
+<tr><td>3</td><td>DF</td><th scope="row">Giuseppe Bergomi (captain)</th><td>22 December 1963</td><td>65</td><td>Inter</td></tr>
+<tr><td>2</td><td>DF</td><th scope="row">Franco Baresi</th><td>8 May 1960</td><td>39</td><td>Milan</td></tr></table>
+<h3>References</h3><p>x</p><h3>Uruguay</h3><table><tr><th>Player</th><th>Caps</th></tr><tr><td>A B</td><td>0-</td></tr></table>'''
+    g = giocatori_html(h)
+    assert g['Italy'] == ['Giuseppe Bergomi', 'Franco Baresi'], g
     print('selftest ok')
 
 
@@ -304,6 +350,8 @@ def main():
             if len(r['classifica']) and (len(ccampioni) != 1 or len(ccampioni[0]) <= 1):
                 scarti.append(f"{e['torneo']} | {i} | {e['nome']}: vincitrice dubbia {ccampioni}")
         r['partecipanti'] = sorted(set(r['coach']) | {x['squadra'] for x in r['classifica']})
+        gioc = giocatori_html(html_pagina(e['pagina'] + ' squads'))
+        r['giocatori'] = {t: v for t, v in gioc.items() if not r['partecipanti'] or t in r['partecipanti']}
         risultato[i] = r
         if n % 20 == 0:
             print(f'  {n}/{len(ed)}')
@@ -312,15 +360,16 @@ def main():
     open('competizioni-squadre-revisione.txt', 'w', encoding='utf-8').write('\n'.join(scarti))
     if dump:
         open('competizioni-squadre-debug.txt', 'w', encoding='utf-8').write('\n\n'.join(dump))
-    print('\nTorneo: edizioni | con ct | squadre con ct')
+    print('\nTorneo: edizioni | con ct | squadre con ct | squadre con giocatori')
     per = {}
     for i, r in risultato.items():
-        c = per.setdefault(ed[i]['torneo'], [0, 0, 0])
+        c = per.setdefault(ed[i]['torneo'], [0, 0, 0, 0])
         c[0] += 1
         c[1] += bool(r['coach'])
         c[2] += len(r['coach'])
+        c[3] += len(r.get('giocatori', {}))
     for t, c in per.items():
-        print(f'  {t}: {c[0]} | {c[1]} | {c[2]}')
+        print(f'  {t}: {c[0]} | {c[1]} | {c[2]} | {c[3]}')
     print('Mondiali con classifica completa:', sum(1 for i, r in risultato.items() if len(r['classifica']) >= 8))
     print(f'Problemi: {len(scarti)} (vedi competizioni-squadre-revisione.txt)')
 

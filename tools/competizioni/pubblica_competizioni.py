@@ -236,6 +236,25 @@ _CONT_NOME = {
 _CONT_DI = {iso: c for c, codici in _CONT_ISO.items() for iso in codici.split()}
 
 
+_PARTICELLE = {'van', 'von', 'de', 'da', 'di', 'do', 'dos', 'das', 'del', 'della', 'der', 'den', 'ter', 'ten', 'le', 'la', 'el', 'al', 'ben', 'bin', 'abu', 'mac', 'st.', 'dal', 'dei', 'lo', 'y'}
+_SUFFISSI = {'jr.', 'jr', 'sr.', 'sr', 'junior', 'júnior', 'ii', 'iii'}
+# Per questi Paesi il cognome viene prima o l'ordine e' incerto: si mostra il nome come scritto.
+_NOME_COMPLETO = {'KR', 'KP', 'CN', 'HK', 'TW', 'VN'}
+
+
+def cognome(nome, iso=''):
+    """Cognome di un calciatore dal nome intero ("Franco Baresi" -> "Baresi", "Ruud van Basten" -> "van Basten"); un nome solo resta com'e'."""
+    parole = nome.replace('\xa0', ' ').split()
+    if len(parole) <= 1 or iso in _NOME_COMPLETO:
+        return nome.strip()
+    while len(parole) > 1 and parole[-1].lower() in _SUFFISSI:
+        parole.pop()
+    i = len(parole) - 1
+    while i > 0 and parole[i - 1].lower() in _PARTICELLE:
+        i -= 1
+    return ' '.join(parole[i:])
+
+
 def continente(nome, iso):
     return _CONT_NOME.get(nome) or _CONT_DI.get(iso, '')
 
@@ -321,9 +340,17 @@ def edizione(idw, w, sq):
     tutte = {nome_squadra(t) for t in (sq.get('partecipanti') or list((sq.get('coach') or {})))} | set(p)
     tutte = sorted(t for t in tutte if squadra_valida(t))
     codice_torneo = TORNEI[w['torneo']][0]
+    tab = tabella_squadre()
+    iso_di = lambda t: (tab.get(t) or {}).get('c', '')
+    gioc = {}
+    for t, v in (sq.get('giocatori') or {}).items():
+        t = nome_squadra(t)
+        if t in tutte and v:
+            gioc.setdefault(t, [cognome(x, iso_di(t)) for x in v[:2]])
     return {'i': idw, 't': codice_torneo, 'y': anno_etichetta(w.get('nome'), w.get('anno')),
             'h': [n for n in nomi_di(w.get('ospiti')) if squadra_valida(n)],
             'a': tutte, 'p': p, 'c': {t: v for t, v in ct.items() if t in tutte},
+            'g': gioc,
             's': persone(w.get('capocannoniere'))[:3], 'm': persone(w.get('miglior_giocatore'))[:2],
             'n': w.get('squadre') if isinstance(w.get('squadre'), int) else len(tutte)}
 
@@ -388,6 +415,8 @@ def selftest():
     assert nome_squadra('THA') == 'Thailand' and nome_squadra('Congo-Kinshasa') == 'DR Congo' and tab['Burma']['n']['it'] == 'Birmania'
     assert all(len(r.split(';')) == 6 for r in SQUADRE.split('\n')), [r for r in SQUADRE.split('\n') if len(r.split(';')) != 6]
     assert all(v['k'] for v in tab.values()), [n for n, v in tab.items() if not v['k']]
+    assert cognome('Franco Baresi') == 'Baresi' and cognome('Marco van Basten') == 'van Basten' and cognome('Pelé') == 'Pelé'
+    assert cognome('Neymar Jr.') == 'Neymar' and cognome('Park Ji-sung', 'KR') == 'Park Ji-sung' and cognome('Juan Carlos de la Cruz') == 'de la Cruz'
     print('selftest ok')
 
 

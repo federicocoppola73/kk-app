@@ -13,6 +13,7 @@ export type CompactEdition = {
   a: string[];                     // tutte le partecipanti
   p: Record<string, string>;       // piazzamento per squadra (1, 2, 3, 4, sf, qf, r16, r32, g2, g)
   c?: Record<string, string>;      // allenatore per squadra
+  g?: Record<string, string[]>;    // cognomi dei due giocatori piu' presenti, per squadra
   s?: string[];                    // capocannonieri del torneo
   m?: string[];                    // miglior giocatore
   n?: number;
