@@ -154,11 +154,68 @@ Wales;Galles;Gales;Pays de Galles;;GB-WLS
 West Germany;Germania Ovest;Alemania Occidental;Allemagne de l'Ouest;Westdeutschland;
 Yugoslavia;Jugoslavia;;Yougoslavie;Jugoslawien;
 Zaire;;;Zaïre;;
-Zambia;;;Zambie;Sambia;ZM"""
+Zambia;;;Zambie;Sambia;ZM
+Albania;;;Albanie;;AL
+Bangladesh;;;;;BD
+Belize;;Belice;;;BZ
+Benin;;Benín;Bénin;;BJ
+Bermuda;;Bermudas;Bermudes;;BM
+Botswana;;;;;BW
+Burma;Birmania;Birmania;Birmanie;Birma;MM
+Burundi;;;;;BI
+CIS;CSI;CEI;CEI;GUS;
+Comoros;Comore;Comoras;Comores;Komoren;KM
+Cook Islands;Isole Cook;Islas Cook;Îles Cook;Cookinseln;CK
+Dominican Republic;Repubblica Dominicana;República Dominicana;République dominicaine;Dominikanische Republik;DO
+Finland;Finlandia;;Finlande;Finnland;FI
+French Guiana;Guyana francese;Guayana Francesa;Guyane;Französisch-Guayana;GF
+Gambia;;;Gambie;;GM
+Georgia;;;Géorgie;Georgien;GE
+Grenada;;Granada;Grenade;;GD
+Guadeloupe;Guadalupa;Guadalupe;;;GP
+Guinea-Bissau;;Guinea-Bisáu;Guinée-Bissau;;GW
+Guyana;;;;;GY
+Kenya;;;;Kenia;KE
+Khmer Republic;Repubblica Khmer;República Jemer;République khmère;Khmer-Republik;
+Kyrgyzstan;Kirghizistan;Kirguistán;Kirghizistan;Kirgisistan;KG
+Latvia;Lettonia;Letonia;Lettonie;Lettland;LV
+Liberia;;;Libéria;;LR
+Madagascar;;;;;MG
+Malawi;;;;;MW
+Malaysia;Malesia;Malasia;Malaisie;;MY
+Martinique;Martinica;;;;MQ
+Mauritania;;;Mauritanie;;MR
+Mozambique;Mozambico;;;Mosambik;MZ
+Namibia;;;Namibie;;NA
+Nicaragua;;;;;NI
+Niger;;Níger;;;NE
+North Macedonia;Macedonia del Nord;Macedonia del Norte;Macédoine du Nord;Nordmazedonien;MK
+Oman;;Omán;;;OM
+Palestine;Palestina;;;Palästina;PS
+Philippines;Filippine;Filipinas;;Philippinen;PH
+Republic of China;Repubblica di Cina;República de China;République de Chine;Republik China;TW
+Rwanda;;Ruanda;;Ruanda;RW
+Saint Kitts and Nevis;Saint Kitts e Nevis;San Cristóbal y Nieves;Saint-Christophe-et-Niévès;St. Kitts und Nevis;KN
+Saint Vincent and the Grenadines;Saint Vincent e Grenadine;San Vicente y las Granadinas;Saint-Vincent-et-les-Grenadines;St. Vincent und die Grenadinen;VC
+Samoa;;;;;WS
+Sierra Leone;;;;;SL
+South Yemen;Yemen del Sud;Yemen del Sur;Yémen du Sud;Südjemen;
+Suriname;;Surinam;;;SR
+Syria;Siria;;Syrie;Syrien;SY
+Tajikistan;Tagikistan;Tayikistán;Tadjikistan;Tadschikistan;TJ
+Tanzania;;;Tanzanie;;TZ
+Thailand;Thailandia;Tailandia;Thaïlande;;TH
+Turkmenistan;;Turkmenistán;Turkménistan;;TM
+Upper Volta;Alto Volta;;Haute-Volta;Obervolta;
+Vietnam;;;Viêt Nam;;VN
+Yemen;;;Yémen;Jemen;YE
+Zimbabwe;;;;Simbabwe;ZW"""
 
 # alias: nome visto nelle pagine -> nome della tabella
 ALIAS = {'China PR': 'China', 'Republic of the Congo': 'Congo', 'Czech Republic': 'Czechia', 'Swaziland': 'Eswatini',
-         'Korea Republic': 'South Korea', 'IR Iran': 'Iran', 'USA': 'United States', "Côte d'Ivoire": 'Ivory Coast'}
+         'Korea Republic': 'South Korea', 'IR Iran': 'Iran', 'USA': 'United States', "Côte d'Ivoire": 'Ivory Coast',
+         "Cote d'Ivoire": 'Ivory Coast', 'THA': 'Thailand', 'Congo DR': 'DR Congo', 'Congo-Kinshasa': 'DR Congo',
+         'Congo-Léopoldville': 'DR Congo', 'Congo-Brazzaville': 'Congo'}
 
 
 def tabella_squadre():
@@ -303,6 +360,11 @@ def selftest():
     assert edizione('Q2', w2, None)['p'] == {'France': '1', 'Italy': '2', 'Portugal': 'sf', 'Netherlands': 'sf'}
     assert anno_etichetta('2018–19 UEFA Nations League', 2018) == '2018-19'
     assert codice_esito('Eliminated inround of 16') == 'r16' and codice_esito('Advance to knockout stage') is None
+    tab = tabella_squadre()
+    for n in ('Burma', 'Khmer Republic', 'Thailand', 'Zimbabwe', 'Albania'):
+        assert n in tab, n
+    assert nome_squadra('THA') == 'Thailand' and nome_squadra('Congo-Kinshasa') == 'DR Congo' and tab['Burma']['n']['it'] == 'Birmania'
+    assert all(len(r.split(';')) == 6 for r in SQUADRE.split('\n')), [r for r in SQUADRE.split('\n') if len(r.split(';')) != 6]
     print('selftest ok')
 
 
