@@ -100,10 +100,28 @@ export type ClueItem = { key: string; icon: string; label: string; value: string
 /** Values longer than this are shown on their own full-width line (role, curiosity...), so they are never cut. */
 const LONG_CLUE_CHARS = 22;
 
+/** Estimated height of a clue row once revealed: long values sit on their own line below the label. */
+const CLUE_ROW_SHORT = 38;
+const CLUE_ROW_STACKED = 68;
+
 export function CluePanel({ clues }: { clues: ClueItem[] }) {
   const s = useS();
+  const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const rowLayout = React.useRef<{ y: number; h: number }[]>([]);
+  // Fixed-size box sized for the fully revealed clues (their values are known from the start): revealing a clue never moves the answers
+  // below it, so a tap that is already on its way does not land on the wrong answer. If something is longer than expected it scrolls inside.
+  const viewport = s(4) * 2 + clues.reduce((sum, clue) => sum + s(clue.value.length > LONG_CLUE_CHARS ? CLUE_ROW_STACKED : CLUE_ROW_SHORT), 0);
+  const lastRevealed = clues.reduce((last, clue, index) => (clue.revealed ? index : last), -1);
+
+  React.useEffect(() => {
+    const row = rowLayout.current[lastRevealed];
+    if (!row) return;
+    scroller.current?.scrollTo({ y: Math.max(0, row.y + row.h - (viewport - s(8))), animated: true });
+  }, [lastRevealed, viewport]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
-    <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(12), paddingVertical: s(4) }}>
+    <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(12), paddingVertical: s(4), height: viewport }}>
+      <ScrollView ref={scroller} nestedScrollEnabled showsVerticalScrollIndicator={false}>
       {clues.map((clue, i) => {
         const stacked = clue.revealed && clue.value.length > LONG_CLUE_CHARS;
         const iconBubble = (
@@ -112,9 +130,10 @@ export function CluePanel({ clues }: { clues: ClueItem[] }) {
           </View>
         );
         const rowStyle = { minHeight: s(38), paddingVertical: s(5), borderBottomWidth: i === clues.length - 1 ? 0 : 1, borderBottomColor: 'rgba(120,170,230,0.16)' } as const;
+        const onLayout = (event: { nativeEvent: { layout: { y: number; height: number } } }) => { rowLayout.current[i] = { y: event.nativeEvent.layout.y, h: event.nativeEvent.layout.height }; };
         if (stacked) {
           return (
-            <View key={clue.key} style={rowStyle}>
+            <View key={clue.key} onLayout={onLayout} style={rowStyle}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 {iconBubble}
                 <KText numberOfLines={1} style={{ flex: 1, marginLeft: s(11), fontFamily: fonts.bold, fontSize: s(12), letterSpacing: 0.4, color: '#8FB0D6', textTransform: 'uppercase' }}>{clue.label}</KText>
@@ -124,13 +143,14 @@ export function CluePanel({ clues }: { clues: ClueItem[] }) {
           );
         }
         return (
-          <View key={clue.key} style={[rowStyle, { flexDirection: 'row', alignItems: 'center' }]}>
+          <View key={clue.key} onLayout={onLayout} style={[rowStyle, { flexDirection: 'row', alignItems: 'center' }]}>
             {iconBubble}
             <KText numberOfLines={2} style={{ width: s(108), marginLeft: s(11), fontFamily: fonts.bold, fontSize: s(12), letterSpacing: 0.4, color: '#8FB0D6', textTransform: 'uppercase' }}>{clue.label}</KText>
             <KText numberOfLines={2} style={{ flex: 1, textAlign: 'right', fontFamily: clue.revealed ? fonts.bold : fonts.semi, fontSize: s(17), letterSpacing: clue.revealed ? 0 : 3, color: clue.revealed ? kk.white : '#5F7FA6' }}>{clue.revealed ? clue.value : '● ● ● ●'}</KText>
           </View>
         );
       })}
+      </ScrollView>
     </KCard>
   );
 }
