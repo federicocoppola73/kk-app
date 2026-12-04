@@ -1,0 +1,27 @@
+{
+ "versione": "f657c9e5d4cf",
+ "creato": "2026-12-03",
+ "fonte": "Wikidata (CC0 1.0), https://www.wikidata.org",
+ "giocatori": {
+  "base": 1046,
+  "esperti": 1169
+ },
+ "club": 2146,
+ "file": [
+  {
+   "nome": "club.json",
+   "byte": 70844,
+   "sha256": "0ac3583dc5e660c9813328c60cbfd3cb1f68292284a0d3194ab895488ff141b7"
+  },
+  {
+   "nome": "allenatori-base.json",
+   "byte": 211510,
+   "sha256": "6b825640f3ae9a90d4845590fea7e79175750fe9e38783e05d0df5290678bd11"
+  },
+  {
+   "nome": "allenatori-esperti.json",
+   "byte": 188971,
+   "sha256": "13ce5175961c4597bf38043983eeb9b07262bfaa604c319dc5315f447c1dd725"
+  }
+ ]
+}

@@ -9,9 +9,13 @@
  *
  * I file nuovi si scaricano tutti prima in modo temporaneo e si controlla l'impronta sha256 di ognuno:
  * solo se sono tutti corretti sostituiscono quelli vecchi, cosi' i file di uno stesso gruppo restano coerenti.
+ *
+ * Una copia dei dati e' inclusa nell'app (`bundledData.ts`, generata da tools/dati/incorpora_dati.py): alla prima installazione si usa quella,
+ * poi vale la piu' recente tra quella inclusa e quella scaricata (campo `creato` del manifest).
  */
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Crypto from 'expo-crypto';
+import { BUNDLED } from '../data/bundledData';
 
 /** Da cambiare in .../kk-data/main/... quando il ramo dati-wikidata sara' unito a main. */
 export const FOOTBALL_DATA_ROOT_URL = 'https://raw.githubusercontent.com/federicocoppola73/kk-data/dati-wikidata/generated/';
@@ -61,6 +65,23 @@ export function createDownloadedStore<T>(config: DownloadedStoreConfig<T>) {
     }
   };
 
+  const bundled = BUNDLED[config.folder];
+  const readBundled: ReadJson = async <J,>(name: string) => {
+    try {
+      const file = bundled?.files[name];
+      return file ? (file() as J) : null;
+    } catch {
+      return null;
+    }
+  };
+
+  /** I dati da usare: quelli scaricati, a meno che la copia inclusa nell'app non sia piu' recente (o non ci sia altro). */
+  async function chooseSource(): Promise<{ manifest: DataManifest; from: 'local' | 'bundled' } | null> {
+    const local = await read<DataManifest>('manifest.json');
+    if (local && (!bundled || (local.creato ?? '') >= (bundled.manifest.creato ?? ''))) return { manifest: local, from: 'local' };
+    return bundled ? { manifest: bundled.manifest, from: 'bundled' } : null;
+  }
+
   async function exists(path: string): Promise<boolean> {
     try { return (await FileSystem.getInfoAsync(path)).exists; } catch { return false; }
   }
@@ -73,13 +94,18 @@ export function createDownloadedStore<T>(config: DownloadedStoreConfig<T>) {
   async function doSync(): Promise<SyncResult> {
     const manifest = await fetchManifest();
     if (!manifest) return 'offline';
-    const local = await read<DataManifest>('manifest.json');
+    const source = await chooseSource();
+    const local = source?.manifest ?? null;
+    // Online c'e' una versione piu' vecchia di quella che gia' si ha: niente da scaricare.
+    if (local && (manifest.creato ?? '') < (local.creato ?? '')) return 'gia-aggiornato';
 
+    // Partendo dalla copia inclusa nell'app non c'e' nulla di scaricato: se serve aggiornare, si scarica tutto il gruppo.
     const missing: ManifestFile[] = [];
     for (const file of manifest.file) {
       const same = local?.file.find((f) => f.nome === file.nome)?.sha256 === file.sha256;
-      if (!same || !(await exists(dir + file.nome))) missing.push(file);
+      if (!same || (source?.from === 'local' && !(await exists(dir + file.nome)))) missing.push(file);
     }
+    if (source?.from === 'bundled' && missing.length > 0) missing.splice(0, missing.length, ...manifest.file);
     if (missing.length === 0 && local?.versione === manifest.versione) return 'gia-aggiornato';
 
     const temp = `${dir}nuovo/`;
@@ -108,9 +134,9 @@ export function createDownloadedStore<T>(config: DownloadedStoreConfig<T>) {
   }
 
   async function doLoad(): Promise<T | null> {
-    const manifest = await read<DataManifest>('manifest.json');
-    if (!manifest) return null;
-    const built = await config.build(read, manifest);
+    const source = await chooseSource();
+    if (!source) return null;
+    const built = await config.build(source.from === 'bundled' ? readBundled : read, source.manifest);
     if (built) cache = built;
     return built;
   }
