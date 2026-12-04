@@ -199,7 +199,7 @@ export default function StadiumQuizScreen({ locale, onBack, daily = null, duel =
       ) : null}>
         {!showResult ? (
           <>
-            <ClueHeader left={`${t.clueCounter} ${revealStage + 1} / ${clues.length}`} points={potentialPoints} pointsLabel={t.pointsAvailable} difficulty={difficultyBadge(tier, kkCopy[locale])} />
+            <ClueHeader left={`${t.clueCounter} ${revealStage + 1} / ${clues.length}`} points={potentialPoints} pointsLabel={t.pointsLabel} difficulty={difficultyBadge(tier, kkCopy[locale])} />
             <CluePanel clues={clues.map((clue, index) => ({ key: clue.label, icon: clue.icon, label: clue.label, value: clue.value, revealed: index <= revealStage }))} />
             {selectedAnswer === null && revealStage < LAST_CLUE ? <GhostButton label={t.revealNextClue} onPress={revealNextClue} /> : null}
             <SectionLabel text={t.selectAnswer} />

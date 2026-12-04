@@ -216,7 +216,7 @@ export default function QuizScreen({ locale, onBack, daily = null, duel = null }
       ) : null}>
         {!showResult ? (
           <>
-            <ClueHeader left={`${t.playerClueCounter} ${revealStage + 1} / 5`} points={pointsAvailable} pointsLabel={t.pointsAvailable} difficulty={difficultyBadge(tier, kkCopy[locale])} />
+            <ClueHeader left={`${t.playerClueCounter} ${revealStage + 1} / 5`} points={pointsAvailable} pointsLabel={t.pointsLabel} difficulty={difficultyBadge(tier, kkCopy[locale])} />
             <CluePanel clues={visibleClues.map((clue, index) => ({ key: clue.label, icon: clue.icon, label: clue.label, value: clue.value, revealed: index <= revealStage }))} />
             {selectedAnswer === null && revealStage < 4 ? <GhostButton label={t.revealNextClue} onPress={() => setRevealStage((stage) => Math.min(stage + 1, 4))} /> : null}
             <SectionLabel text={t.selectAnswer} />
