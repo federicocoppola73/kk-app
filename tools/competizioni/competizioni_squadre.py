@@ -9,11 +9,11 @@ Uso (dal proprio computer; serve competizioni-wikipedia.json accanto):
 Per ogni edizione legge la pagina "<edizione> squads" (sezione per squadra con "Head coach: ...") e, per i Mondiali, la tabella
 "Final ranking" della pagina dell'edizione. Scrive competizioni-squadre.json e competizioni-squadre-revisione.txt.
 """
-import argparse, json, re, sys, time
+import argparse, html, json, re, sys, time
 import urllib.parse
 from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
 
-VERSIONE = 'classifica v6 (debug intorno a Final result)'
+VERSIONE = 'classifica v7 (con lettura dalla pagina HTML)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -120,6 +120,61 @@ def intestazioni(testo):
             out.append(re.sub(r'\s+', ' ', pezzo)[:260])
 
 
+def html_pagina(titolo):
+    """Pagina gia' resa in HTML dal server (le tabelle generate da moduli compaiono per esteso)."""
+    d = chiama(API_WP + '?' + urllib.parse.urlencode({'action': 'parse', 'page': titolo, 'prop': 'text', 'redirects': 1, 'format': 'json', 'formatversion': 2}))
+    try:
+        return d['parse']['text']
+    except Exception:
+        return None
+
+
+def _testo_html(h):
+    h = re.sub(r'<style.*?</style>|<sup[^>]*>.*?</sup>|<templatestyles[^>]*>', '', h or '', flags=re.S)
+    h = re.sub(r'<[^>]+>', '', h)
+    return re.sub(r'\s+', ' ', html.unescape(h).replace('\xa0', ' ')).strip()
+
+
+def classifica_html(pagina_html):
+    """Classifica finale dalla pagina in HTML: tabella con 'Team' e 'Final result'. [{pos, squadra, esito}]; l'esito vale anche per le righe coperte da rowspan."""
+    migliore = []
+    for tab in re.findall(r'<table.*?</table>', pagina_html or '', flags=re.S):
+        if 'Final result' not in tab:
+            continue
+        righe = re.findall(r'<tr[^>]*>(.*?)</tr>', tab, flags=re.S)
+        intest = None
+        for r in righe:
+            nomi = [_testo_html(c) for c in re.findall(r'<th[^>]*>(.*?)</th>', r, flags=re.S)]
+            if any(n.startswith('Team') for n in nomi) and any('Final result' in n for n in nomi):
+                intest = nomi
+                break
+        if not intest:
+            continue
+        col = next(k for k, n in enumerate(intest) if n.startswith('Team'))
+        ncol = len(intest)
+        out, resto, esito_corrente = [], 0, ''
+        for r in righe:
+            celle_h = re.findall(r'<t([dh])([^>]*)>(.*?)</t[dh]>', r, flags=re.S)
+            if len(celle_h) < ncol - 1:
+                continue
+            testi = [_testo_html(c[2]) for c in celle_h]
+            if len(celle_h) >= ncol:
+                m = re.search(r'rowspan="?(\d+)', celle_h[-1][1])
+                esito_corrente, resto = testi[-1], (int(m.group(1)) - 1 if m else 0)
+            elif resto > 0:
+                resto -= 1
+            else:
+                esito_corrente = ''
+            if not re.fullmatch(r'\d{1,2}', testi[0]):
+                continue
+            squadra = pulisci_nome(re.sub(r'\s*\((?:H|C|T|W|Q)\)\s*$|\s*\[[^\]]*\]', '', testi[col]))
+            if squadra:
+                out.append({'pos': int(testi[0]), 'squadra': squadra, 'esito': esito_corrente})
+        if len(out) > len(migliore):
+            migliore = out
+    return migliore
+
+
 def pulito(t):
     t = re.sub(r'<templatestyles[^>]*>(?:</templatestyles>)?', '', t)
     t = re.sub(r'<div class="navbar.*?</div>', '', t, flags=re.S)
@@ -194,6 +249,13 @@ nothing"""
     assert [(x['pos'], x['squadra']) for x in c3] == [(1, 'West Germany'), (5, 'Yugoslavia'), (6, 'Czechoslovakia')], c3
     c2 = classifica(pag2)
     assert [(x['pos'], x['squadra']) for x in c2] == [(1, 'West Germany'), (5, 'Yugoslavia'), (6, 'Czechoslovakia')] and c2[1]['esito'] == 'Eliminated in quarterfinals', c2
+    ph = '<table class="wikitable"><tr><th>Pos</th><th>Grp</th><th>Team<div>v t e</div></th><th>Pld</th><th>Final result</th></tr>' \
+         '<tr><td>1</td><td>D</td><th>&#160;<a href="/x">West Germany</a></th><td>7</td><td rowspan="2">Champions</td></tr>' \
+         '<tr><td>2</td><td>B</td><th><a>Argentina</a></th><td>7</td><td>Runners-up</td></tr>' \
+         '<tr><td>5</td><td>D</td><th><a>Yugoslavia</a></th><td>5</td><td rowspan="2">Eliminated in quarterfinals</td></tr>' \
+         '<tr><td>6</td><td>A</td><th><a>Czechoslovakia</a></th><td>5</td></tr></table>'
+    ch = classifica_html(ph)
+    assert [(x['pos'], x['squadra'], x['esito']) for x in ch] == [(1, 'West Germany', 'Champions'), (2, 'Argentina', 'Runners-up'), (5, 'Yugoslavia', 'Eliminated in quarterfinals'), (6, 'Czechoslovakia', 'Eliminated in quarterfinals')], ch
     print('selftest ok')
 
 
@@ -221,6 +283,8 @@ def main():
             if len(r['classifica']) < 8:
                 espanso = wikitesto_espanso(e['pagina'])
                 r['classifica'] = classifica(espanso)
+                if len(r['classifica']) < 8:
+                    r['classifica'] = classifica_html(html_pagina(e['pagina']))
                 if len(r['classifica']) < 8:
                     dump.append('=== ' + e['nome'] + ' ===\n' + intorno(espanso, 'Final result') + '\n--- tabelle: ' + str(riassunto_tabelle(espanso)))
                     scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica finale non letta ({len(r['classifica'])} righe); tabelle con Team: {intestazioni(espanso)[:3]}")
