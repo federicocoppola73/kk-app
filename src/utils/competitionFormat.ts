@@ -17,7 +17,7 @@ export type CompactEdition = {
   m?: string[];                    // miglior giocatore
   n?: number;
 };
-export type TeamNames = { c: string; n: Partial<Record<'it' | 'es' | 'fr' | 'de', string>> };
+export type TeamNames = { c: string; k?: string; n: Partial<Record<'it' | 'es' | 'fr' | 'de', string>> };
 export type CompetitionFile = {
   tornei: Record<string, Partial<Record<SupportedLocale, string>>>;
   squadre: Record<string, TeamNames>;
@@ -103,4 +103,16 @@ export function teamFlag(squadre: CompetitionFile['squadre'], team: string): str
 
 export function tournamentName(tornei: CompetitionFile['tornei'], code: string, locale: SupportedLocale): string {
   return tornei[code]?.[locale] ?? tornei[code]?.en ?? code;
+}
+
+/** Quante edizioni precedenti dello stesso torneo ha giocato questa squadra (le nazionali che cambiano nome contano come una). */
+export function previousAppearances(edizioni: CompactEdition[], edition: CompactEdition, team: string): number {
+  const key = lineageKey(team);
+  const year = Number.parseInt(edition.y, 10) || 0;
+  return edizioni.filter((other) => other.t === edition.t && other.i !== edition.i && (Number.parseInt(other.y, 10) || 0) < year && other.a.some((name) => lineageKey(name) === key)).length;
+}
+
+/** L'edizione mette a confronto almeno tre continenti (Mondiali, Confederations Cup): solo allora il continente e' un indizio utile. */
+export function isMultiContinent(squadre: CompetitionFile['squadre'], edition: CompactEdition): boolean {
+  return new Set(edition.a.map((name) => squadre[name]?.k).filter(Boolean)).size >= 3;
 }

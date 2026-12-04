@@ -218,11 +218,33 @@ ALIAS = {'China PR': 'China', 'Republic of the Congo': 'Congo', 'Czech Republic'
          'Congo-Léopoldville': 'DR Congo', 'Congo-Brazzaville': 'Congo'}
 
 
+# Continente (geografico) di ogni nazionale: EU Europa, AS Asia, AF Africa, NA Nord e Centro America con Caraibi, SA Sud America, OC Oceania.
+_CONT_ISO = {
+    'EU': 'AL AT AZ BE BA BG HR CZ DK GB-ENG FI FR GE DE GR HU IS IE IT LV MK NL GB-NIR NO PL PT RO RU GB-SCT RS SK SI ES SE CH TR UA GB-WLS',
+    'AS': 'BH BD MM KH CN HK IN ID IR IQ IL JP JO KW KG LB MY OM PS PH QA TW SA SG KR KP SY TJ TH TM AE UZ VN YE',
+    'AF': 'DZ AO BJ BW BF BI CM CV KM CG CD CI EG GQ ET GA GM GH GN GW KE LR LY MG MW ML MR MA MZ NA NE NG RW SN SL ZA SD TZ TG TN UG ZM ZW',
+    'NA': 'BZ BM CA CR CU CW DO SV GD GP GT HT HN JM MQ MX NI PA KN VC TT US',
+    'SA': 'AR BO BR CL CO EC GF GY PY PE SR UY VE',
+    'OC': 'AU CK FJ NC NZ PG PF WS SB VU',
+}
+_CONT_NOME = {
+    'CIS': 'EU', 'Czechoslovakia': 'EU', 'East Germany': 'EU', 'West Germany': 'EU', 'Soviet Union': 'EU', 'Yugoslavia': 'EU',
+    'FR Yugoslavia': 'EU', 'Serbia and Montenegro': 'EU', 'Zaire': 'AF', 'United Arab Republic': 'AF', 'Upper Volta': 'AF',
+    'Dutch East Indies': 'AS', 'Khmer Republic': 'AS', 'South Vietnam': 'AS', 'South Yemen': 'AS',
+    'Netherlands Antilles': 'NA', 'New Hebrides': 'OC',
+}
+_CONT_DI = {iso: c for c, codici in _CONT_ISO.items() for iso in codici.split()}
+
+
+def continente(nome, iso):
+    return _CONT_NOME.get(nome) or _CONT_DI.get(iso, '')
+
+
 def tabella_squadre():
     out = {}
     for riga in SQUADRE.split('\n'):
         en, it, es, fr, de, iso = (riga.split(';') + [''] * 6)[:6]
-        out[en] = {'c': iso, 'n': {'it': it or en, 'es': es or en, 'fr': fr or en, 'de': de or en}}
+        out[en] = {'c': iso, 'k': continente(en, iso), 'n': {'it': it or en, 'es': es or en, 'fr': fr or en, 'de': de or en}}
     return out
 
 
@@ -324,7 +346,7 @@ def costruisci(wiki, squadre):
             out_sq[n] = tab[n]
         else:
             mancanti.add(n)
-            out_sq[n] = {'c': '', 'n': {l: n for l in ('it', 'es', 'fr', 'de')}}
+            out_sq[n] = {'c': '', 'k': continente(n, ''), 'n': {l: n for l in ('it', 'es', 'fr', 'de')}}
     tornei = {t[0]: dict(zip(('en', 'it', 'es', 'fr', 'de'), t[1:])) for t in TORNEI.values()}
     return {'tornei': tornei, 'squadre': out_sq, 'edizioni': edizioni}, sorted(mancanti)
 
@@ -365,6 +387,7 @@ def selftest():
         assert n in tab, n
     assert nome_squadra('THA') == 'Thailand' and nome_squadra('Congo-Kinshasa') == 'DR Congo' and tab['Burma']['n']['it'] == 'Birmania'
     assert all(len(r.split(';')) == 6 for r in SQUADRE.split('\n')), [r for r in SQUADRE.split('\n') if len(r.split(';')) != 6]
+    assert all(v['k'] for v in tab.values()), [n for n, v in tab.items() if not v['k']]
     print('selftest ok')
 
 

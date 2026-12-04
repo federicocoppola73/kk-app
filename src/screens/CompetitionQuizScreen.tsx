@@ -18,7 +18,7 @@ import { rand } from '../utils/rng';
 import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
 import { getCompetitionData, refreshCompetitionData, type CompetitionData } from '../services/competitionData';
-import { COMPETITION_MIX, lineageKey, teamFlag, teamName, tournamentName, type CompetitionItem } from '../utils/competitionFormat';
+import { COMPETITION_MIX, isMultiContinent, lineageKey, previousAppearances, teamFlag, teamName, tournamentName, type CompetitionItem } from '../utils/competitionFormat';
 import { pickUnseen } from '../services/seenItems';
 
 const ROUND_LENGTH = 10;
@@ -41,7 +41,12 @@ function shuffle<T>(items: T[]): T[] {
 
 const yearOf = (year: string): number => Number.parseInt(year, 10) || 0;
 
-/** Gli indizi dal piu' difficile al piu' facile: edizione, piazzamento, allenatore. Solo fatti della squadra in quell'edizione: niente curiosita' del torneo (capocannoniere, miglior giocatore) che non portano alla squadra. */
+function continentLabel(code: string | undefined, copy: typeof kkCopy.en): string {
+  const names: Record<string, string> = { EU: copy.contEurope, AS: copy.contAsia, AF: copy.contAfrica, NA: copy.contNorthAmerica, SA: copy.contSouthAmerica, OC: copy.contOceania };
+  return code ? names[code] ?? '' : '';
+}
+
+/** Gli indizi dal piu' difficile al piu' facile: edizione, continente (solo se il torneo ne mescola molti) oppure partecipazioni precedenti, piazzamento, allenatore. Solo fatti della squadra in quell'edizione: niente curiosita' del torneo (capocannoniere, miglior giocatore) che non portano alla squadra. */
 function getClues(item: CompetitionItem, data: CompetitionData, locale: SupportedLocale): Clue[] {
   const copy = kkCopy[locale];
   const { edition, team } = item;
@@ -52,6 +57,12 @@ function getClues(item: CompetitionItem, data: CompetitionData, locale: Supporte
     qf: copy.outQuarter, r16: copy.outR16, r32: copy.outR32, g2: copy.outGroup2, g: copy.outGroup,
   };
   const clues: Clue[] = [{ icon: '📅', label: copy.clueEdition, value: `${edition.y} ${tournamentName(tornei, edition.t, locale)}${host}` }];
+  const continent = isMultiContinent(squadre, edition) ? continentLabel(squadre[team]?.k, copy) : '';
+  if (continent) clues.push({ icon: '🌍', label: copy.clueContinent, value: continent });
+  else {
+    const before = previousAppearances(data.file.edizioni, edition, team);
+    clues.push({ icon: '🔁', label: copy.cluePrevious, value: before === 0 ? copy.debut : String(before) });
+  }
   clues.push({ icon: '🏅', label: copy.cluePlacement, value: placing[item.outcome] ?? item.outcome });
   const coach = edition.c?.[team];
   if (coach) clues.push({ icon: '🧑‍💼', label: copy.clueCoach, value: coach });
@@ -60,6 +71,7 @@ function getClues(item: CompetitionItem, data: CompetitionData, locale: Supporte
 
 /** Risposte sbagliate: squadre che in quell'edizione NON c'erano, prima quelle dello stesso torneo e della stessa epoca. */
 function pickDistractors(item: CompetitionItem, data: CompetitionData): string[] {
+  const byContinent = isMultiContinent(data.file.squadre, item.edition);
   const { edition } = item;
   const taken = new Set([...edition.a, ...Object.keys(edition.p)].map(lineageKey));
   taken.add(lineageKey(item.team));
@@ -81,6 +93,12 @@ function pickDistractors(item: CompetitionItem, data: CompetitionData): string[]
       chosen.push(name);
     }
   };
+  // Se il continente e' un indizio, gli errori credibili sono prima del suo stesso continente.
+  const continent = data.file.squadre[item.team]?.k;
+  const sameContinent = (name: string) => !byContinent || !continent || data.file.squadre[name]?.k === continent;
+  add([...near].filter(sameContinent));
+  add([...sameTournament].filter(sameContinent));
+  add(Object.keys(data.file.squadre).filter(sameContinent));
   add(near);
   add(sameTournament);
   add(Object.keys(data.file.squadre));
@@ -88,7 +106,7 @@ function pickDistractors(item: CompetitionItem, data: CompetitionData): string[]
 }
 
 function createRound(data: CompetitionData): QuizQuestion[] {
-  const usable = data.items.filter((item) => getClues(item, data, 'en').length >= 3);
+  const usable = data.items.filter((item) => Boolean(item.edition.c?.[item.team]));
   // Le fasce si dosano a mano, una domanda alla volta, cosi' nello stesso giro non escono due volte la stessa edizione o la stessa squadra.
   const quotas = COMPETITION_MIX.flatMap((share, tier) => Array<number>(Math.round(share * ROUND_LENGTH)).fill(tier)).slice(0, ROUND_LENGTH);
   while (quotas.length < ROUND_LENGTH) quotas.push(0);
@@ -193,7 +211,7 @@ function CompetitionRound({ locale, onBack, data }: Props & { data: CompetitionD
   const question = questions[questionIndex];
   const clues = getClues(question.item, data, locale);
   const isCorrect = selectedAnswer === question.item.team;
-  const multipliers = [1, 0.6, 0.3];
+  const multipliers = [1, 0.75, 0.5, 0.25];
   const potentialPoints = Math.round(question.item.points * multipliers[Math.min(revealStage, clues.length - 1)]);
   const label = (team: string) => `${teamFlag(squadre, team)} ${teamName(squadre, team, locale)}`.trim();
 
