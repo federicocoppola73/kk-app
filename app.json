@@ -39,6 +39,11 @@
           "defaultChannel": "duels"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3e65839e-6808-40ea-8df3-8646d01514dc"
+      }
+    }
   }
 }
