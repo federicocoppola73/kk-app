@@ -310,7 +310,7 @@ service cloud.firestore {
               && request.resource.data.hintsUsed >= 0
               && request.resource.data.hintsUsed <= 50))
           && request.resource.data.mode in [
-            'player', 'club', 'career', 'stadium', 'coach'
+            'player', 'club', 'career', 'stadium', 'coach', 'competition'
           ]
           && request.resource.data.points is int
           && request.resource.data.points >= 0

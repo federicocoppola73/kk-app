@@ -5,8 +5,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markSeenIds, pickFresh, pickMixed } from '../utils/freshPick';
 
-export type SeenMode = 'player' | 'career' | 'coach' | 'club' | 'stadium';
-const MODES: SeenMode[] = ['player', 'career', 'coach', 'club', 'stadium'];
+export type SeenMode = 'player' | 'career' | 'coach' | 'club' | 'stadium' | 'competition';
+const MODES: SeenMode[] = ['player', 'career', 'coach', 'club', 'stadium', 'competition'];
 const KEY = 'kk-seen-v1-';
 
 const cache: Partial<Record<SeenMode, string[]>> = {};

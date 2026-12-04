@@ -6,6 +6,7 @@
 import { createDownloadedStore, type SyncResult } from './downloadedData';
 import { expandPlayers, toPathEntry, type ClubTable, type CompactPlayer, type FootballPlayer, type PathEntry } from '../utils/footballFormat';
 import { findClubItem, prepareClubData, refreshClubData } from './clubData';
+import { prepareCompetitionData } from './competitionData';
 import type { ClubItem, StadiumItem } from '../utils/clubFormat';
 import { expandBio, PLAYER_ID_MIN_POOL, toPlayerIdItem, type CompactBio, type PlayerBio, type PlayerIdItem } from '../utils/playerIdFormat';
 
@@ -100,4 +101,5 @@ export function prepareFootballData(): void {
   playersSet.prepare();
   coachesSet.prepare();
   prepareClubData();
+  prepareCompetitionData();
 }

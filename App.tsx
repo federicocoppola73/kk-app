@@ -39,6 +39,8 @@ import ClubQuizScreen from './src/screens/ClubQuizScreen';
 import StadiumQuizScreen from './src/screens/StadiumQuizScreen';
 import CareerQuizScreen from './src/screens/CareerQuizScreen';
 import CoachQuizScreen from './src/screens/CoachQuizScreen';
+import CompetitionQuizScreen from './src/screens/CompetitionQuizScreen';
+import type { PlayMode } from './src/screens/PlayScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import { flushPendingReports } from './src/services/reports';
 import ProfileScreen from './src/screens/ProfileScreen';
@@ -56,7 +58,7 @@ import MissionRewardModal, { type MissionReward } from './src/components/kk/Miss
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
 
-type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'coachQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament' | 'duels';
+type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'coachQuiz' | 'competitionQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament' | 'duels';
 
 export default function App() {
   return (
@@ -139,7 +141,7 @@ function AppContent() {
       }
 
       // Quiz screens own their exit confirmation and handle this event first.
-      if (screen === 'playerQuiz' || screen === 'clubQuiz' || screen === 'stadiumQuiz' || screen === 'careerQuiz' || screen === 'coachQuiz') {
+      if (screen === 'playerQuiz' || screen === 'clubQuiz' || screen === 'stadiumQuiz' || screen === 'careerQuiz' || screen === 'coachQuiz' || screen === 'competitionQuiz') {
         return false;
       }
 
@@ -326,8 +328,8 @@ function AppContent() {
   };
 
   const activeLocale = locale ?? resolveLocale(getLocales()[0]?.languageCode);
-  const quizScreens: Record<QuizMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz', coach: 'coachQuiz' };
-  const startMode = (mode: QuizMode) => { setDailyRun(false); setDuelRun(null); setScreen(quizScreens[mode]); };
+  const quizScreens: Record<PlayMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz', coach: 'coachQuiz', competition: 'competitionQuiz' };
+  const startMode = (mode: PlayMode) => { setDailyRun(false); setDuelRun(null); setScreen(quizScreens[mode]); };
   const startDuel = (run: DuelRun) => { setDailyRun(false); setDuelRun(run); setScreen(quizScreens[run.mode]); };
   const leaveQuiz = () => { const wasDuel = duelRun !== null; setDailyRun(false); setDuelRun(null); setScreen(wasDuel ? 'duels' : 'home'); };
   const dailyTemplate = pickDailyTemplate(todayKey());
@@ -394,6 +396,9 @@ function AppContent() {
   }
   if (screen === 'playerQuiz') {
     return <QuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
+  }
+  if (screen === 'competitionQuiz') {
+    return <CompetitionQuizScreen locale={activeLocale} onBack={leaveQuiz} />;
   }
   if (screen === 'clubQuiz') {
     return <ClubQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
