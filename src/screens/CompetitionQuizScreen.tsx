@@ -41,12 +41,7 @@ function shuffle<T>(items: T[]): T[] {
 
 const yearOf = (year: string): number => Number.parseInt(year, 10) || 0;
 
-function continentLabel(code: string | undefined, copy: typeof kkCopy.en): string {
-  const names: Record<string, string> = { EU: copy.contEurope, AS: copy.contAsia, AF: copy.contAfrica, NA: copy.contNorthAmerica, SA: copy.contSouthAmerica, OC: copy.contOceania };
-  return code ? names[code] ?? '' : '';
-}
-
-/** Gli indizi dal piu' difficile al piu' facile: edizione, continente, piazzamento, allenatore, i due giocatori piu' presenti (se mancano, le partecipazioni precedenti al posto dei giocatori). Solo fatti della squadra in quell'edizione: niente curiosita' del torneo (capocannoniere, miglior giocatore) che non portano alla squadra. */
+/** Gli indizi dal piu' difficile al piu' facile: edizione, partecipazioni precedenti al torneo, piazzamento, allenatore, i due giocatori piu' presenti. Solo fatti della squadra in quell'edizione. */
 function getClues(item: CompetitionItem, data: CompetitionData, locale: SupportedLocale): Clue[] {
   const copy = kkCopy[locale];
   const { edition, team } = item;
@@ -57,13 +52,9 @@ function getClues(item: CompetitionItem, data: CompetitionData, locale: Supporte
     qf: copy.outQuarter, r16: copy.outR16, r32: copy.outR32, g2: copy.outGroup2, g: copy.outGroup,
   };
   const clues: Clue[] = [{ icon: '📅', label: copy.clueEdition, value: `${edition.y} ${tournamentName(tornei, edition.t, locale)}${host}` }];
-  const continent = continentLabel(squadre[team]?.k, copy);
-  if (continent) clues.push({ icon: '🌍', label: copy.clueContinent, value: continent });
+  const before = previousAppearances(data.file.edizioni, edition, team);
+  clues.push({ icon: '🔁', label: copy.cluePrevious, value: before === 0 ? copy.debut : String(before) });
   const players = edition.g?.[team];
-  if (!players?.length) {
-    const before = previousAppearances(data.file.edizioni, edition, team);
-    clues.push({ icon: '🔁', label: copy.cluePrevious, value: before === 0 ? copy.debut : String(before) });
-  }
   clues.push({ icon: '🏅', label: copy.cluePlacement, value: placing[item.outcome] ?? item.outcome });
   const coach = edition.c?.[team];
   if (coach) clues.push({ icon: '🧑‍💼', label: copy.clueCoach, value: coach });
