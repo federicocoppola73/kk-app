@@ -84,6 +84,9 @@ export const DAILY_TEMPLATES: DailyTemplate[] = [
   { id: 'coach-6', mode: 'coach', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP.easy },
   { id: 'coach-5-nohints', mode: 'coach', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
   { id: 'coach-8', mode: 'coach', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'competition-6', mode: 'competition', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'competition-5-nohints', mode: 'competition', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'competition-8', mode: 'competition', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP.medium },
   { id: 'player-points', mode: 'player', condition: { minCorrect: 6, minPoints: 900 }, rewardXp: DAILY_REWARD_XP.medium },
   { id: 'player-perfect', mode: 'player', condition: { minCorrect: 10 }, rewardXp: DAILY_REWARD_XP.hard },
 ];
@@ -93,6 +96,7 @@ const DAILY_TITLES: Record<QuizMode, Localized> = {
   club: { it: 'Riconosci i club', en: 'Spot the clubs', es: 'Reconoce los clubes', fr: 'Reconnais les clubs', de: 'Erkenne die Vereine' },
   stadium: { it: 'Riconosci gli stadi', en: 'Spot the stadiums', es: 'Reconoce los estadios', fr: 'Reconnais les stades', de: 'Erkenne die Stadien' },
   career: { it: 'Ricostruisci la carriera', en: 'Rebuild the career', es: 'Reconstruye la carrera', fr: 'Reconstitue la carrière', de: 'Rekonstruiere die Karriere' },
+  competition: { it: 'Riconosci le nazionali', en: 'Spot the national teams', es: 'Reconoce las selecciones', fr: 'Reconnais les sélections', de: 'Erkenne die Nationalmannschaften' },
   coach: { it: 'Il mister misterioso', en: 'The mystery coach', es: 'El entrenador misterioso', fr: 'L’entraîneur mystère', de: 'Der geheime Trainer' },
 };
 
@@ -147,6 +151,7 @@ const WEEKLY_GROUPS: WeeklyTemplate[][] = [
     { metric: 'stadiumCorrect', target: 15, rewardXp: 30, mode: 'stadium' },
     { metric: 'careerCorrect', target: 12, rewardXp: 30, mode: 'career' },
     { metric: 'coachCorrect', target: 12, rewardXp: 30, mode: 'coach' },
+    { metric: 'competitionCorrect', target: 12, rewardXp: 30, mode: 'competition' },
   ],
   [ // skill
     { metric: 'goodRounds', target: 3, rewardXp: 40 },
@@ -184,6 +189,10 @@ const METRIC_INFO: Record<MissionMetric, { icon: MissionIcon; title: Localized; 
   coachCorrect: {
     icon: 'scout', title: { it: 'Occhio da Mister', en: 'Coach’s Eye', es: 'Ojo de entrenador', fr: 'Œil d’entraîneur', de: 'Trainer-Blick' },
     text: (l, n) => ({ it: `Riconosci ${n} allenatori`, en: `Spot ${n} coaches`, es: `Reconoce ${n} entrenadores`, fr: `Reconnais ${n} entraîneurs`, de: `Erkenne ${n} Trainer` })[l],
+  },
+  competitionCorrect: {
+    icon: 'trophy', title: { it: 'Giro del mondo', en: 'World Tour', es: 'Vuelta al mundo', fr: 'Tour du monde', de: 'Weltreise' },
+    text: (l, n) => ({ it: `Riconosci ${n} nazionali`, en: `Spot ${n} national teams`, es: `Reconoce ${n} selecciones`, fr: `Reconnais ${n} sélections`, de: `Erkenne ${n} Nationalmannschaften` })[l],
   },
   goodRounds: {
     icon: 'trophy', title: { it: 'Round solidi', en: 'Solid Rounds', es: 'Rondas sólidas', fr: 'Manches solides', de: 'Starke Runden' },

@@ -6,7 +6,8 @@
 import { createDownloadedStore, type SyncResult } from './downloadedData';
 import { expandPlayers, toPathEntry, type ClubTable, type CompactPlayer, type FootballPlayer, type PathEntry } from '../utils/footballFormat';
 import { findClubItem, prepareClubData, refreshClubData } from './clubData';
-import { prepareCompetitionData } from './competitionData';
+import { findCompetitionRef, prepareCompetitionData, refreshCompetitionData } from './competitionData';
+import { COMPETITION_ID_SEP, type CompetitionItem } from '../utils/competitionFormat';
 import type { ClubItem, StadiumItem } from '../utils/clubFormat';
 import { expandBio, PLAYER_ID_MIN_POOL, toPlayerIdItem, type CompactBio, type PlayerBio, type PlayerIdItem } from '../utils/playerIdFormat';
 
@@ -85,13 +86,14 @@ export function findPathEntry(id: string): PathEntry | undefined {
 }
 
 /** Qualunque elemento di un round di duello dal suo codice: giocatore, allenatore, club o stadio. */
-export function findRoundItem(id: string): PathEntry | ClubItem | StadiumItem | undefined {
+export function findRoundItem(id: string): PathEntry | ClubItem | StadiumItem | CompetitionItem | undefined {
+  if (id.includes(COMPETITION_ID_SEP)) return findCompetitionRef(id);
   return findPathEntry(id) ?? findClubItem(id);
 }
 
 /** Carica e aggiorna tutti i dati (giocatori, allenatori, club e stadi), per i duelli. */
 export async function refreshAllFootballData(): Promise<void> {
-  await Promise.all([playersSet.load(), coachesSet.load(), refreshClubData()]);
+  await Promise.all([playersSet.load(), coachesSet.load(), refreshClubData(), refreshCompetitionData()]);
   const results = await Promise.all([playersSet.sync(), coachesSet.sync()]);
   if (results.includes('aggiornato')) await Promise.all([playersSet.load(), coachesSet.load()]);
 }

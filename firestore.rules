@@ -436,7 +436,7 @@ service cloud.firestore {
           && d.challengerUid == me
           && d.challengerNick == get(/databases/$(database)/documents/users/$(me)).data.nickname
           && (d.challengerCountry == null || (d.challengerCountry is string && d.challengerCountry.matches('^[A-Z]{2}$')))
-          && d.mode in ['player', 'club', 'stadium', 'career', 'coach']
+          && d.mode in ['player', 'club', 'stadium', 'career', 'coach', 'competition']
           && d.stake in [20, 30, 40, 50]
           && d.seed is string && d.seed.size() == 12
           && (!('round' in d) || (d.round is list && d.round.size() == 70))

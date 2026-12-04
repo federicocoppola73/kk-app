@@ -33,6 +33,7 @@ const MODES: { mode: QuizMode; name: string; icon: string }[] = [
   { mode: 'stadium', name: 'Stadium ID', icon: '🏟️' },
   { mode: 'career', name: 'Career Path', icon: '🛣️' },
   { mode: 'coach', name: 'Coach Path', icon: '📋' },
+  { mode: 'competition', name: 'Cup ID', icon: '🌍' },
 ];
 
 const COPY = {

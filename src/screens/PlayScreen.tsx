@@ -6,7 +6,7 @@ import type { SupportedLocale } from '../i18n/locales';
 import { kkCopy } from '../i18n/kkCopy';
 import type { QuizMode } from '../data/challenges';
 
-export type PlayMode = QuizMode | 'competition';
+export type PlayMode = QuizMode;
 import KKScreen from '../components/kk/KKScreen';
 import { img } from '../components/kk/images';
 import { Art, KText, ScreenHeaderBack } from '../components/kk/parts';

@@ -398,7 +398,7 @@ function AppContent() {
     return <QuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
   }
   if (screen === 'competitionQuiz') {
-    return <CompetitionQuizScreen locale={activeLocale} onBack={leaveQuiz} />;
+    return <CompetitionQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
   }
   if (screen === 'clubQuiz') {
     return <ClubQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;

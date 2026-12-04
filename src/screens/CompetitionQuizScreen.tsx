@@ -14,12 +14,15 @@ import { translations } from '../i18n/translations';
 import { useQuizExitConfirmation } from '../hooks/useQuizExitConfirmation';
 import { auth } from '../services/firebase';
 import { useChallengeRound } from '../hooks/useChallengeRound';
-import { rand } from '../utils/rng';
+import { rand, withSeed } from '../utils/rng';
+import type { DuelRun } from '../services/duels';
+import type { DailyTemplate } from '../data/challengeCatalog';
+import { decodeRound, encodeRound } from '../utils/duelRound';
 import { getRoundHints } from '../services/quizHints';
 import { calculateQuizXp, createQuizResultId, recordCompletedQuiz } from '../services/quizResults';
-import { getCompetitionData, refreshCompetitionData, type CompetitionData } from '../services/competitionData';
-import { COMPETITION_MIX, lineageKey, previousAppearances, teamFlag, teamName, tournamentName, type CompetitionItem } from '../utils/competitionFormat';
-import { pickUnseen } from '../services/seenItems';
+import { findCompetitionRef, getCompetitionData, refreshCompetitionData, type CompetitionData } from '../services/competitionData';
+import { COMPETITION_ID_SEP, COMPETITION_MIX, lineageKey, previousAppearances, teamFlag, teamName, tournamentName, type CompetitionItem } from '../utils/competitionFormat';
+import { markSeen, pickUnseen } from '../services/seenItems';
 
 const ROUND_LENGTH = 10;
 const REVEAL_INTERVAL_MS = 4000;
@@ -28,7 +31,7 @@ const NEAR_YEARS = 24;
 
 type QuizQuestion = { item: CompetitionItem; options: string[] };
 type Clue = { icon: string; label: string; value: string };
-type Props = { locale: SupportedLocale; onBack: () => void };
+type Props = { locale: SupportedLocale; onBack: () => void; daily?: DailyTemplate | null; duel?: DuelRun | null };
 
 function shuffle<T>(items: T[]): T[] {
   const shuffled = [...items];
@@ -119,7 +122,7 @@ function createRound(data: CompetitionData): QuizQuestion[] {
 }
 
 /** Prepara i dati; se non sono ancora scaricati li cerca, altrimenti avvisa. */
-export default function CompetitionQuizScreen({ locale, onBack }: Props) {
+export default function CompetitionQuizScreen({ locale, onBack, daily = null, duel = null }: Props) {
   const s = useS();
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<CompetitionData | null>(() => getCompetitionData());
@@ -136,7 +139,7 @@ export default function CompetitionQuizScreen({ locale, onBack }: Props) {
     return () => { alive = false; };
   }, []);
 
-  if (data) return <CompetitionRound locale={locale} onBack={onBack} data={data} />;
+  if (data) return <CompetitionRound locale={locale} onBack={onBack} data={data} daily={daily} duel={duel} />;
   const copy = kkCopy[locale];
   return (
     <View style={{ flex: 1, backgroundColor: kk.bgBottom }}>
@@ -152,13 +155,27 @@ export default function CompetitionQuizScreen({ locale, onBack }: Props) {
   );
 }
 
-function CompetitionRound({ locale, onBack, data }: Props & { data: CompetitionData }) {
-  const challenge = useChallengeRound(null, locale, null);
+function CompetitionRound({ locale, onBack, data, daily = null, duel = null }: Props & { data: CompetitionData }) {
+  const challenge = useChallengeRound(daily, locale, duel);
   const t = translations[locale];
   const copy = kkCopy[locale];
   const { squadre } = data.file;
 
-  const [questions, setQuestions] = useState<QuizQuestion[]>(() => createRound(data));
+  // Duello: chi lo crea salva le domande esatte (edizione e squadra, risposte comprese), chi risponde le ricostruisce.
+  const [questions, setQuestions] = useState<QuizQuestion[]>(() => {
+    if (duel?.role === 'respond' && duel.round) {
+      const fromRound = decodeRound(duel.round, findCompetitionRef);
+      if (fromRound && fromRound.every((q) => data.byId.has(q.player.id))) {
+        markSeen('competition', fromRound.map((q) => q.player.id));
+        return fromRound.map((q) => ({ item: q.player, options: q.options.map((option) => option.team) }));
+      }
+    }
+    const round = duel ? withSeed(duel.seed, () => createRound(data)) : createRound(data);
+    if (duel?.role === 'create') {
+      duel.round = encodeRound(round.map((q) => ({ player: q.item, options: q.options.map((team) => ({ id: `${q.item.edition.i}${COMPETITION_ID_SEP}${team}`, team })) })));
+    }
+    return round;
+  });
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [hiddenOptionIds, setHiddenOptionIds] = useState<string[]>([]);
@@ -167,7 +184,7 @@ function CompetitionRound({ locale, onBack, data }: Props & { data: CompetitionD
   const [showResult, setShowResult] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [saveReason, setSaveReason] = useState('');
-  const handleBack = useQuizExitConfirmation(locale, showResult, onBack);
+  const handleBack = useQuizExitConfirmation(locale, showResult, () => { challenge.forfeitDuel(); onBack(); });
   const resultIdRef = useRef<string | null>(null);
   const [revealStage, setRevealStage] = useState(0);
   const [countdownKey, setCountdownKey] = useState(0);
