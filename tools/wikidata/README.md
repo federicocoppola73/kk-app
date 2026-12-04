@@ -40,3 +40,10 @@ Un club entra solo se tutte le parole sono colori riconosciuti e le lingue non s
     python colori_wikipedia.py club-stadi.json --out colori-wikipedia.json
 
 Poi: `python pubblica_club_stadi.py club-stadi.json --colori colori-wikipedia.json colori-manuali.json --out ...` (l'ultimo file ha la precedenza).
+
+## stadi_wikipedia.py
+
+Recupera anno di apertura e capienza degli stadi dove Wikidata non li ha, dall'infobox delle voci Wikipedia (8 lingue), solo per gli stadi dove gioca un club gia' pubblicato.
+
+    python stadi_wikipedia.py club-stadi.json --clubs ../../../kk-data/generated/wikidata-clubs/clubs.json --out stadi-wikipedia.json
+    python pubblica_club_stadi.py club-stadi.json --colori colori-wikipedia.json colori-manuali.json --stadi-extra stadi-wikipedia.json --out ../kk-data/generated/wikidata-clubs

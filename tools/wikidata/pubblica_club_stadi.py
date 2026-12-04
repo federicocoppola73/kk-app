@@ -71,7 +71,7 @@ def completo_stadio(s):
                 and s.get('nome') and not re.fullmatch(r'Q\d+', s['nome']))
 
 
-def costruisci(dati, colori):
+def costruisci(dati, colori, stadi_extra=None):
     club_ok = {}
     for c in dati['club']:
         if c['id'] in ESCLUDI:
@@ -96,6 +96,8 @@ def costruisci(dati, colori):
     fama = {c['i']: c['w'] for c in club}
     stadi, visti = [], set()
     for s in dati['stadi']:
+        if stadi_extra and s['id'] in stadi_extra:  # anno e capienza letti da Wikipedia: solo dove Wikidata non li ha
+            s = dict(s, **{k: v for k, v in stadi_extra[s['id']].items() if not s.get(k)})
         if not completo_stadio(s):
             continue
         ospiti = [i for i in s['club'] if i in ids]
@@ -147,6 +149,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('input', nargs='?')
     ap.add_argument('--colori', nargs='+', help='uno o piu\' file: i successivi hanno la precedenza (metti colori-manuali.json per ultimo)')
+    ap.add_argument('--stadi-extra', help='stadi-wikipedia.json: anno e capienza degli stadi che su Wikidata non li hanno')
     ap.add_argument('--out', default='generated/wikidata-clubs')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
@@ -157,6 +160,7 @@ if __name__ == '__main__':
         colori = {}
         for f in (a.colori or []):
             colori.update(json.load(open(f, encoding='utf-8')))
-        club, stadi = costruisci(dati, colori)
+        extra = json.load(open(a.stadi_extra, encoding='utf-8')) if a.stadi_extra else None
+        club, stadi = costruisci(dati, colori, extra)
         m = scrivi(club, stadi, a.out)
         print(f"Versione {m['versione']}: {len(club)} club e {len(stadi)} stadi completi, {sum(f['byte'] for f in m['file']) / 1e6:.2f} MB")
