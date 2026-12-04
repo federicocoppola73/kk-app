@@ -13,7 +13,7 @@ import argparse, json, re, sys, time
 import urllib.parse
 from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
 
-VERSIONE = 'classifica v3 (tabelle unite senza doppioni + diagnosi)'
+VERSIONE = 'classifica v4 (colonna Team anche con tag nell\'intestazione)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -72,7 +72,7 @@ def classifica(testo):
         if not (re.search(r'\bTeam\b', intest) and re.search(r'Pld|Pts|Final result', intest)):
             continue
         out = []
-        col = next((k for r in righe[:2] for k, x in enumerate(celle(r)) if re.fullmatch(r'(?:[^|]*\|)?\s*Team\s*', x)), None)
+        col = next((k for r in righe[:2] for k, x in enumerate(celle(r)) if re.fullmatch(r'\s*Team\s*', re.sub(r'<[^>]*>', '', x.split('|')[-1]))), None)
         for riga in righe[1:]:
             c = celle(riga)
             pos = next((int(x) for x in c[:2] if re.fullmatch(r'\d{1,2}', x)), None)
@@ -82,7 +82,7 @@ def classifica(testo):
                 v = voci(c[col])
                 squadra = v[0]['nome'] if v else None
             else:
-                squadra = next((v[0]['nome'] for x in c if not re.fullmatch(r'[\d.,\s+\-−–]*', x) for v in [voci(x)] if v), None)
+                squadra = next((v[0]['nome'] for x in c if not re.fullmatch(r'[\d.,\s+\-−–]*|[A-Za-z]', x) for v in [voci(x)] if v), None)
             if not squadra:
                 continue
             ultima = c[-1] if c else ''
@@ -148,6 +148,9 @@ nothing"""
     c = classifica(pag)
     assert [(x['pos'], x['squadra']) for x in c] == [(1, 'West Germany'), (2, 'Argentina'), (3, 'Italy')], c
     pag2 = "==Statistics==\n{| class=\"wikitable\"\n|-\n! Pos !! Grp !! Team !! Pld !! Pts !! Final result\n|-\n| 1 || D || {{fb|FRG}} || 7 || 12 || Champions\n|-\n| 5 || D || [[Yugoslavia national football team|Yugoslavia]] || 5 || 7 || Eliminated in [[quarterfinals]]\n|-\n| 6 || A || {{fb|TCH}} || 5 || 6 ||\n|}"
+    pag3 = pag2.replace('! Pos !! Grp !! Team !!', '! <abbr title=\"Position\">Pos</abbr> !! <abbr title=\"Group\">Grp</abbr> !! scope=\"col\" width=180|Team<templatestyles src=\"x.css\"></templatestyles> !!')
+    c3 = classifica(pag3)
+    assert [(x['pos'], x['squadra']) for x in c3] == [(1, 'West Germany'), (5, 'Yugoslavia'), (6, 'Czechoslovakia')], c3
     c2 = classifica(pag2)
     assert [(x['pos'], x['squadra']) for x in c2] == [(1, 'West Germany'), (5, 'Yugoslavia'), (6, 'Czechoslovakia')] and c2[1]['esito'] == 'Eliminated in quarterfinals', c2
     print('selftest ok')
