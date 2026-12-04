@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { applyDuelXp, isAbandoned, planDuelXp } from './duels';
 import { levelFromXp } from './level';
+import { asLocale, expiringText, needsReminder, outcomeForChallenger, receivedText, resultText } from './push';
 import { lastFinishedPeriods, prizesFor, topThree } from './periods';
 
 // Livelli: 1-5 costano 200 XP, 6-10 costano 250.
@@ -48,3 +49,22 @@ assert.equal(isAbandoned({ status: 'pending', opponentStartedMs: null }, t0 + 99
 assert.equal(isAbandoned({ status: 'finished', opponentStartedMs: t0 }, t0 + 99 * 60000), false);
 assert.equal(isAbandoned({ status: 'pending', opponentStartedMs: t0, opponentResult: { correct: 3, points: 100 } }, t0 + 99 * 60000), false);
 console.log('selftest ok');
+
+// Notifiche dei duelli: testi nelle 5 lingue, promemoria una sola volta e solo per sfide non ancora aperte.
+assert.equal(asLocale('it'), 'it'); assert.equal(asLocale('pt'), 'en'); assert.equal(asLocale(undefined), 'en');
+assert.match(receivedText('it', 'Marco').body, /Marco ti ha sfidato/);
+assert.match(resultText('de', 'Anna', 'win').body, /Anna/);
+assert.match(expiringText('en', 'Leo', 1).body, /1 hour\./);
+assert.match(expiringText('it', 'Leo', 2.4).body, /2 ore/);
+assert.equal(outcomeForChallenger({ winner: 'challenger', opponentResult: { forfeit: true } }), 'forfeit');
+assert.equal(outcomeForChallenger({ winner: 'challenger', opponentResult: { forfeit: false } }), 'win');
+assert.equal(outcomeForChallenger({ winner: 'opponent' }), 'loss');
+assert.equal(outcomeForChallenger({ winner: 'draw' }), 'draw');
+const H = 3600 * 1000;
+const pendingDuel = { status: 'pending', opponentUid: 'u2', opponentStartedMs: null, expiryNotified: false };
+assert.equal(needsReminder({ ...pendingDuel, expiresMs: 1000 * H + 2 * H }, 1000 * H), true);
+assert.equal(needsReminder({ ...pendingDuel, expiresMs: 1000 * H + 4 * H }, 1000 * H), false);      // manca ancora troppo
+assert.equal(needsReminder({ ...pendingDuel, expiresMs: 1000 * H - 1 }, 1000 * H), false);          // gia' scaduta
+assert.equal(needsReminder({ ...pendingDuel, expiresMs: 1000 * H + H, expiryNotified: true }, 1000 * H), false);
+assert.equal(needsReminder({ ...pendingDuel, expiresMs: 1000 * H + H, opponentStartedMs: 5 }, 1000 * H), false);   // gia' aperta
+assert.equal(needsReminder({ ...pendingDuel, status: 'open', opponentUid: null, expiresMs: 1000 * H + H }, 1000 * H), false);

@@ -31,7 +31,14 @@
           "iosUrlScheme": "com.googleusercontent.apps.177867688081-omn5f63pov9fdbh47rrqcu0fk57f05ns"
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-notifications",
+        {
+          "color": "#0B1830",
+          "defaultChannel": "duels"
+        }
+      ]
     ]
   }
 }

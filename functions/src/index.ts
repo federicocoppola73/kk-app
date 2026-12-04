@@ -1,10 +1,11 @@
 import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { logger } from 'firebase-functions/v2';
 import { applyDuelXp, isAbandoned, planDuelXp, ROUND_LIMIT_MS, type DuelDoc } from './duels';
 import { levelFromXp } from './level';
+import { asLocale, expiringText, needsReminder, outcomeForChallenger, receivedText, REMINDER_WINDOW_MS, resultText, type PushLocale, type PushText } from './push';
 import { lastFinishedPeriods, prizesFor, topThree, TIME_ZONE } from './periods';
 
 initializeApp();
@@ -135,4 +136,66 @@ export async function forfeitAbandonedDuels(now: Date = new Date()): Promise<num
 /** Ogni 5 minuti controlla le sfide aperte e non finite. */
 export const closeAbandonedDuels = onSchedule({ schedule: 'every 5 minutes', region: 'europe-west1', timeoutSeconds: 120 }, async () => {
   await forfeitAbandonedDuels();
+});
+
+// ---------------------------------------------------------------------------
+// Notifiche push dei duelli (servizio push di Expo; i telefoni si registrano in users/{uid}/devices)
+// ---------------------------------------------------------------------------
+const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
+
+/** Invia una notifica a tutti i telefoni di un utente, nella lingua di ciascuno. I token non piu' validi vengono cancellati. */
+async function pushToUser(uid: string, build: (locale: PushLocale) => PushText, data: Record<string, string>): Promise<void> {
+  try {
+    const devices = await db.collection('users').doc(uid).collection('devices').get();
+    if (devices.empty) return;
+    const messages = devices.docs.map((doc) => {
+      const text = build(asLocale(doc.data().locale));
+      return { to: String(doc.data().token), title: text.title, body: text.body, data, sound: 'default', channelId: 'duels', priority: 'high' };
+    });
+    const response = await fetch(EXPO_PUSH_URL, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(messages) });
+    const tickets = ((await response.json()) as { data?: Array<{ status?: string; details?: { error?: string } }> }).data ?? [];
+    await Promise.all(tickets.map(async (ticket, index) => {
+      if (ticket.status === 'error' && ticket.details?.error === 'DeviceNotRegistered') await devices.docs[index].ref.delete();
+    }));
+  } catch (error) {
+    logger.warn('Notifica non inviata', { uid, error: String(error) });
+  }
+}
+
+/** Una sfida a un giocatore preciso: lo avvisa subito. (Le sfide aperte a tutti o con codice non hanno un destinatario.) */
+export const notifyDuelReceived = onDocumentCreated({ document: 'duels/{duelId}', region: 'europe-west8' }, async (event) => {
+  const duel = event.data?.data();
+  if (!duel || duel.pool !== 'user' || duel.status !== 'pending' || typeof duel.opponentUid !== 'string') return;
+  await pushToUser(duel.opponentUid, (locale) => receivedText(locale, String(duel.challengerNick ?? '')), { type: 'duel', code: event.params.duelId });
+});
+
+/** Quando il duello finisce, avvisa chi l'aveva lanciato (l'avversario sa gia' com'e' andata: ha appena giocato). */
+export const notifyDuelResult = onDocumentUpdated({ document: 'duels/{duelId}', region: 'europe-west8' }, async (event) => {
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
+  if (!before || !after || before.status === 'finished' || after.status !== 'finished' || typeof after.challengerUid !== 'string') return;
+  const outcome = outcomeForChallenger({ winner: after.winner, opponentResult: after.opponentResult });
+  await pushToUser(after.challengerUid, (locale) => resultText(locale, String(after.opponentNick ?? ''), outcome), { type: 'duel', code: event.params.duelId });
+});
+
+/** Ogni 30 minuti ricorda le sfide ricevute e non ancora aperte che scadono entro 3 ore (una sola volta per sfida). */
+export const remindExpiringDuels = onSchedule({ schedule: 'every 30 minutes', region: 'europe-west1', timeoutSeconds: 120 }, async () => {
+  const now = Date.now();
+  // Solo un intervallo su expiresAt (niente indice composto): gli altri controlli si fanno qui sotto.
+  const snapshot = await db.collection('duels').where('expiresAt', '>', new Date(now)).where('expiresAt', '<=', new Date(now + REMINDER_WINDOW_MS)).limit(300).get();
+  let sent = 0;
+  for (const doc of snapshot.docs) {
+    const claimed = await db.runTransaction(async (tx) => {
+      const fresh = (await tx.get(doc.ref)).data();
+      if (!fresh) return null;
+      const candidate = { status: fresh.status, opponentUid: fresh.opponentUid, opponentStartedMs: startedMs(fresh.opponentStartedAt), expiresMs: startedMs(fresh.expiresAt), expiryNotified: fresh.expiryNotified === true };
+      if (!needsReminder(candidate, now)) return null;
+      tx.update(doc.ref, { expiryNotified: true });
+      return { opponentUid: String(fresh.opponentUid), challenger: String(fresh.challengerNick ?? ''), hours: ((candidate.expiresMs ?? now) - now) / 3600000 };
+    });
+    if (!claimed) continue;
+    await pushToUser(claimed.opponentUid, (locale) => expiringText(locale, claimed.challenger, claimed.hours), { type: 'duel', code: doc.id });
+    sent += 1;
+  }
+  if (sent > 0) logger.info('Promemoria duelli inviati', { sent });
 });

@@ -270,6 +270,21 @@ service cloud.firestore {
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
 
+      // Telefoni registrati per le notifiche push (token Expo + lingua): li scrive il telefono, li legge e li pulisce il server.
+      match /devices/{deviceId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['token', 'platform', 'locale', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['token', 'platform', 'locale', 'updatedAt'])
+          && request.resource.data.token is string
+          && request.resource.data.token.matches('^Expo(nent)?PushToken\\[[A-Za-z0-9_-]{10,60}\\]$')
+          && request.resource.data.platform in ['ios', 'android']
+          && request.resource.data.locale in ['it', 'en', 'es', 'fr', 'de']
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if request.auth != null && request.auth.uid == userId;
+      }
+
       match /bonuses/{bonusId} {
         allow read: if request.auth != null && request.auth.uid == userId;
 

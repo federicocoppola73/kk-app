@@ -1,3 +1,4 @@
+import { registerForDuelNotifications } from '../services/pushNotifications';
 import { findPlayerIdItem, findRoundItem, refreshAllFootballData } from '../services/footballData';
 import { decodeRound } from '../utils/duelRound';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -189,6 +190,7 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
         setMessage(errorText(res.error));
         return;
       }
+      await registerForDuelNotifications(uid, locale, true);   // chiede il permesso la prima volta: serve per il risultato
       onPlay({ role: 'respond', id: res.duel.id, seed: res.duel.seed, mode: res.duel.mode, round: res.duel.round });
     } catch (error) {
       console.warn('Unable to start the duel:', error);
@@ -217,7 +219,8 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
     } else {
       opponent = { type: oppType };
     }
-    onPlay({ role: 'create', id: newDuelCode(), seed: newDuelSeed(), mode, stake, opponent });
+    // La prima volta chiede il permesso delle notifiche: cosi' l'avversario puo' avvisarti quando risponde.
+    void registerForDuelNotifications(uid, locale, true).finally(() => onPlay({ role: 'create', id: newDuelCode(), seed: newDuelSeed(), mode, stake, opponent }));
   };
 
   const findByCode = async () => {

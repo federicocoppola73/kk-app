@@ -25,6 +25,8 @@ import { ensureUserProfile, normalizeNickname, type UserProfile } from './src/se
 import HomeScreen from './src/screens/HomeScreen';
 import TournamentScreen from './src/screens/TournamentScreen';
 import DuelScreen from './src/screens/DuelScreen';
+import * as Notifications from 'expo-notifications';
+import { duelFromNotification, registerForDuelNotifications } from './src/services/pushNotifications';
 import { duelBucket, subscribeMyDuels, type DuelRun } from './src/services/duels';
 import ChallengesScreen from './src/screens/ChallengesScreen';
 import PlayScreen from './src/screens/PlayScreen';
@@ -328,6 +330,21 @@ function AppContent() {
   };
 
   const activeLocale = locale ?? resolveLocale(getLocales()[0]?.languageCode);
+
+  // Notifiche dei duelli: chi ha gia' dato il permesso si registra (il token puo' cambiare); un tocco sulla notifica apre i Duelli.
+  const lastNotification = Notifications.useLastNotificationResponse();
+  const handledNotification = useRef<string | null>(null);
+  useEffect(() => {
+    if (authUser && !authUser.isAnonymous) void registerForDuelNotifications(authUser.uid, activeLocale, false);
+  }, [authUser?.uid, authUser?.isAnonymous, activeLocale]);
+  useEffect(() => {
+    if (!lastNotification || duelFromNotification(lastNotification) === null) return;
+    const id = lastNotification.notification.request.identifier;
+    if (handledNotification.current === id || !authUser || authUser.isAnonymous || screen === 'splash' || screen === 'gate') return;
+    handledNotification.current = id;
+    setDuelRun(null);
+    setScreen('duels');
+  }, [lastNotification, authUser, screen]);
   const quizScreens: Record<PlayMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz', coach: 'coachQuiz', competition: 'competitionQuiz' };
   const startMode = (mode: PlayMode) => { setDailyRun(false); setDuelRun(null); setScreen(quizScreens[mode]); };
   const startDuel = (run: DuelRun) => { setDailyRun(false); setDuelRun(run); setScreen(quizScreens[run.mode]); };
