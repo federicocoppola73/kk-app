@@ -13,7 +13,7 @@ import argparse, json, re, sys, time
 import urllib.parse
 from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
 
-VERSIONE = 'classifica v5 (con file di debug delle tabelle)'
+VERSIONE = 'classifica v6 (debug intorno a Final result)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -120,6 +120,34 @@ def intestazioni(testo):
             out.append(re.sub(r'\s+', ' ', pezzo)[:260])
 
 
+def pulito(t):
+    t = re.sub(r'<templatestyles[^>]*>(?:</templatestyles>)?', '', t)
+    t = re.sub(r'<div class="navbar.*?</div>', '', t, flags=re.S)
+    return re.sub(r' style="[^"]*"', '', t)
+
+
+def intorno(testo, parola, prima=700, dopo=2600):
+    """Per la diagnosi: testo ripulito intorno alla prima occorrenza di `parola`."""
+    testo = testo or ''
+    k = testo.find(parola)
+    if k < 0:
+        return f'(\'{parola}\' non presente nel testo espanso, {len(testo)} caratteri)'
+    return pulito(testo[max(0, k - prima):k + dopo])
+
+
+def riassunto_tabelle(testo):
+    """Per la diagnosi: (posizione, righe, ha 'Final result') di ogni tabella."""
+    out, da = [], 0
+    while True:
+        i = (testo or '').find('{|', da)
+        if i < 0:
+            return out
+        j = testo.find('\n|}', i)
+        blocco = testo[i:j if j > 0 else len(testo)]
+        out.append((i, blocco.count('\n|-'), 'Final result' in blocco))
+        da = i + 2
+
+
 def tabelle_team(testo):
     """Per la diagnosi: testo grezzo delle tabelle che hanno 'Team' nell'intestazione."""
     out, da = [], 0
@@ -194,7 +222,7 @@ def main():
                 espanso = wikitesto_espanso(e['pagina'])
                 r['classifica'] = classifica(espanso)
                 if len(r['classifica']) < 8:
-                    dump.append('=== ' + e['nome'] + ' ===\n' + '\n\n'.join(t[:2500] for t in tabelle_team(espanso)[:2]))
+                    dump.append('=== ' + e['nome'] + ' ===\n' + intorno(espanso, 'Final result') + '\n--- tabelle: ' + str(riassunto_tabelle(espanso)))
                     scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica finale non letta ({len(r['classifica'])} righe); tabelle con Team: {intestazioni(espanso)[:3]}")
         risultato[i] = r
         if n % 20 == 0:
