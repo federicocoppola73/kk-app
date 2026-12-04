@@ -10,7 +10,7 @@ import { clearTournamentFeedback, useTournamentFeedback } from '../../services/t
 
 export type QuizKind = 'player' | 'club' | 'stadium' | 'career' | 'coach' | 'competition';
 
-const MODE_ART = { player: img.modePlayer, club: img.modeClub, stadium: img.modeStadium, career: img.modeCareer, coach: img.modeCoach, competition: null } as const;
+const MODE_ART = { player: img.modePlayer, club: img.modeClub, stadium: img.modeStadium, career: img.modeCareer, coach: img.modeCoach, competition: img.modeCompetition } as const;
 const MODE_TITLE: Record<QuizKind, string> = { player: 'PLAYER ID', club: 'CLUB ID', stadium: 'STADIUM ID', career: 'CAREER PATH', coach: 'COACH PATH', competition: 'CUP ID' };
 
 /** Card with the same look as the Home / Sfide cards. */
@@ -68,13 +68,7 @@ export function QuizFrame({ kind, onBack, points, index, total, question, hideBo
             </View>
           </View>
           <KCard style={{ marginHorizontal: s(15), marginTop: s(12), flexDirection: 'row', alignItems: 'center', padding: s(10), minHeight: s(76) }}>
-            {MODE_ART[kind] ? (
-              <Image source={MODE_ART[kind]} resizeMode="cover" style={{ width: s(56), height: s(56), borderRadius: s(14), borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)' }} />
-            ) : (
-              <View style={{ width: s(56), height: s(56), borderRadius: s(14), borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)', backgroundColor: '#123C6E', alignItems: 'center', justifyContent: 'center' }}>
-                <KText style={{ fontSize: s(30) }}>🏆</KText>
-              </View>
-            )}
+            <Image source={MODE_ART[kind]} resizeMode="cover" style={{ width: s(56), height: s(56), borderRadius: s(14), borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)' }} />
             <KText style={{ flex: 1, marginLeft: s(13), fontFamily: fonts.bold, fontSize: s(23), lineHeight: s(26), color: kk.white }}>{question}</KText>
           </KCard>
             </>

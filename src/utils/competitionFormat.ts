@@ -111,8 +111,3 @@ export function previousAppearances(edizioni: CompactEdition[], edition: Compact
   const year = Number.parseInt(edition.y, 10) || 0;
   return edizioni.filter((other) => other.t === edition.t && other.i !== edition.i && (Number.parseInt(other.y, 10) || 0) < year && other.a.some((name) => lineageKey(name) === key)).length;
 }
-
-/** L'edizione mette a confronto almeno tre continenti (Mondiali, Confederations Cup): solo allora il continente e' un indizio utile. */
-export function isMultiContinent(squadre: CompetitionFile['squadre'], edition: CompactEdition): boolean {
-  return new Set(edition.a.map((name) => squadre[name]?.k).filter(Boolean)).size >= 3;
-}

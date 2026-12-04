@@ -21,13 +21,13 @@ type Props = {
   onTabPress: (tab: TabKey) => void;
 };
 
-const modes: { mode: PlayMode; lines: [string, string]; art: number | null; border: string; ratio: number }[] = [
+const modes: { mode: PlayMode; lines: [string, string]; art: number; border: string; ratio: number }[] = [
   { mode: 'player', lines: ['PLAYER', 'ID'], art: img.modePlayer, border: 'rgba(120,200,255,0.9)', ratio: 0.96 },
   { mode: 'club', lines: ['CLUB', 'ID'], art: img.modeClub, border: 'rgba(150,235,90,0.9)', ratio: 0.96 },
   { mode: 'stadium', lines: ['STADIUM', 'ID'], art: img.modeStadium, border: 'rgba(255,205,70,0.9)', ratio: 1.03 },
   { mode: 'career', lines: ['CAREER', 'PATH'], art: img.modeCareer, border: 'rgba(205,150,255,0.9)', ratio: 1.03 },
   { mode: 'coach', lines: ['COACH', 'PATH'], art: img.modeCoach, border: 'rgba(255,160,70,0.9)', ratio: 1.03 },
-  { mode: 'competition', lines: ['CUP', 'ID'], art: null, border: 'rgba(255,110,150,0.9)', ratio: 1.03 },
+  { mode: 'competition', lines: ['CUP', 'ID'], art: img.modeCompetition, border: 'rgba(70,225,225,0.9)', ratio: 1.03 },
 ];
 
 export default function PlayScreen({ locale, hints, onStartMode, onBack, onTabPress }: Props) {
@@ -100,11 +100,7 @@ function ModeTile({ s, item, onPress, width }: { s: (n: number) => number; item:
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={item.lines.join(' ')} style={({ pressed }) => [{ width, aspectRatio: item.ratio }, { opacity: pressed ? 0.88 : 1 }]}>
       <View style={{ flex: 1, borderRadius: s(26 * k), borderWidth: 2, borderColor: item.border, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 8, shadowOffset: { width: 0, height: 5 } }}>
         <View style={{ flex: 1 }}>
-          {item.art !== null ? <Art source={item.art} resizeMode="stretch" /> : (
-            <LinearGradient colors={['#12386B', '#08234A']} style={StyleSheet.absoluteFill}>
-              <KText style={{ position: 'absolute', left: 0, right: 0, top: '12%', textAlign: 'center', fontSize: s(50 * k) }}>🏆</KText>
-            </LinearGradient>
-          )}
+          <Art source={item.art} resizeMode="stretch" />
           <View style={{ position: 'absolute', left: s(10), right: s(10), top: '58%', bottom: s(6 * k), alignItems: 'center', justifyContent: 'center' }}>
             {item.lines.map((line) => (
               <KText key={line} style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(29 * k), lineHeight: s(32 * k), color: kk.white, textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 }}>{line}</KText>
