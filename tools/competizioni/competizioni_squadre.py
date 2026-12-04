@@ -10,7 +10,10 @@ Per ogni edizione legge la pagina "<edizione> squads" (sezione per squadra con "
 "Final ranking" della pagina dell'edizione. Scrive competizioni-squadre.json e competizioni-squadre-revisione.txt.
 """
 import argparse, json, re, sys, time
-from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome
+import urllib.parse
+from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
+
+VERSIONE = 'classifica v2 (tabella per intestazione + template espansi)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -94,6 +97,26 @@ def classifica(testo):
     return migliore
 
 
+def wikitesto_espanso(titolo):
+    """Wikitesto con i template espansi dal server (le tabelle incluse da un template compaiono per esteso)."""
+    d = chiama(API_WP + '?' + urllib.parse.urlencode({'action': 'expandtemplates', 'prop': 'wikitext', 'text': '{{:' + titolo + '}}', 'format': 'json', 'formatversion': 2}))
+    try:
+        return d['expandtemplates']['wikitext']
+    except Exception:
+        return None
+
+
+def intestazioni(testo):
+    """Per la diagnosi: prime parole dell'intestazione di ogni tabella trovata."""
+    out, da = [], 0
+    while True:
+        i = (testo or '').find('{|', da)
+        if i < 0:
+            return out
+        da = i + 2
+        out.append(re.sub(r'\s+', ' ', senza_rumore(testo[i:i + 400]).split('\n|-')[1] if '\n|-' in testo[i:i + 400] else '')[:70])
+
+
 def selftest():
     t = """==Italy==
 '''Head coach:''' {{flagicon|ITA}} [[Azeglio Vicini]]
@@ -136,6 +159,7 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         return selftest()
+    print('Versione:', VERSIONE)
     ed = json.load(open(a.ingresso, encoding='utf-8'))
     risultato, scarti = {}, []
     for n, (i, e) in enumerate(ed.items(), 1):
@@ -148,7 +172,10 @@ def main():
         if e['torneo'] == 'FIFA World Cup':
             r['classifica'] = classifica(wikitesto(e['pagina']))
             if len(r['classifica']) < 8:
-                scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica finale non letta ({len(r['classifica'])} righe)")
+                espanso = wikitesto_espanso(e['pagina'])
+                r['classifica'] = classifica(espanso)
+                if len(r['classifica']) < 8:
+                    scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica finale non letta ({len(r['classifica'])} righe); tabelle: {intestazioni(espanso)[:6]}")
         risultato[i] = r
         if n % 20 == 0:
             print(f'  {n}/{len(ed)}')
