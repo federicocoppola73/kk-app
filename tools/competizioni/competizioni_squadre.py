@@ -13,7 +13,7 @@ import argparse, json, re, sys, time
 import urllib.parse
 from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
 
-VERSIONE = 'classifica v2 (tabella per intestazione + template espansi)'
+VERSIONE = 'classifica v3 (tabelle unite senza doppioni + diagnosi)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -92,8 +92,9 @@ def classifica(testo):
                 esito = re.sub(r"'{2,}|<[^>]*>|\{\{[^}]*\}\}", '', esito)
                 esito = re.sub(r'\s+', ' ', esito).strip()
             out.append({'pos': pos, 'squadra': squadra, 'esito': esito})
-        if len(out) > len(migliore):
-            migliore = out
+        visti = {x['squadra'] for x in migliore}
+        migliore += [x for x in out if x['squadra'] not in visti]
+    migliore.sort(key=lambda x: x['pos'])
     return migliore
 
 
@@ -107,14 +108,16 @@ def wikitesto_espanso(titolo):
 
 
 def intestazioni(testo):
-    """Per la diagnosi: prime parole dell'intestazione di ogni tabella trovata."""
+    """Per la diagnosi: per ogni tabella con 'Team' nelle prime righe, intestazione e prime righe in forma piatta."""
     out, da = [], 0
     while True:
         i = (testo or '').find('{|', da)
         if i < 0:
             return out
         da = i + 2
-        out.append(re.sub(r'\s+', ' ', senza_rumore(testo[i:i + 400]).split('\n|-')[1] if '\n|-' in testo[i:i + 400] else '')[:70])
+        pezzo = testo[i:i + 700]
+        if 'Team' in pezzo[:400]:
+            out.append(re.sub(r'\s+', ' ', pezzo)[:260])
 
 
 def selftest():
@@ -175,7 +178,7 @@ def main():
                 espanso = wikitesto_espanso(e['pagina'])
                 r['classifica'] = classifica(espanso)
                 if len(r['classifica']) < 8:
-                    scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica finale non letta ({len(r['classifica'])} righe); tabelle: {intestazioni(espanso)[:6]}")
+                    scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica finale non letta ({len(r['classifica'])} righe); tabelle con Team: {intestazioni(espanso)[:3]}")
         risultato[i] = r
         if n % 20 == 0:
             print(f'  {n}/{len(ed)}')
