@@ -147,13 +147,17 @@ const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 async function pushToUser(uid: string, build: (locale: PushLocale) => PushText, data: Record<string, string>): Promise<void> {
   try {
     const devices = await db.collection('users').doc(uid).collection('devices').get();
-    if (devices.empty) return;
+    if (devices.empty) {
+      logger.info('Notifica non inviata: nessun telefono registrato', { uid });
+      return;
+    }
     const messages = devices.docs.map((doc) => {
       const text = build(asLocale(doc.data().locale));
       return { to: String(doc.data().token), title: text.title, body: text.body, data, sound: 'default', channelId: 'duels', priority: 'high' };
     });
     const response = await fetch(EXPO_PUSH_URL, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(messages) });
-    const tickets = ((await response.json()) as { data?: Array<{ status?: string; details?: { error?: string } }> }).data ?? [];
+    const tickets = ((await response.json()) as { data?: Array<{ status?: string; message?: string; details?: { error?: string } }> }).data ?? [];
+    logger.info('Notifica inviata al servizio Expo', { uid, telefoni: messages.length, esiti: tickets.map((t) => t.status === 'ok' ? 'ok' : `${t.details?.error ?? 'errore'}: ${t.message ?? ''}`) });
     await Promise.all(tickets.map(async (ticket, index) => {
       if (ticket.status === 'error' && ticket.details?.error === 'DeviceNotRegistered') await devices.docs[index].ref.delete();
     }));

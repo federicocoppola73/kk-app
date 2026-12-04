@@ -134,6 +134,8 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
   const [preview, setPreview] = useState<Duel | null>(null);
 
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id); }, []);
+  // Chi apre i duelli puo' ricevere sfide: chiede il permesso delle notifiche (una volta; se e' gia' stato dato, registra solo il telefono).
+  useEffect(() => { void registerForDuelNotifications(uid, locale, true); }, [uid, locale]);
 
   useEffect(() => {
     setLoadError(false);
