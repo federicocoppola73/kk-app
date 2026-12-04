@@ -59,6 +59,10 @@ export default function SettingsScreen({ locale, nickname, authUser, selectedLoc
           <Text style={styles.section}>{t.audioSection}</Text>
           <Text style={styles.description}>{t.audioComingSoon}</Text>
         </View>
+        <View style={styles.comingSoon}>
+          <Text style={styles.section}>{t.dataSourceSection}</Text>
+          <Text style={styles.description}>{t.dataSourceText}</Text>
+        </View>
         <Text style={styles.footer}>{t.slogan}</Text>
       </ScrollView>
       <ReportProblemModal visible={reportVisible} locale={locale} nickname={nickname} appVersion={appConfig.expo.version} onClose={() => setReportVisible(false)} />
