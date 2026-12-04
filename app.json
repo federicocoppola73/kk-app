@@ -3,7 +3,7 @@
     "name": "Kit & Kick",
     "slug": "kit-and-kick",
     "scheme": "kitandkick",
-    "version": "0.2.1",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "./assets/brand/icon.png",
@@ -15,7 +15,10 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.kitkick.app",
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.kitkick.app",
@@ -45,6 +48,7 @@
       "eas": {
         "projectId": "3e65839e-6808-40ea-8df3-8646d01514dc"
       }
-    }
+    },
+    "owner": "fc.developer"
   }
 }
