@@ -212,7 +212,7 @@ Yemen;;;Yémen;Jemen;YE
 Zimbabwe;;;;Simbabwe;ZW"""
 
 # alias: nome visto nelle pagine -> nome della tabella
-ALIAS = {'China PR': 'China', 'Republic of the Congo': 'Congo', 'Czech Republic': 'Czechia', 'Swaziland': 'Eswatini',
+ALIAS = {'Northeast Germany': 'West Germany', 'China PR': 'China', 'Republic of the Congo': 'Congo', 'Czech Republic': 'Czechia', 'Swaziland': 'Eswatini',
          'Korea Republic': 'South Korea', 'IR Iran': 'Iran', 'USA': 'United States', "Côte d'Ivoire": 'Ivory Coast',
          "Cote d'Ivoire": 'Ivory Coast', 'THA': 'Thailand', 'Congo DR': 'DR Congo', 'Congo-Kinshasa': 'DR Congo',
          'Congo-Léopoldville': 'DR Congo', 'Congo-Brazzaville': 'Congo'}
@@ -237,7 +237,7 @@ _CONT_DI = {iso: c for c, codici in _CONT_ISO.items() for iso in codici.split()}
 
 
 _PARTICELLE = {'van', 'von', 'de', 'da', 'di', 'do', 'dos', 'das', 'del', 'della', 'der', 'den', 'ter', 'ten', 'le', 'la', 'el', 'al', 'ben', 'bin', 'abu', 'mac', 'st.', 'dal', 'dei', 'lo', 'y'}
-_SUFFISSI = {'jr.', 'jr', 'sr.', 'sr', 'junior', 'júnior', 'ii', 'iii'}
+_SUFFISSI = {'jr.', 'jr', 'sr.', 'sr', 'junior', 'júnior', 'i', 'ii', 'iii', 'iv'}
 # Per questi Paesi il cognome viene prima o l'ordine e' incerto: si mostra il nome come scritto.
 _NOME_COMPLETO = {'KR', 'KP', 'CN', 'HK', 'TW', 'VN'}
 
@@ -417,6 +417,7 @@ def selftest():
     assert all(v['k'] for v in tab.values()), [n for n, v in tab.items() if not v['k']]
     assert cognome('Franco Baresi') == 'Baresi' and cognome('Marco van Basten') == 'van Basten' and cognome('Pelé') == 'Pelé'
     assert cognome('Neymar Jr.') == 'Neymar' and cognome('Park Ji-sung', 'KR') == 'Park Ji-sung' and cognome('Juan Carlos de la Cruz') == 'de la Cruz'
+    assert cognome('Vidal I') == 'Vidal' and nome_squadra('Northeast Germany') == 'West Germany'
     print('selftest ok')
 
 

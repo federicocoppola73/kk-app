@@ -54,7 +54,7 @@ function getClues(item: CompetitionItem, data: CompetitionData, locale: Supporte
   const clues: Clue[] = [{ icon: '📅', label: copy.clueEdition, value: `${edition.y} ${tournamentName(tornei, edition.t, locale)}${host}` }];
   const before = previousAppearances(data.file.edizioni, edition, team);
   clues.push({ icon: '🔁', label: copy.cluePrevious, value: before === 0 ? copy.debut : String(before) });
-  const players = edition.g?.[team];
+  const players = edition.g?.[team]?.filter((name) => name.trim().length >= 2);
   clues.push({ icon: '🏅', label: copy.cluePlacement, value: placing[item.outcome] ?? item.outcome });
   const coach = edition.c?.[team];
   if (coach) clues.push({ icon: '🧑‍💼', label: copy.clueCoach, value: coach });
