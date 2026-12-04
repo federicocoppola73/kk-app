@@ -72,6 +72,23 @@ def etichette(ids):
     return out
 
 
+def diagnosi(nome, serie=None):
+    """Mostra cosa ha trovato la ricerca e quali proprieta' puntano alla serie: serve a capire come sono collegate le edizioni."""
+    url = API + '?' + urllib.parse.urlencode({'action': 'wbsearchentities', 'search': nome, 'language': 'en', 'type': 'item', 'limit': 8, 'format': 'json'})
+    print(f'\n-- Diagnosi "{nome}" --')
+    for r in (http_json(url) or {}).get('search', []):
+        print(f"   candidato {r['id']}: {r.get('label')} | {r.get('description')}")
+    if not serie:
+        return
+    e = etichette([serie])
+    print(f'   serie scelta {serie}: {e.get(serie, "?")}')
+    rows = sparql('SELECT ?p (COUNT(?x) AS ?n) WHERE { ?x ?p wd:' + serie + ' . FILTER(STRSTARTS(STR(?p), "http://www.wikidata.org/prop/direct/")) } GROUP BY ?p ORDER BY DESC(?n) LIMIT 15') or []
+    nomi = etichette([idv(r, 'p') for r in rows])
+    print('   proprieta\' che puntano alla serie:', ', '.join(f"{idv(r, 'p')} {nomi.get(idv(r, 'p'), '?')} ({r['n']['value']})" for r in rows) or 'nessuna')
+    ex = sparql('SELECT ?x ?xLabel WHERE { ?x ?p wd:' + serie + ' . FILTER(STRSTARTS(STR(?p), "http://www.wikidata.org/prop/direct/")) SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } LIMIT 8') or []
+    print('   esempi di voci collegate:', '; '.join(f"{idv(r, 'x')} {r.get('xLabel', {}).get('value', '')}" for r in ex) or 'nessuna')
+
+
 def q_edizioni(serie):
     return ('SELECT ?ed ?edLabel ?anno ?ospite ?ospiteLabel WHERE { '
             f'?ed wdt:P179|wdt:P31 wd:{serie} . '
@@ -165,6 +182,9 @@ def tratta(nome, serie, risultato):
             if valido(t) and k not in partec:
                 partec[k] = {'squadra': t, 'rank': None, 'coach': None}
                 extra += 1
+    if not edizioni:
+        print('   nessuna edizione trovata: serie sbagliata o edizioni collegate in altro modo')
+        diagnosi(nome, serie)
     s = riassumi(edizioni, partec)
     s['squadre_da_proprieta_edizione'] = extra
     prop_ed = [(idv(r, 'p'), int(r['n']['value'])) for r in (sparql(q_proprieta_edizioni(serie)) or [])]
@@ -196,10 +216,13 @@ def main():
     ap.add_argument('--solo', help='un solo torneo (nome inglese come nell\'elenco)')
     ap.add_argument('--serie', action='append', default=[], help='"Nome=Qid" per forzare l\'identificativo (ripetibile)')
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--diagnosi', help='nome inglese del torneo: mostra candidati e collegamenti, senza contare')
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     forzate = dict(x.split('=', 1) for x in a.serie)
+    if a.diagnosi:
+        return diagnosi(a.diagnosi, forzate.get(a.diagnosi) or cerca_serie(a.diagnosi, TORNEI.get(a.diagnosi, 'football'))[0])
     risultato = {'conteggi': {}, 'grezzo': {}}
     for nome, parola in TORNEI.items():
         if a.solo and a.solo != nome:
