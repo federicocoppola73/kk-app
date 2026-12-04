@@ -58,6 +58,8 @@ def capienza(valore):
     t = semplifica(valore)
     for m in re.finditer(r'\d{1,3}(?:[.,\s  ]\d{3})+|\d{3,6}', t):
         n = int(re.sub(r'\D', '', m.group(0)))
+        if 1800 <= n <= 2030 and not re.search(r'[.,\s\u00a0\u202f]', m.group(0)):
+            return None   # sembra un anno, non una capienza
         if 500 <= n <= 200000:
             return n
         return None   # il primo numero non e' plausibile: meglio niente che un numero preso dal posto sbagliato
@@ -138,7 +140,7 @@ def selftest():
     assert da_wikitext(wt, 'de') == {'aperto': 1990, 'capienza': 24000}, da_wikitext(wt, 'de')
     wt = '{{Stadio\n| capienza = {{formatnum:38 500}} posti\n| inaugurazione = 1927\n'
     assert da_wikitext(wt, 'it') == {'aperto': 1927, 'capienza': 38500}, da_wikitext(wt, 'it')
-    assert capienza('12 posti') is None and capienza('circa 52,000') == 52000 and anno('maggio 1965') == 1965
+    assert capienza('1927') is None and capienza('1.927') == 1927 and capienza('12 posti') is None and capienza('circa 52,000') == 52000 and anno('maggio 1965') == 1965
     assert unisci({'de': {'aperto': 1990, 'capienza': 24000}, 'it': {'aperto': 1990, 'capienza': 25000}}) == ({'aperto': 1990, 'capienza': 24000}, [])
     assert unisci({'de': {'aperto': 1990}, 'it': {'aperto': 1991}})[0] == {}
     assert unisci({'de': {'capienza': 20000}, 'fr': {'capienza': 30000}})[0] == {}
