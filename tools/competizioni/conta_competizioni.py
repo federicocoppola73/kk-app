@@ -91,14 +91,14 @@ def diagnosi(nome, serie=None):
 
 def q_edizioni(serie):
     return ('SELECT ?ed ?edLabel ?anno ?ospite ?ospiteLabel WHERE { '
-            f'?ed wdt:P179|wdt:P31 wd:{serie} . '
+            f'?ed wdt:P179|wdt:P31|wdt:P3450 wd:{serie} . '
             'OPTIONAL { ?ed wdt:P580|wdt:P585 ?d . BIND(YEAR(?d) AS ?anno) } OPTIONAL { ?ed wdt:P17 ?ospite } '
             'SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }')
 
 
 def q_partecipazioni(serie):
     return ('SELECT ?ed ?team ?teamLabel ?rank ?coach ?coachLabel WHERE { '
-            f'?ed wdt:P179|wdt:P31 wd:{serie} . '
+            f'?ed wdt:P179|wdt:P31|wdt:P3450 wd:{serie} . '
             f'?team p:P1344 ?st . ?st ps:P1344 ?ed . ?team wdt:P31/wdt:P279* wd:{NAZIONALE} . '
             'OPTIONAL { ?st pq:P1352 ?rank } OPTIONAL { ?st pq:P286 ?coach } '
             'SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }')
@@ -107,18 +107,18 @@ def q_partecipazioni(serie):
 def q_squadre_su_edizione(serie):
     """Alternativa: squadre elencate sull'edizione stessa (proprieta' 'squadra partecipante')."""
     return ('SELECT ?ed ?team ?teamLabel WHERE { '
-            f'?ed wdt:P179|wdt:P31 wd:{serie} . ?ed wdt:P1923 ?team . '
+            f'?ed wdt:P179|wdt:P31|wdt:P3450 wd:{serie} . ?ed wdt:P1923 ?team . '
             'SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }')
 
 
 def q_proprieta_edizioni(serie):
     return ('SELECT ?p (COUNT(DISTINCT ?ed) AS ?n) WHERE { '
-            f'?ed wdt:P179|wdt:P31 wd:{serie} . ?ed ?p ?o . FILTER(STRSTARTS(STR(?p), "http://www.wikidata.org/prop/direct/")) }} GROUP BY ?p ORDER BY DESC(?n) LIMIT 40')
+            f'?ed wdt:P179|wdt:P31|wdt:P3450 wd:{serie} . ?ed ?p ?o . FILTER(STRSTARTS(STR(?p), "http://www.wikidata.org/prop/direct/")) }} GROUP BY ?p ORDER BY DESC(?n) LIMIT 40')
 
 
 def q_qualificatori(serie):
     return ('SELECT ?p (COUNT(*) AS ?n) WHERE { '
-            f'?ed wdt:P179|wdt:P31 wd:{serie} . ?team p:P1344 ?st . ?st ps:P1344 ?ed . ?st ?p ?o . '
+            f'?ed wdt:P179|wdt:P31|wdt:P3450 wd:{serie} . ?team p:P1344 ?st . ?st ps:P1344 ?ed . ?st ?p ?o . '
             'FILTER(STRSTARTS(STR(?p), "http://www.wikidata.org/prop/qualifier/")) } GROUP BY ?p ORDER BY DESC(?n) LIMIT 30')
 
 
