@@ -51,24 +51,47 @@ def celle(riga):
 
 
 def classifica(testo):
-    """Tabella 'Final ranking': [{pos, squadra}] (solo posizioni numeriche). Vuota se non si capisce."""
-    m = re.search(r'^=+\s*Final (?:ranking|standings|tournament ranking)\s*=+\s*$', testo or '', re.I | re.M)
-    if not m:
-        return []
-    i = testo.find('{|', m.end())
-    j = testo.find('\n|}', i)
-    if i < 0 or j < 0:
-        return []
-    out = []
-    for riga in senza_rumore(testo[i:j]).split('\n|-')[1:]:
-        c = celle(riga)
-        pos = next((int(x) for x in c[:2] if re.fullmatch(r'\d{1,2}', x)), None)
-        if pos is None:
+    """Classifica finale: la tabella con intestazione 'Team' + (Pld, Pts o 'Final result'), ovunque sia nella pagina.
+    [{pos, squadra, esito}] (solo posizioni numeriche; esito = ultima cella se testuale, es. 'Eliminated in quarterfinals'). Vuota se non si capisce."""
+    testo = testo or ''
+    migliore, da = [], 0
+    while True:
+        i = testo.find('{|', da)
+        if i < 0:
+            break
+        j = testo.find('\n|}', i)
+        if j < 0:
+            break
+        da = j + 3
+        blocco = senza_rumore(testo[i:j])
+        righe = blocco.split('\n|-')
+        intest = ' '.join(righe[:2])
+        if not (re.search(r'\bTeam\b', intest) and re.search(r'Pld|Pts|Final result', intest)):
             continue
-        squadra = next((v[0]['nome'] for x in c if not re.fullmatch(r'[\d.,\s+\-−–]*', x) for v in [voci(x)] if v), None)
-        if squadra:
-            out.append({'pos': pos, 'squadra': squadra})
-    return out
+        out = []
+        col = next((k for r in righe[:2] for k, x in enumerate(celle(r)) if re.fullmatch(r'(?:[^|]*\|)?\s*Team\s*', x)), None)
+        for riga in righe[1:]:
+            c = celle(riga)
+            pos = next((int(x) for x in c[:2] if re.fullmatch(r'\d{1,2}', x)), None)
+            if pos is None:
+                continue
+            if col is not None and col < len(c):
+                v = voci(c[col])
+                squadra = v[0]['nome'] if v else None
+            else:
+                squadra = next((v[0]['nome'] for x in c if not re.fullmatch(r'[\d.,\s+\-−–]*', x) for v in [voci(x)] if v), None)
+            if not squadra:
+                continue
+            ultima = c[-1] if c else ''
+            esito = ''
+            if not re.fullmatch(r'[\d.,\s+\-−–]*', ultima):
+                esito = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r'\1', ultima)
+                esito = re.sub(r"'{2,}|<[^>]*>|\{\{[^}]*\}\}", '', esito)
+                esito = re.sub(r'\s+', ' ', esito).strip()
+            out.append({'pos': pos, 'squadra': squadra, 'esito': esito})
+        if len(out) > len(migliore):
+            migliore = out
+    return migliore
 
 
 def selftest():
@@ -97,7 +120,10 @@ nothing"""
 | 3 || {{fb|ITA}} || 7
 |}"""
     c = classifica(pag)
-    assert c == [{'pos': 1, 'squadra': 'West Germany'}, {'pos': 2, 'squadra': 'Argentina'}, {'pos': 3, 'squadra': 'Italy'}], c
+    assert [(x['pos'], x['squadra']) for x in c] == [(1, 'West Germany'), (2, 'Argentina'), (3, 'Italy')], c
+    pag2 = "==Statistics==\n{| class=\"wikitable\"\n|-\n! Pos !! Grp !! Team !! Pld !! Pts !! Final result\n|-\n| 1 || D || {{fb|FRG}} || 7 || 12 || Champions\n|-\n| 5 || D || [[Yugoslavia national football team|Yugoslavia]] || 5 || 7 || Eliminated in [[quarterfinals]]\n|-\n| 6 || A || {{fb|TCH}} || 5 || 6 ||\n|}"
+    c2 = classifica(pag2)
+    assert [(x['pos'], x['squadra']) for x in c2] == [(1, 'West Germany'), (5, 'Yugoslavia'), (6, 'Czechoslovakia')] and c2[1]['esito'] == 'Eliminated in quarterfinals', c2
     print('selftest ok')
 
 
