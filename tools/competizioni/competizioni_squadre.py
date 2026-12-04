@@ -13,7 +13,7 @@ import argparse, json, re, sys, time
 import urllib.parse
 from competizioni_wikipedia import voci, wikitesto, senza_rumore, pulisci_nome, chiama, API_WP
 
-VERSIONE = 'classifica v4 (colonna Team anche con tag nell\'intestazione)'
+VERSIONE = 'classifica v5 (con file di debug delle tabelle)'
 
 COACH = re.compile(r"^[\s*']*(?:head\s+coach|coach|manager|head\s+manager)\b[\s':]*(.+)$", re.I | re.M)
 
@@ -120,6 +120,19 @@ def intestazioni(testo):
             out.append(re.sub(r'\s+', ' ', pezzo)[:260])
 
 
+def tabelle_team(testo):
+    """Per la diagnosi: testo grezzo delle tabelle che hanno 'Team' nell'intestazione."""
+    out, da = [], 0
+    while True:
+        i = (testo or '').find('{|', da)
+        if i < 0:
+            return out
+        da = i + 2
+        if 'Team' in testo[i:i + 400]:
+            j = testo.find('\n|}', i)
+            out.append(testo[i:j if j > 0 else i + 2500])
+
+
 def selftest():
     t = """==Italy==
 '''Head coach:''' {{flagicon|ITA}} [[Azeglio Vicini]]
@@ -167,7 +180,7 @@ def main():
         return selftest()
     print('Versione:', VERSIONE)
     ed = json.load(open(a.ingresso, encoding='utf-8'))
-    risultato, scarti = {}, []
+    risultato, scarti, dump = {}, [], []
     for n, (i, e) in enumerate(ed.items(), 1):
         if a.solo and e['torneo'] != a.solo:
             continue
@@ -181,6 +194,7 @@ def main():
                 espanso = wikitesto_espanso(e['pagina'])
                 r['classifica'] = classifica(espanso)
                 if len(r['classifica']) < 8:
+                    dump.append('=== ' + e['nome'] + ' ===\n' + '\n\n'.join(t[:2500] for t in tabelle_team(espanso)[:2]))
                     scarti.append(f"{e['torneo']} | {i} | {e['nome']}: classifica finale non letta ({len(r['classifica'])} righe); tabelle con Team: {intestazioni(espanso)[:3]}")
         risultato[i] = r
         if n % 20 == 0:
@@ -188,6 +202,8 @@ def main():
         time.sleep(0.15)
     json.dump(risultato, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     open('competizioni-squadre-revisione.txt', 'w', encoding='utf-8').write('\n'.join(scarti))
+    if dump:
+        open('competizioni-squadre-debug.txt', 'w', encoding='utf-8').write('\n\n'.join(dump))
     print('\nTorneo: edizioni | con ct | squadre con ct')
     per = {}
     for i, r in risultato.items():
