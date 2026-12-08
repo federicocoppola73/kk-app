@@ -286,9 +286,33 @@ service cloud.firestore {
               && bonusId.matches('^daily_[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
             || (request.resource.data.kind == 'weekly'
               && bonusId.matches('^weekly_[0-9]{4}-[0-9]{2}-[0-9]{2}_[a-z0-9-]+$'))
+            // Doppione della figurina del giorno: l'album deve essere aggiornato nella stessa transazione.
+            || (request.resource.data.kind == 'card'
+              && request.resource.data.xp in [5, 10, 25]
+              && bonusId == 'card_' + getAfter(/databases/$(database)/documents/users/$(userId)/collections/undici).data.lastDay)
           );
 
         allow update: if false;
+        allow delete: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Raccolta figurine: una al giorno, solo dopo il premio giornaliero della stessa data.
+      match /collections/{albumId} {
+        function validAlbum() {
+          return request.resource.data.keys().hasOnly(['counts', 'lastDay', 'duplicatesInARow', 'updatedAt'])
+            && request.resource.data.keys().hasAll(['counts', 'lastDay', 'duplicatesInARow', 'updatedAt'])
+            && request.resource.data.counts is map
+            && request.resource.data.counts.keys().hasOnly(['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11'])
+            && request.resource.data.lastDay == getAfter(/databases/$(database)/documents/users/$(userId)/gameState/main).data.dailyClaimDate
+            && request.resource.data.duplicatesInARow is int
+            && request.resource.data.duplicatesInARow >= 0
+            && request.resource.data.updatedAt == request.time;
+        }
+
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId && albumId == 'undici' && validAlbum();
+        allow update: if request.auth != null && request.auth.uid == userId && albumId == 'undici' && validAlbum()
+          && request.resource.data.lastDay != resource.data.lastDay;
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
 

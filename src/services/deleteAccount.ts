@@ -94,6 +94,7 @@ async function deleteAccountData(uid: string): Promise<void> {
     ...results.docs.map((d) => d.ref),
     ...bonuses.docs.map((d) => d.ref),
     doc(db, 'users', uid, 'gameState', 'main'),
+    doc(db, 'users', uid, 'collections', 'undici'),
   ]);
 
   // 3) Profilo, classifica e nickname riservato: una sola scrittura atomica.
