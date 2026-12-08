@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { kk, fonts, useS } from '../theme/kk';
 import KKScreen from '../components/kk/KKScreen';
 import CardModal from '../components/kk/CardModal';
+import CollectionCard, { CARD_RATIO } from '../components/kk/CollectionCard';
 import { KCard } from '../components/kk/quiz';
 import { KText, ScreenHeaderBack } from '../components/kk/parts';
 import type { TabKey } from '../components/kk/TabBar';
@@ -57,8 +58,8 @@ export default function CollectionsScreen({ locale, uid, onBack, onTabPress }: P
             return (
               <View key={card.id} style={{ width: '33.333%', padding: s(4) }}>
                 <Pressable disabled={copies === 0} onPress={() => setSelected(card)} accessibilityRole="button" accessibilityLabel={copies > 0 ? card.name : `${card.number} ?`}>
-                  <View style={{ width: '100%', aspectRatio: 480 / 747, borderRadius: s(9), overflow: 'hidden', backgroundColor: '#07244B', borderWidth: copies > 0 ? 0 : 1, borderColor: kk.cardBorder, alignItems: 'center', justifyContent: 'center' }}>
-                    {copies > 0 ? <Image source={card.image} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : (
+                  <View style={{ width: '100%', aspectRatio: CARD_RATIO, borderRadius: s(9), overflow: 'hidden', backgroundColor: copies > 0 ? 'transparent' : '#07244B', borderWidth: copies > 0 ? 0 : 1, borderColor: kk.cardBorder, alignItems: 'center', justifyContent: 'center' }}>
+                    {copies > 0 ? <CollectionCard card={card} locale={locale} /> : (
                       <>
                         <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(44), color: '#3F6A9C' }}>?</KText>
                         <KText style={{ fontFamily: fonts.heavy, fontSize: s(13), color: '#3F6A9C' }}>N. {card.number}</KText>
@@ -73,7 +74,7 @@ export default function CollectionsScreen({ locale, uid, onBack, onTabPress }: P
         </View>
       ) : null}
 
-      {selected ? <CardModal image={selected.image} closeLabel={t.close} onClose={() => setSelected(null)} /> : null}
+      {selected ? <CardModal card={selected} locale={locale} closeLabel={t.close} onClose={() => setSelected(null)} /> : null}
     </KKScreen>
   );
 }
