@@ -1,4 +1,4 @@
-/** Raccolte di figurine: personaggi inventati, bandiere e (in arrivo) tornei di fantasia. Nessun marchio reale. */
+/** Raccolte di figurine: personaggi inventati, bandiere e tornei di fantasia. Nessun marchio reale. */
 export type Rarity = 'common' | 'rare' | 'legendary';
 export type AlbumId = 'undici' | 'paesi' | 'tornei';
 export type Card = { id: string; number: number; name: string; rarity: Rarity; image: number; albumId: AlbumId };
@@ -40,10 +40,25 @@ const paesi = make('paesi', 'p', [
   ['Messico', 'common', require('../../assets/cards/paesi-10.jpg')],
 ]);
 
-/** Gli album entrano nell'estrazione giornaliera solo se elencati qui ("tornei" si aggiunge quando ci sono le immagini). */
+/** Tornei di fantasia: nomi e trofei inventati, nessun torneo reale. */
+const tornei = make('tornei', 't', [
+  ['Coppa delle Stelle', 'legendary', require('../../assets/cards/tornei-01.jpg')],
+  ['Trofeo dei Due Mari', 'rare', require('../../assets/cards/tornei-02.jpg')],
+  ['Supercoppa del Fulmine', 'rare', require('../../assets/cards/tornei-03.jpg')],
+  ['Torneo delle Isole', 'common', require('../../assets/cards/tornei-04.jpg')],
+  ['Trofeo dell’Acquazzone', 'common', require('../../assets/cards/tornei-05.jpg')],
+  ['Torneo dei Campanili', 'common', require('../../assets/cards/tornei-06.jpg')],
+  ['Coppa dei Giganti', 'rare', require('../../assets/cards/tornei-07.jpg')],
+  ['Coppa della Luna', 'legendary', require('../../assets/cards/tornei-08.jpg')],
+  ['Trofeo Ghiacciaio', 'common', require('../../assets/cards/tornei-09.jpg')],
+  ['Tricolore di Quartiere', 'common', require('../../assets/cards/tornei-10.jpg')],
+]);
+
+/** Gli album entrano nell'estrazione giornaliera solo se elencati qui. */
 export const ALBUMS: Album[] = [
   { id: 'undici', cards: undici },
   { id: 'paesi', cards: paesi },
+  { id: 'tornei', cards: tornei },
 ];
 export const UNDICI = undici;
 export const TOTAL_CARDS = ALBUMS.reduce((sum, album) => sum + album.cards.length, 0);
