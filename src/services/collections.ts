@@ -1,46 +1,62 @@
-import { doc, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 import { getRomeDateKey } from './dailyRewards';
 import { calculateLevel } from './quizResults';
 import { syncLeaderboardEntry } from './userProfile';
-import { DROP_WEIGHT, DUPLICATE_XP, MAX_DUPLICATES_IN_A_ROW, UNDICI, type Card } from '../data/collections';
+import { ALBUMS, DROP_WEIGHT, DUPLICATE_XP, MAX_DUPLICATES_IN_A_ROW, type Album, type Card } from '../data/collections';
 
-export type CardCounts = Record<string, number>;
-export type CardDrop = { card: Card; duplicate: boolean; xpAwarded: number; owned: number };
+/** albumId -> (cardId -> copie possedute) */
+export type AlbumCounts = Record<string, Record<string, number>>;
+export type CardDrop = { album: Album; card: Card; duplicate: boolean; xpAwarded: number; owned: number };
 
-const collectionRef = (uid: string) => doc(db, 'users', uid, 'collections', 'undici');
-export const ownedCount = (counts: CardCounts) => UNDICI.filter((card) => (counts[card.id] ?? 0) > 0).length;
+// users/{uid}/collections/{albumId}: { counts, updatedAt }; users/{uid}/collections/state: { lastDay, duplicatesInARow, updatedAt }
+const collectionDoc = (uid: string, id: string) => doc(db, 'users', uid, 'collections', id);
+export const ownedCount = (counts: Record<string, number> | undefined, album: Album) => album.cards.filter((card) => (counts?.[card.id] ?? 0) > 0).length;
 
-function drawCard(counts: CardCounts, duplicatesInARow: number): Card {
-  const missing = UNDICI.filter((card) => !counts[card.id]);
-  const pool = duplicatesInARow >= MAX_DUPLICATES_IN_A_ROW && missing.length > 0 ? missing : UNDICI;
-  let roll = Math.random() * pool.reduce((sum, card) => sum + DROP_WEIGHT[card.rarity], 0);
-  for (const card of pool) {
+function pickWeighted(cards: Card[]): Card {
+  let roll = Math.random() * cards.reduce((sum, card) => sum + DROP_WEIGHT[card.rarity], 0);
+  for (const card of cards) {
     roll -= DROP_WEIGHT[card.rarity];
     if (roll < 0) return card;
   }
-  return pool[pool.length - 1];
+  return cards[cards.length - 1];
 }
 
 /**
- * One card per Europe/Rome day, after the daily reward. A duplicate becomes XP through a one-time bonus document.
- * Client-side flow like the daily reward: not a trusted anti-cheat system.
+ * One card per Europe/Rome day, after the daily reward: a random album first, then a card inside it.
+ * A duplicate becomes XP through a one-time bonus document. Client-side flow like the daily reward: not anti-cheat.
  */
 export async function claimDailyCard(uid: string): Promise<CardDrop | null> {
   const day = getRomeDateKey();
-  const ref = collectionRef(uid);
+  const stateRef = collectionDoc(uid, 'state');
   const profileRef = doc(db, 'users', uid);
   return runTransaction(db, async (transaction) => {
-    const [snapshot, profileSnapshot] = await Promise.all([transaction.get(ref), transaction.get(profileRef)]);
+    const [stateSnapshot, profileSnapshot, ...albumSnapshots] = await Promise.all([
+      transaction.get(stateRef),
+      transaction.get(profileRef),
+      ...ALBUMS.map((album) => transaction.get(collectionDoc(uid, album.id))),
+    ]);
     if (!profileSnapshot.exists()) throw new Error('profile-not-ready');
-    const state = snapshot.exists() ? snapshot.data() : {};
-    if (state.lastDay === day) return null;
 
-    const counts: CardCounts = { ...((state.counts as CardCounts | undefined) ?? {}) };
-    const duplicatesInARow = Number(state.duplicatesInARow) || 0;
-    const card = drawCard(counts, duplicatesInARow);
-    const duplicate = (counts[card.id] ?? 0) > 0;
-    counts[card.id] = (counts[card.id] ?? 0) + 1;
+    // Prima versione (solo "undici"): lastDay e duplicatesInARow stavano nel documento dell'album.
+    const legacy = albumSnapshots[ALBUMS.findIndex((album) => album.id === 'undici')]?.data();
+    const previous = stateSnapshot.exists() ? stateSnapshot.data() : legacy ?? {};
+    if (previous.lastDay === day) return null;
+    const duplicatesInARow = Number(previous.duplicatesInARow) || 0;
+
+    const counts: AlbumCounts = {};
+    ALBUMS.forEach((album, index) => { counts[album.id] = { ...((albumSnapshots[index].data()?.counts as Record<string, number> | undefined) ?? {}) }; });
+
+    const guaranteeNew = duplicatesInARow >= MAX_DUPLICATES_IN_A_ROW;
+    const missingIn = (album: Album) => album.cards.filter((card) => !counts[album.id][card.id]);
+    const withMissing = ALBUMS.filter((album) => missingIn(album).length > 0);
+    const albumPool = guaranteeNew && withMissing.length > 0 ? withMissing : ALBUMS;
+    const album = albumPool[Math.floor(Math.random() * albumPool.length)];
+    const missing = missingIn(album);
+    const card = pickWeighted(guaranteeNew && missing.length > 0 ? missing : album.cards);
+
+    const duplicate = (counts[album.id][card.id] ?? 0) > 0;
+    counts[album.id][card.id] = (counts[album.id][card.id] ?? 0) + 1;
     const xpAwarded = duplicate ? DUPLICATE_XP[card.rarity] : 0;
 
     if (xpAwarded > 0) {
@@ -59,11 +75,16 @@ export async function claimDailyCard(uid: string): Promise<CardDrop | null> {
       transaction.update(profileRef, { xp: nextXp, level: calculateLevel(nextXp), lastAwardedBonusId: bonusId, updatedAt: serverTimestamp() });
     }
 
-    transaction.set(ref, { counts, lastDay: day, duplicatesInARow: duplicate ? duplicatesInARow + 1 : 0, updatedAt: serverTimestamp() });
-    return { card, duplicate, xpAwarded, owned: ownedCount(counts) };
+    transaction.set(collectionDoc(uid, album.id), { counts: counts[album.id], updatedAt: serverTimestamp() });
+    transaction.set(stateRef, { lastDay: day, duplicatesInARow: duplicate ? duplicatesInARow + 1 : 0, updatedAt: serverTimestamp() });
+    return { album, card, duplicate, xpAwarded, owned: ownedCount(counts[album.id], album) };
   });
 }
 
-export function subscribeCards(uid: string, onValue: (counts: CardCounts) => void, onError?: (error: Error) => void) {
-  return onSnapshot(collectionRef(uid), (snapshot) => onValue((snapshot.data()?.counts as CardCounts | undefined) ?? {}), onError);
+export function subscribeAlbums(uid: string, onValue: (counts: AlbumCounts) => void, onError?: (error: Error) => void) {
+  return onSnapshot(collection(db, 'users', uid, 'collections'), (snapshot) => {
+    const result: AlbumCounts = {};
+    snapshot.docs.forEach((item) => { if (item.id !== 'state') result[item.id] = (item.data().counts as Record<string, number> | undefined) ?? {}; });
+    onValue(result);
+  }, onError);
 }

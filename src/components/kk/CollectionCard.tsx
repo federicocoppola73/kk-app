@@ -5,7 +5,7 @@ import { KText } from './parts';
 import type { SupportedLocale } from '../../i18n/locales';
 import { cardsCopy } from '../../i18n/cardsCopy';
 import { collectionsCopy } from '../../i18n/collectionsCopy';
-import { DUPLICATE_XP, UNDICI, type Card, type Rarity } from '../../data/collections';
+import { DUPLICATE_XP, getAlbum, type Card, type Rarity } from '../../data/collections';
 
 export const CARD_RATIO = 720 / 1120;
 const COLORS: Record<Rarity, { edge: string; fill: string; stars: number }> = {
@@ -29,17 +29,17 @@ export default function CollectionCard({ card, locale }: { card: Card; locale: S
   );
 
   return (
-    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} accessible accessibilityLabel={`${card.name}, ${text.role}, ${t.rarity[card.rarity]}`} style={{ width: '100%', aspectRatio: CARD_RATIO, borderRadius: 44 * u, borderWidth: 16 * u, borderColor: edge, backgroundColor: fill, overflow: 'hidden' }}>
+    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} accessible accessibilityLabel={`${text.name ?? card.name}, ${text.role}, ${t.rarity[card.rarity]}`} style={{ width: '100%', aspectRatio: CARD_RATIO, borderRadius: 44 * u, borderWidth: 16 * u, borderColor: edge, backgroundColor: fill, overflow: 'hidden' }}>
       {width > 0 ? (
         // Il contenitore interno riporta le coordinate al bordo esterno della scheda.
         <View style={{ position: 'absolute', left: -16 * u, top: -16 * u, width, height: width / CARD_RATIO }}>
           {corner('left', 34, 30, '#FFFFFF', 'KIT & KICK')}
           {corner('right', 34, 30, edge, `${'★'.repeat(stars)}  ${t.rarity[card.rarity]}`)}
           <Image source={card.image} resizeMode="cover" style={{ position: 'absolute', left: 60 * u, top: 88 * u, width: 600 * u, height: 800 * u, borderWidth: 3 * u, borderColor: edge }} />
-          {line(902, 54, '#FFFFFF', card.name.toUpperCase(), fonts.condHeavy)}
+          {line(902, 54, '#FFFFFF', (text.name ?? card.name).toUpperCase(), fonts.condHeavy)}
           {line(970, 28, edge, `${text.role}  ·  N. ${card.number}`)}
           {line(1012, 27, '#FFFFFF', text.line, fonts.semi)}
-          {corner('left', 1062, 23, edge, `${collectionsCopy(locale).album}  ${card.number}/${UNDICI.length}`)}
+          {corner('left', 1062, 23, edge, `${collectionsCopy(locale).albums[card.albumId]}  ${card.number}/${getAlbum(card.albumId).cards.length}`)}
           {corner('right', 1062, 23, edge, t.duplicateXp(DUPLICATE_XP[card.rarity]))}
         </View>
       ) : null}

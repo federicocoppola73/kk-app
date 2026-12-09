@@ -430,7 +430,7 @@ function AppContent() {
     <>
       <HomeScreen locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} hints={hints} dailyChallenge={dailyChallenge} dailyDone={dailyDone} onPlayDaily={startDaily} onOpenSettings={() => setScreen('settings')} onTabPress={goTab} />
       {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
-      {!dailyReward && cardDrop ? <CardModal card={cardDrop.card} locale={activeLocale} title={cardDrop.duplicate ? `${collectionsCopy(activeLocale).duplicate} +${cardDrop.xpAwarded} XP` : collectionsCopy(activeLocale).newCard} subtitle={`${collectionsCopy(activeLocale).album} ${cardDrop.owned}/11`} closeLabel={collectionsCopy(activeLocale).close} onClose={() => setCardDrop(null)} /> : null}
+      {!dailyReward && cardDrop ? <CardModal card={cardDrop.card} locale={activeLocale} title={cardDrop.duplicate ? `${collectionsCopy(activeLocale).duplicate} +${cardDrop.xpAwarded} XP` : collectionsCopy(activeLocale).newCard} subtitle={`${collectionsCopy(activeLocale).albums[cardDrop.album.id]} ${cardDrop.owned}/${cardDrop.album.cards.length}`} closeLabel={collectionsCopy(activeLocale).close} onClose={() => setCardDrop(null)} /> : null}
     </>
   );
   };

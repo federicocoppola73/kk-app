@@ -24,8 +24,8 @@ import { DeleteAccountModal, deleteAccountLabel } from '../components/kk/DeleteA
 import { ChangePasswordCard } from '../components/kk/ChangePasswordCard';
 import { getCountryName } from '../data/countries';
 import { collectionsCopy } from '../i18n/collectionsCopy';
-import { ownedCount, subscribeCards } from '../services/collections';
-import { UNDICI } from '../data/collections';
+import { ownedCount, subscribeAlbums } from '../services/collections';
+import { ALBUMS, TOTAL_CARDS, getAlbum } from '../data/collections';
 import { setUserCountry } from '../services/userProfile';
 
 type Props = {
@@ -65,8 +65,11 @@ const MODE_LABELS: Record<string, Record<SupportedLocale, string>> = {
 
 export default function ProfileScreen({ locale, authUser, userProfile, onBack, onTabPress, onSignOut, onViewAllHistory, onViewStatistics, onViewCollections, rank, nationalRank, pointsGlobalRank, pointsNationalRank, onOpenLeaderboard }: Props) {
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [cards, setCards] = useState(0);
-  useEffect(() => subscribeCards(authUser.uid, (counts) => setCards(ownedCount(counts)), (error) => console.warn('Unable to load cards:', error)), [authUser.uid]);
+  const [cards, setCards] = useState({ owned: 0, undiciDone: false });
+  useEffect(() => subscribeAlbums(authUser.uid, (counts) => setCards({
+    owned: ALBUMS.reduce((sum, album) => sum + ownedCount(counts[album.id], album), 0),
+    undiciDone: ownedCount(counts.undici, getAlbum('undici')) === getAlbum('undici').cards.length,
+  }), (error) => console.warn('Unable to load cards:', error)), [authUser.uid]);
   const [results, setResults] = useState<MatchResult[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState(false);
@@ -299,7 +302,7 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
 
       <KCard style={{ marginHorizontal: s(15), marginTop: s(6), padding: s(14), flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ width: s(74), height: s(74), borderRadius: s(37), borderWidth: 3, borderColor: kk.yellow, backgroundColor: '#134C8E', alignItems: 'center', justifyContent: 'center' }}>
-          {cards === UNDICI.length
+          {cards.undiciDone
             ? <Image source={require('../../assets/cards/maglia-undici.png')} resizeMode="contain" style={{ width: s(58), height: s(58) }} />
             : <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(38), color: kk.white }}>{nickname.slice(0, 1).toUpperCase()}</KText>}
         </View>
@@ -322,7 +325,7 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
       <Pressable onPress={onViewCollections} accessibilityRole="button">
         <KCard style={{ marginHorizontal: s(15), marginTop: s(10), padding: s(14), flexDirection: 'row', justifyContent: 'space-between' }}>
           <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(22), color: kk.white }}>{collectionsCopy(locale).open}</KText>
-          <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(22), color: kk.yellow }}>{cards}/{UNDICI.length}  ›</KText>
+          <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(22), color: kk.yellow }}>{cards.owned}/{TOTAL_CARDS}  ›</KText>
         </KCard>
       </Pressable>
 

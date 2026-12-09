@@ -289,30 +289,81 @@ service cloud.firestore {
             // Doppione della figurina del giorno: l'album deve essere aggiornato nella stessa transazione.
             || (request.resource.data.kind == 'card'
               && request.resource.data.xp in [5, 10, 25]
-              && bonusId == 'card_' + getAfter(/databases/$(database)/documents/users/$(userId)/collections/undici).data.lastDay)
+              && bonusId == 'card_' + getAfter(/databases/$(database)/documents/users/$(userId)/collections/state).data.lastDay)
           );
 
         allow update: if false;
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
 
-      // Raccolta figurine: una al giorno, solo dopo il premio giornaliero della stessa data.
+      // Raccolta figurine: users/{uid}/collections/{album} = { counts, updatedAt } e users/{uid}/collections/state = { lastDay, duplicatesInARow, updatedAt }.
+      // Una figurina al giorno: lo stato cambia giorno nella stessa transazione, solo dopo il premio giornaliero della stessa data.
       match /collections/{albumId} {
-        function validAlbum() {
-          return request.resource.data.keys().hasOnly(['counts', 'lastDay', 'duplicatesInARow', 'updatedAt'])
-            && request.resource.data.keys().hasAll(['counts', 'lastDay', 'duplicatesInARow', 'updatedAt'])
-            && request.resource.data.counts is map
-            && request.resource.data.counts.keys().hasOnly(['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11'])
-            && request.resource.data.lastDay == getAfter(/databases/$(database)/documents/users/$(userId)/gameState/main).data.dailyClaimDate
+        function dailyDate() {
+          return getAfter(/databases/$(database)/documents/users/$(userId)/gameState/main).data.dailyClaimDate;
+        }
+        function validState() {
+          return request.resource.data.keys().hasOnly(['lastDay', 'duplicatesInARow', 'updatedAt'])
+            && request.resource.data.keys().hasAll(['lastDay', 'duplicatesInARow', 'updatedAt'])
+            && request.resource.data.lastDay is string
+            && request.resource.data.lastDay == dailyDate()
             && request.resource.data.duplicatesInARow is int
             && request.resource.data.duplicatesInARow >= 0
             && request.resource.data.updatedAt == request.time;
         }
+        function stateChangesToday() {
+          let statePath = /databases/$(database)/documents/users/$(userId)/collections/state;
+          return existsAfter(statePath)
+            && (!exists(statePath) || getAfter(statePath).data.lastDay != get(statePath).data.lastDay);
+        }
+        function validAlbumShape() {
+          return request.resource.data.keys().hasOnly(['counts', 'updatedAt'])
+            && request.resource.data.keys().hasAll(['counts', 'updatedAt'])
+            && request.resource.data.counts is map
+            && request.resource.data.updatedAt == request.time
+            && stateChangesToday();
+        }
+        function undiciKeys() { return request.resource.data.counts.keys().hasOnly(['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11']); }
+        function undiciCreate() { return undiciKeys() && (request.resource.data.counts.get('c01', 0) + request.resource.data.counts.get('c02', 0) + request.resource.data.counts.get('c03', 0) + request.resource.data.counts.get('c04', 0) + request.resource.data.counts.get('c05', 0) + request.resource.data.counts.get('c06', 0) + request.resource.data.counts.get('c07', 0) + request.resource.data.counts.get('c08', 0) + request.resource.data.counts.get('c09', 0) + request.resource.data.counts.get('c10', 0) + request.resource.data.counts.get('c11', 0)) == 1; }
+        function undiciUpdate() {
+          return undiciKeys()
+            && request.resource.data.counts.get('c01', 0) >= resource.data.counts.get('c01', 0) && request.resource.data.counts.get('c02', 0) >= resource.data.counts.get('c02', 0) && request.resource.data.counts.get('c03', 0) >= resource.data.counts.get('c03', 0) && request.resource.data.counts.get('c04', 0) >= resource.data.counts.get('c04', 0) && request.resource.data.counts.get('c05', 0) >= resource.data.counts.get('c05', 0) && request.resource.data.counts.get('c06', 0) >= resource.data.counts.get('c06', 0) && request.resource.data.counts.get('c07', 0) >= resource.data.counts.get('c07', 0) && request.resource.data.counts.get('c08', 0) >= resource.data.counts.get('c08', 0) && request.resource.data.counts.get('c09', 0) >= resource.data.counts.get('c09', 0) && request.resource.data.counts.get('c10', 0) >= resource.data.counts.get('c10', 0) && request.resource.data.counts.get('c11', 0) >= resource.data.counts.get('c11', 0)
+            && ((request.resource.data.counts.get('c01', 0) - resource.data.counts.get('c01', 0)) + (request.resource.data.counts.get('c02', 0) - resource.data.counts.get('c02', 0)) + (request.resource.data.counts.get('c03', 0) - resource.data.counts.get('c03', 0)) + (request.resource.data.counts.get('c04', 0) - resource.data.counts.get('c04', 0)) + (request.resource.data.counts.get('c05', 0) - resource.data.counts.get('c05', 0)) + (request.resource.data.counts.get('c06', 0) - resource.data.counts.get('c06', 0)) + (request.resource.data.counts.get('c07', 0) - resource.data.counts.get('c07', 0)) + (request.resource.data.counts.get('c08', 0) - resource.data.counts.get('c08', 0)) + (request.resource.data.counts.get('c09', 0) - resource.data.counts.get('c09', 0)) + (request.resource.data.counts.get('c10', 0) - resource.data.counts.get('c10', 0)) + (request.resource.data.counts.get('c11', 0) - resource.data.counts.get('c11', 0))) == 1;
+        }
+
+        function paesiKeys() { return request.resource.data.counts.keys().hasOnly(['p01', 'p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10']); }
+        function paesiCreate() { return paesiKeys() && (request.resource.data.counts.get('p01', 0) + request.resource.data.counts.get('p02', 0) + request.resource.data.counts.get('p03', 0) + request.resource.data.counts.get('p04', 0) + request.resource.data.counts.get('p05', 0) + request.resource.data.counts.get('p06', 0) + request.resource.data.counts.get('p07', 0) + request.resource.data.counts.get('p08', 0) + request.resource.data.counts.get('p09', 0) + request.resource.data.counts.get('p10', 0)) == 1; }
+        function paesiUpdate() {
+          return paesiKeys()
+            && request.resource.data.counts.get('p01', 0) >= resource.data.counts.get('p01', 0) && request.resource.data.counts.get('p02', 0) >= resource.data.counts.get('p02', 0) && request.resource.data.counts.get('p03', 0) >= resource.data.counts.get('p03', 0) && request.resource.data.counts.get('p04', 0) >= resource.data.counts.get('p04', 0) && request.resource.data.counts.get('p05', 0) >= resource.data.counts.get('p05', 0) && request.resource.data.counts.get('p06', 0) >= resource.data.counts.get('p06', 0) && request.resource.data.counts.get('p07', 0) >= resource.data.counts.get('p07', 0) && request.resource.data.counts.get('p08', 0) >= resource.data.counts.get('p08', 0) && request.resource.data.counts.get('p09', 0) >= resource.data.counts.get('p09', 0) && request.resource.data.counts.get('p10', 0) >= resource.data.counts.get('p10', 0)
+            && ((request.resource.data.counts.get('p01', 0) - resource.data.counts.get('p01', 0)) + (request.resource.data.counts.get('p02', 0) - resource.data.counts.get('p02', 0)) + (request.resource.data.counts.get('p03', 0) - resource.data.counts.get('p03', 0)) + (request.resource.data.counts.get('p04', 0) - resource.data.counts.get('p04', 0)) + (request.resource.data.counts.get('p05', 0) - resource.data.counts.get('p05', 0)) + (request.resource.data.counts.get('p06', 0) - resource.data.counts.get('p06', 0)) + (request.resource.data.counts.get('p07', 0) - resource.data.counts.get('p07', 0)) + (request.resource.data.counts.get('p08', 0) - resource.data.counts.get('p08', 0)) + (request.resource.data.counts.get('p09', 0) - resource.data.counts.get('p09', 0)) + (request.resource.data.counts.get('p10', 0) - resource.data.counts.get('p10', 0))) == 1;
+        }
+
+        function torneiKeys() { return request.resource.data.counts.keys().hasOnly(['t01', 't02', 't03', 't04', 't05', 't06', 't07', 't08', 't09', 't10']); }
+        function torneiCreate() { return torneiKeys() && (request.resource.data.counts.get('t01', 0) + request.resource.data.counts.get('t02', 0) + request.resource.data.counts.get('t03', 0) + request.resource.data.counts.get('t04', 0) + request.resource.data.counts.get('t05', 0) + request.resource.data.counts.get('t06', 0) + request.resource.data.counts.get('t07', 0) + request.resource.data.counts.get('t08', 0) + request.resource.data.counts.get('t09', 0) + request.resource.data.counts.get('t10', 0)) == 1; }
+        function torneiUpdate() {
+          return torneiKeys()
+            && request.resource.data.counts.get('t01', 0) >= resource.data.counts.get('t01', 0) && request.resource.data.counts.get('t02', 0) >= resource.data.counts.get('t02', 0) && request.resource.data.counts.get('t03', 0) >= resource.data.counts.get('t03', 0) && request.resource.data.counts.get('t04', 0) >= resource.data.counts.get('t04', 0) && request.resource.data.counts.get('t05', 0) >= resource.data.counts.get('t05', 0) && request.resource.data.counts.get('t06', 0) >= resource.data.counts.get('t06', 0) && request.resource.data.counts.get('t07', 0) >= resource.data.counts.get('t07', 0) && request.resource.data.counts.get('t08', 0) >= resource.data.counts.get('t08', 0) && request.resource.data.counts.get('t09', 0) >= resource.data.counts.get('t09', 0) && request.resource.data.counts.get('t10', 0) >= resource.data.counts.get('t10', 0)
+            && ((request.resource.data.counts.get('t01', 0) - resource.data.counts.get('t01', 0)) + (request.resource.data.counts.get('t02', 0) - resource.data.counts.get('t02', 0)) + (request.resource.data.counts.get('t03', 0) - resource.data.counts.get('t03', 0)) + (request.resource.data.counts.get('t04', 0) - resource.data.counts.get('t04', 0)) + (request.resource.data.counts.get('t05', 0) - resource.data.counts.get('t05', 0)) + (request.resource.data.counts.get('t06', 0) - resource.data.counts.get('t06', 0)) + (request.resource.data.counts.get('t07', 0) - resource.data.counts.get('t07', 0)) + (request.resource.data.counts.get('t08', 0) - resource.data.counts.get('t08', 0)) + (request.resource.data.counts.get('t09', 0) - resource.data.counts.get('t09', 0)) + (request.resource.data.counts.get('t10', 0) - resource.data.counts.get('t10', 0))) == 1;
+        }
+        function albumCreateOk() {
+          return validAlbumShape() && (
+            (albumId == 'undici' && undiciCreate())
+            || (albumId == 'paesi' && paesiCreate())
+            || (albumId == 'tornei' && torneiCreate()));
+        }
+        function albumUpdateOk() {
+          return validAlbumShape() && (
+            (albumId == 'undici' && undiciUpdate())
+            || (albumId == 'paesi' && paesiUpdate())
+            || (albumId == 'tornei' && torneiUpdate()));
+        }
 
         allow read: if request.auth != null && request.auth.uid == userId;
-        allow create: if request.auth != null && request.auth.uid == userId && albumId == 'undici' && validAlbum();
-        allow update: if request.auth != null && request.auth.uid == userId && albumId == 'undici' && validAlbum()
-          && request.resource.data.lastDay != resource.data.lastDay;
+        allow create: if request.auth != null && request.auth.uid == userId
+          && ((albumId == 'state' && validState()) || albumCreateOk());
+        allow update: if request.auth != null && request.auth.uid == userId
+          && ((albumId == 'state' && validState() && request.resource.data.lastDay != resource.data.lastDay) || albumUpdateOk());
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
 
