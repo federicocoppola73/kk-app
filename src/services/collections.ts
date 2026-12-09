@@ -1,9 +1,9 @@
-import { collection, doc, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, onSnapshot, runTransaction, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { getRomeDateKey } from './dailyRewards';
 import { calculateLevel } from './quizResults';
 import { syncLeaderboardEntry } from './userProfile';
-import { ALBUMS, DROP_WEIGHT, DUPLICATE_XP, MAX_DUPLICATES_IN_A_ROW, type Album, type Card } from '../data/collections';
+import { ALBUMS, DROP_WEIGHT, DUPLICATE_XP, MAX_DUPLICATES_IN_A_ROW, type Album, type AvatarChoice, type Card } from '../data/collections';
 
 /** albumId -> (cardId -> copie possedute) */
 export type AlbumCounts = Record<string, Record<string, number>>;
@@ -81,10 +81,27 @@ export async function claimDailyCard(uid: string): Promise<CardDrop | null> {
   });
 }
 
-export function subscribeAlbums(uid: string, onValue: (counts: AlbumCounts) => void, onError?: (error: Error) => void) {
+export function subscribeAlbums(uid: string, onValue: (counts: AlbumCounts, avatar: AvatarChoice) => void, onError?: (error: Error) => void) {
   return onSnapshot(collection(db, 'users', uid, 'collections'), (snapshot) => {
     const result: AlbumCounts = {};
-    snapshot.docs.forEach((item) => { if (item.id !== 'state') result[item.id] = (item.data().counts as Record<string, number> | undefined) ?? {}; });
-    onValue(result);
+    let avatar: AvatarChoice = 'none';
+    snapshot.docs.forEach((item) => {
+      if (item.id === 'state') return;
+      if (item.id === 'avatar') {
+        const choice = item.data().choice;
+        if (choice === 'undici' || choice === 'paesi' || choice === 'tornei') avatar = choice;
+        return;
+      }
+      result[item.id] = (item.data().counts as Record<string, number> | undefined) ?? {};
+    });
+    onValue(result, avatar);
   }, onError);
 }
+
+/** Avatar scelto dal giocatore: users/{uid}/collections/avatar = { choice, updatedAt }. */
+export async function setAvatarChoice(uid: string, choice: AvatarChoice): Promise<void> {
+  await setDoc(collectionDoc(uid, 'avatar'), { choice, updatedAt: serverTimestamp() });
+}
+
+/** Un album è completo quando ogni figurina è posseduta almeno una volta. */
+export const isAlbumComplete = (counts: AlbumCounts, album: Album) => ownedCount(counts[album.id], album) === album.cards.length;

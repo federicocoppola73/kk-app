@@ -63,3 +63,11 @@ export const ALBUMS: Album[] = [
 export const UNDICI = undici;
 export const TOTAL_CARDS = ALBUMS.reduce((sum, album) => sum + album.cards.length, 0);
 export const getAlbum = (id: AlbumId): Album => ALBUMS.find((album) => album.id === id) ?? ALBUMS[0];
+
+/** Avatar del profilo: uno per ogni album completato. 'none' = iniziale del nickname. */
+export type AvatarChoice = 'none' | AlbumId;
+export const AVATAR_IMAGES: Record<AlbumId, number> = {
+  undici: require('../../assets/cards/maglia-undici.png'),
+  paesi: require('../../assets/cards/avatar-paesi.png'),
+  tornei: require('../../assets/cards/avatar-tornei.png'),
+};

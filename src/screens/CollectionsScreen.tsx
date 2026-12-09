@@ -67,7 +67,7 @@ export default function CollectionsScreen({ locale, uid, onBack, onTabPress }: P
               <View style={{ height: s(9), borderRadius: s(5), backgroundColor: kk.track, overflow: 'hidden', marginTop: s(8) }}>
                 <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ width: `${(owned / album.cards.length) * 100}%`, height: '100%' }} />
               </View>
-              {album.id === 'undici' ? <KText style={{ marginTop: s(8), fontFamily: fonts.semi, fontSize: s(14), lineHeight: s(19), color: '#B8CDE8' }}>{owned === album.cards.length ? t.done : t.prize}</KText> : null}
+              <KText style={{ marginTop: s(8), fontFamily: fonts.semi, fontSize: s(14), lineHeight: s(19), color: '#B8CDE8' }}>{owned === album.cards.length ? t.done : t.prize(t.albums[album.id])}</KText>
             </KCard>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: s(11), marginTop: s(8) }}>
               {album.cards.map((card) => {

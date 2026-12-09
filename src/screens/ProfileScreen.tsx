@@ -24,8 +24,9 @@ import { DeleteAccountModal, deleteAccountLabel } from '../components/kk/DeleteA
 import { ChangePasswordCard } from '../components/kk/ChangePasswordCard';
 import { getCountryName } from '../data/countries';
 import { collectionsCopy } from '../i18n/collectionsCopy';
-import { ownedCount, subscribeAlbums } from '../services/collections';
-import { ALBUMS, TOTAL_CARDS, getAlbum } from '../data/collections';
+import { isAlbumComplete, ownedCount, setAvatarChoice, subscribeAlbums } from '../services/collections';
+import { ALBUMS, AVATAR_IMAGES, TOTAL_CARDS, type AlbumId, type AvatarChoice } from '../data/collections';
+import AvatarModal from '../components/kk/AvatarModal';
 import { setUserCountry } from '../services/userProfile';
 
 type Props = {
@@ -65,11 +66,19 @@ const MODE_LABELS: Record<string, Record<SupportedLocale, string>> = {
 
 export default function ProfileScreen({ locale, authUser, userProfile, onBack, onTabPress, onSignOut, onViewAllHistory, onViewStatistics, onViewCollections, rank, nationalRank, pointsGlobalRank, pointsNationalRank, onOpenLeaderboard }: Props) {
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [cards, setCards] = useState({ owned: 0, undiciDone: false });
-  useEffect(() => subscribeAlbums(authUser.uid, (counts) => setCards({
+  const [cards, setCards] = useState<{ owned: number; avatar: AvatarChoice; completed: Record<AlbumId, boolean> }>({ owned: 0, avatar: 'none', completed: { undici: false, paesi: false, tornei: false } });
+  const [avatarOpen, setAvatarOpen] = useState(false);
+  useEffect(() => subscribeAlbums(authUser.uid, (counts, avatar) => setCards({
     owned: ALBUMS.reduce((sum, album) => sum + ownedCount(counts[album.id], album), 0),
-    undiciDone: ownedCount(counts.undici, getAlbum('undici')) === getAlbum('undici').cards.length,
+    avatar,
+    completed: Object.fromEntries(ALBUMS.map((album) => [album.id, isAlbumComplete(counts, album)])) as Record<AlbumId, boolean>,
   }), (error) => console.warn('Unable to load cards:', error)), [authUser.uid]);
+  const chooseAvatar = (choice: AvatarChoice) => {
+    setAvatarOpen(false);
+    setAvatarChoice(authUser.uid, choice).catch((error) => console.warn('Unable to save avatar:', error));
+  };
+  // Se l'avatar scelto non è sbloccato (dati incoerenti), si mostra l'iniziale.
+  const shownAvatar: AvatarChoice = cards.avatar !== 'none' && cards.completed[cards.avatar] ? cards.avatar : 'none';
   const [results, setResults] = useState<MatchResult[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState(false);
@@ -301,11 +310,16 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
       </View>
 
       <KCard style={{ marginHorizontal: s(15), marginTop: s(6), padding: s(14), flexDirection: 'row', alignItems: 'center' }}>
-        <View style={{ width: s(74), height: s(74), borderRadius: s(37), borderWidth: 3, borderColor: kk.yellow, backgroundColor: '#134C8E', alignItems: 'center', justifyContent: 'center' }}>
-          {cards.undiciDone
-            ? <Image source={require('../../assets/cards/maglia-undici.png')} resizeMode="contain" style={{ width: s(58), height: s(58) }} />
-            : <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(38), color: kk.white }}>{nickname.slice(0, 1).toUpperCase()}</KText>}
-        </View>
+        <Pressable onPress={() => setAvatarOpen(true)} accessibilityRole="button" accessibilityLabel={collectionsCopy(locale).avatarTitle}>
+          <View style={{ width: s(74), height: s(74), borderRadius: s(37), borderWidth: 3, borderColor: kk.yellow, backgroundColor: '#134C8E', alignItems: 'center', justifyContent: 'center' }}>
+            {shownAvatar !== 'none'
+              ? <Image source={AVATAR_IMAGES[shownAvatar]} resizeMode="contain" style={{ width: s(58), height: s(58) }} />
+              : <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(38), color: kk.white }}>{nickname.slice(0, 1).toUpperCase()}</KText>}
+          </View>
+          <View style={{ position: 'absolute', right: -s(2), bottom: -s(2), width: s(24), height: s(24), borderRadius: s(12), backgroundColor: kk.yellow, alignItems: 'center', justifyContent: 'center' }}>
+            <KText style={{ fontFamily: fonts.heavy, fontSize: s(14), color: kk.navyText }}>✎</KText>
+          </View>
+        </Pressable>
         <View style={{ flex: 1, marginLeft: s(14) }}>
           <KText numberOfLines={1} style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(30), lineHeight: s(32), color: kk.white }}>{nickname}</KText>
           <KText numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: s(14), color: '#8FB0D6', marginTop: s(2) }}>
@@ -321,6 +335,8 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
           </View>
         </View>
       </KCard>
+
+      {avatarOpen ? <AvatarModal locale={locale} initial={nickname.slice(0, 1).toUpperCase()} current={shownAvatar} completed={cards.completed} onSelect={chooseAvatar} onClose={() => setAvatarOpen(false)} /> : null}
 
       <Pressable onPress={onViewCollections} accessibilityRole="button">
         <KCard style={{ marginHorizontal: s(15), marginTop: s(10), padding: s(14), flexDirection: 'row', justifyContent: 'space-between' }}>

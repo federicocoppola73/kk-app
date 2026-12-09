@@ -346,6 +346,13 @@ service cloud.firestore {
             && request.resource.data.counts.get('t01', 0) >= resource.data.counts.get('t01', 0) && request.resource.data.counts.get('t02', 0) >= resource.data.counts.get('t02', 0) && request.resource.data.counts.get('t03', 0) >= resource.data.counts.get('t03', 0) && request.resource.data.counts.get('t04', 0) >= resource.data.counts.get('t04', 0) && request.resource.data.counts.get('t05', 0) >= resource.data.counts.get('t05', 0) && request.resource.data.counts.get('t06', 0) >= resource.data.counts.get('t06', 0) && request.resource.data.counts.get('t07', 0) >= resource.data.counts.get('t07', 0) && request.resource.data.counts.get('t08', 0) >= resource.data.counts.get('t08', 0) && request.resource.data.counts.get('t09', 0) >= resource.data.counts.get('t09', 0) && request.resource.data.counts.get('t10', 0) >= resource.data.counts.get('t10', 0)
             && ((request.resource.data.counts.get('t01', 0) - resource.data.counts.get('t01', 0)) + (request.resource.data.counts.get('t02', 0) - resource.data.counts.get('t02', 0)) + (request.resource.data.counts.get('t03', 0) - resource.data.counts.get('t03', 0)) + (request.resource.data.counts.get('t04', 0) - resource.data.counts.get('t04', 0)) + (request.resource.data.counts.get('t05', 0) - resource.data.counts.get('t05', 0)) + (request.resource.data.counts.get('t06', 0) - resource.data.counts.get('t06', 0)) + (request.resource.data.counts.get('t07', 0) - resource.data.counts.get('t07', 0)) + (request.resource.data.counts.get('t08', 0) - resource.data.counts.get('t08', 0)) + (request.resource.data.counts.get('t09', 0) - resource.data.counts.get('t09', 0)) + (request.resource.data.counts.get('t10', 0) - resource.data.counts.get('t10', 0))) == 1;
         }
+        // Avatar del profilo: solo cosmetico, visibile solo al proprietario.
+        function validAvatar() {
+          return request.resource.data.keys().hasOnly(['choice', 'updatedAt'])
+            && request.resource.data.keys().hasAll(['choice', 'updatedAt'])
+            && request.resource.data.choice in ['none', 'undici', 'paesi', 'tornei']
+            && request.resource.data.updatedAt == request.time;
+        }
         function albumCreateOk() {
           return validAlbumShape() && (
             (albumId == 'undici' && undiciCreate())
@@ -361,9 +368,9 @@ service cloud.firestore {
 
         allow read: if request.auth != null && request.auth.uid == userId;
         allow create: if request.auth != null && request.auth.uid == userId
-          && ((albumId == 'state' && validState()) || albumCreateOk());
+          && ((albumId == 'state' && validState()) || (albumId == 'avatar' && validAvatar()) || albumCreateOk());
         allow update: if request.auth != null && request.auth.uid == userId
-          && ((albumId == 'state' && validState() && request.resource.data.lastDay != resource.data.lastDay) || albumUpdateOk());
+          && ((albumId == 'state' && validState() && request.resource.data.lastDay != resource.data.lastDay) || (albumId == 'avatar' && validAvatar()) || albumUpdateOk());
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
 
