@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { kk, fonts, useS } from '../theme/kk';
 import KKScreen from '../components/kk/KKScreen';
@@ -10,7 +10,7 @@ import { KText, ScreenHeaderBack } from '../components/kk/parts';
 import type { TabKey } from '../components/kk/TabBar';
 import type { SupportedLocale } from '../i18n/locales';
 import { collectionsCopy } from '../i18n/collectionsCopy';
-import { ALBUMS, type Card } from '../data/collections';
+import { ALBUMS, type AlbumId, type Card } from '../data/collections';
 import { ownedCount, subscribeAlbums, type AlbumCounts } from '../services/collections';
 
 type Props = { locale: SupportedLocale; uid: string; onBack: () => void; onTabPress: (tab: TabKey) => void };
@@ -21,6 +21,7 @@ export default function CollectionsScreen({ locale, uid, onBack, onTabPress }: P
   const [counts, setCounts] = useState<AlbumCounts | null>(null);
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState<Card | null>(null);
+  const [albumId, setAlbumId] = useState<AlbumId>(ALBUMS[0].id);
 
   useEffect(() => subscribeAlbums(uid, (value) => { setCounts(value); setFailed(false); }, (error) => {
     console.warn('Unable to load cards:', error);
@@ -40,7 +41,20 @@ export default function CollectionsScreen({ locale, uid, onBack, onTabPress }: P
       {failed ? <KText style={{ margin: s(20), textAlign: 'center', fontFamily: fonts.bold, color: '#FF6A5F' }}>{t.error}</KText> : null}
       {!counts && !failed ? <ActivityIndicator style={{ marginTop: s(30) }} color={kk.yellow} /> : null}
 
-      {counts ? ALBUMS.map((album) => {
+      {counts ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginTop: s(12) }} contentContainerStyle={{ paddingHorizontal: s(15), gap: s(8) }}>
+          {ALBUMS.map((tab) => {
+            const active = tab.id === albumId;
+            return (
+              <Pressable key={tab.id} onPress={() => setAlbumId(tab.id)} accessibilityRole="tab" accessibilityState={{ selected: active }} style={{ paddingHorizontal: s(14), paddingVertical: s(8), borderRadius: s(18), borderWidth: 1, borderColor: active ? kk.yellow : kk.cardBorder, backgroundColor: active ? kk.yellow : '#07244B' }}>
+                <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(17), color: active ? '#0B1E3A' : kk.white }}>{t.albums[tab.id]}  {ownedCount(counts[tab.id] ?? {}, tab)}/{tab.cards.length}</KText>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+
+      {counts ? [ALBUMS.find((item) => item.id === albumId) ?? ALBUMS[0]].map((album) => {
         const albumCounts = counts[album.id] ?? {};
         const owned = ownedCount(albumCounts, album);
         return (
