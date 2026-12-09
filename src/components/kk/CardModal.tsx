@@ -19,7 +19,7 @@ export default function CardModal({ card, locale, title, subtitle, closeLabel, o
     <Modal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: 'rgba(2,8,18,0.93)', alignItems: 'center', justifyContent: 'center', padding: s(24) }}>
         {title ? <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(32), color: kk.yellow, textAlign: 'center' }}>{title}</KText> : null}
-        {subtitle ? <KText style={{ fontFamily: fonts.heavy, fontSize: s(18), color: kk.white, marginBottom: s(10) }}>{subtitle}</KText> : null}
+        {subtitle ? <KText style={{ fontFamily: fonts.heavy, fontSize: s(18), color: kk.white, marginBottom: s(10), textAlign: 'center' }}>{subtitle}</KText> : null}
         <View style={{ width: cardWidth }}><CollectionCard card={card} locale={locale} /></View>
         <Pressable onPress={onClose} accessibilityRole="button" style={{ marginTop: s(16) }}>
           <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ height: s(44), paddingHorizontal: s(36), borderRadius: s(22), alignItems: 'center', justifyContent: 'center' }}>

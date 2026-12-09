@@ -430,7 +430,18 @@ function AppContent() {
     <>
       <HomeScreen locale={activeLocale} xp={userProfile?.xp ?? null} level={userProfile?.level ?? null} hints={hints} dailyChallenge={dailyChallenge} dailyDone={dailyDone} onPlayDaily={startDaily} onOpenSettings={() => setScreen('settings')} onTabPress={goTab} />
       {dailyReward ? <DailyRewardModal reward={dailyReward} locale={activeLocale} onClose={() => setDailyReward(null)} /> : null}
-      {!dailyReward && cardDrop ? <CardModal card={cardDrop.card} locale={activeLocale} title={cardDrop.duplicate ? `${collectionsCopy(activeLocale).duplicate} +${cardDrop.xpAwarded} XP` : collectionsCopy(activeLocale).newCard} subtitle={`${collectionsCopy(activeLocale).albums[cardDrop.album.id]} ${cardDrop.owned}/${cardDrop.album.cards.length}`} closeLabel={collectionsCopy(activeLocale).close} onClose={() => setCardDrop(null)} /> : null}
+      {!dailyReward && cardDrop ? (() => {
+        const c = collectionsCopy(activeLocale);
+        const prize = cardDrop.prize;
+        const prizeLine = prize ? [
+          prize.fiftyFifty > 0 ? `+${prize.fiftyFifty} ${c.hint50}` : '',
+          prize.revealAnswer > 0 ? `+${prize.revealAnswer} ${c.hintAnswer}` : '',
+          prize.xp > 0 ? `+${prize.xp} XP` : '',
+        ].filter(Boolean).join('  ·  ') : '';
+        const title = prize ? (prize.kind === 'complete' ? c.prizeFull : c.prizeHalf) : cardDrop.duplicate ? `${c.duplicate} +${cardDrop.xpAwarded} XP` : c.newCard;
+        const subtitle = `${c.albums[cardDrop.album.id]} ${cardDrop.owned}/${cardDrop.album.cards.length}`;
+        return <CardModal card={cardDrop.card} locale={activeLocale} title={title} subtitle={prizeLine ? `${subtitle}\n${prizeLine}` : subtitle} closeLabel={c.close} onClose={() => setCardDrop(null)} />;
+      })() : null}
     </>
   );
   };
