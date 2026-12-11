@@ -61,6 +61,8 @@ import { collectionsCopy } from './src/i18n/collectionsCopy';
 import { prepareFootballData } from './src/services/footballData';
 import { prepareSeenItems } from './src/services/seenItems';
 import MissionRewardModal, { type MissionReward } from './src/components/kk/MissionRewardModal';
+import UpdateRequiredModal from './src/components/kk/UpdateRequiredModal';
+import { checkUpdateRequired, type UpdateRequired } from './src/services/updateCheck';
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
 
@@ -86,6 +88,7 @@ function AppContent() {
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [updateRequired, setUpdateRequired] = useState<UpdateRequired | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [dailyReward, setDailyReward] = useState<DailyRewardResult | null>(null);
   const [cardDrop, setCardDrop] = useState<CardDrop | null>(null);
@@ -106,6 +109,9 @@ function AppContent() {
 
   // Database dei giocatori (Wikidata): si aggiorna in silenzio all'avvio e si carica in memoria, senza bloccare niente.
   useEffect(() => { prepareFootballData(); prepareSeenItems(); }, []);
+
+  // Versione troppo vecchia: finestra che non si chiude, con il collegamento allo store (senza rete non blocca nessuno).
+  useEffect(() => { void checkUpdateRequired(appConfig.expo.version).then(setUpdateRequired); }, []);
 
   useEffect(() => {
     void flushPendingReports().catch((error) => console.warn('Unable to retry pending reports:', error));
@@ -477,6 +483,7 @@ function AppContent() {
   return (
     <>
       {renderScreen()}
+      {updateRequired ? <UpdateRequiredModal locale={activeLocale} storeUrl={updateRequired.storeUrl} /> : null}
       {/* Mai insieme alla finestra del risultato del duello: su iPhone due finestre sovrapposte bloccano i tocchi. La ricompensa arriva appena si esce dal quiz. */}
       {missionRewards.length > 0 && !(screen in quizScreenNames) ? <MissionRewardModal reward={missionRewards[0]} locale={activeLocale} onClose={() => setMissionRewards((queue) => queue.slice(1))} /> : null}
     </>
