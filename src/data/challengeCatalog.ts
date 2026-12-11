@@ -65,24 +65,30 @@ export function conditionTextShort(c: ChallengeCondition, locale: SupportedLocal
 // ---------------------------------------------------------------------------
 export type DailyTemplate = { id: string; mode: QuizMode; condition: ChallengeCondition; rewardXp: number };
 
+/** Premi della sfida del giorno per livello di difficolta (restano sotto il terzo posto del torneo settimanale, 50 XP). */
+export const DAILY_REWARD_XP = { easy: 15, medium: 20, hard: 25 } as const;
+
 export const DAILY_TEMPLATES: DailyTemplate[] = [
-  { id: 'player-7', mode: 'player', condition: { minCorrect: 7 }, rewardXp: 40 },
-  { id: 'club-7', mode: 'club', condition: { minCorrect: 7 }, rewardXp: 40 },
-  { id: 'stadium-7', mode: 'stadium', condition: { minCorrect: 7 }, rewardXp: 40 },
-  { id: 'career-6', mode: 'career', condition: { minCorrect: 6 }, rewardXp: 40 },
-  { id: 'player-5-nohints', mode: 'player', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
-  { id: 'club-5-nohints', mode: 'club', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
-  { id: 'stadium-5-nohints', mode: 'stadium', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
-  { id: 'career-5-nohints', mode: 'career', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
-  { id: 'player-9', mode: 'player', condition: { minCorrect: 9 }, rewardXp: 70 },
-  { id: 'club-9', mode: 'club', condition: { minCorrect: 9 }, rewardXp: 70 },
-  { id: 'stadium-8', mode: 'stadium', condition: { minCorrect: 8 }, rewardXp: 60 },
-  { id: 'career-8', mode: 'career', condition: { minCorrect: 8 }, rewardXp: 60 },
-  { id: 'coach-6', mode: 'coach', condition: { minCorrect: 6 }, rewardXp: 40 },
-  { id: 'coach-5-nohints', mode: 'coach', condition: { minCorrect: 5, noHints: true }, rewardXp: 50 },
-  { id: 'coach-8', mode: 'coach', condition: { minCorrect: 8 }, rewardXp: 60 },
-  { id: 'player-points', mode: 'player', condition: { minCorrect: 6, minPoints: 900 }, rewardXp: 60 },
-  { id: 'player-perfect', mode: 'player', condition: { minCorrect: 10 }, rewardXp: 100 },
+  { id: 'player-7', mode: 'player', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'club-7', mode: 'club', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'stadium-7', mode: 'stadium', condition: { minCorrect: 7 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'career-6', mode: 'career', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'player-5-nohints', mode: 'player', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'club-5-nohints', mode: 'club', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'stadium-5-nohints', mode: 'stadium', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'career-5-nohints', mode: 'career', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'player-9', mode: 'player', condition: { minCorrect: 9 }, rewardXp: DAILY_REWARD_XP.hard },
+  { id: 'club-9', mode: 'club', condition: { minCorrect: 9 }, rewardXp: DAILY_REWARD_XP.hard },
+  { id: 'stadium-8', mode: 'stadium', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'career-8', mode: 'career', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'coach-6', mode: 'coach', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'coach-5-nohints', mode: 'coach', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'coach-8', mode: 'coach', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'competition-6', mode: 'competition', condition: { minCorrect: 6 }, rewardXp: DAILY_REWARD_XP.easy },
+  { id: 'competition-5-nohints', mode: 'competition', condition: { minCorrect: 5, noHints: true }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'competition-8', mode: 'competition', condition: { minCorrect: 8 }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'player-points', mode: 'player', condition: { minCorrect: 6, minPoints: 900 }, rewardXp: DAILY_REWARD_XP.medium },
+  { id: 'player-perfect', mode: 'player', condition: { minCorrect: 10 }, rewardXp: DAILY_REWARD_XP.hard },
 ];
 
 const DAILY_TITLES: Record<QuizMode, Localized> = {
@@ -90,6 +96,7 @@ const DAILY_TITLES: Record<QuizMode, Localized> = {
   club: { it: 'Riconosci i club', en: 'Spot the clubs', es: 'Reconoce los clubes', fr: 'Reconnais les clubs', de: 'Erkenne die Vereine' },
   stadium: { it: 'Riconosci gli stadi', en: 'Spot the stadiums', es: 'Reconoce los estadios', fr: 'Reconnais les stades', de: 'Erkenne die Stadien' },
   career: { it: 'Ricostruisci la carriera', en: 'Rebuild the career', es: 'Reconstruye la carrera', fr: 'Reconstitue la carrière', de: 'Rekonstruiere die Karriere' },
+  competition: { it: 'Riconosci le nazionali', en: 'Spot the national teams', es: 'Reconoce las selecciones', fr: 'Reconnais les sélections', de: 'Erkenne die Nationalmannschaften' },
   coach: { it: 'Il mister misterioso', en: 'The mystery coach', es: 'El entrenador misterioso', fr: 'L’entraîneur mystère', de: 'Der geheime Trainer' },
 };
 
@@ -144,6 +151,7 @@ const WEEKLY_GROUPS: WeeklyTemplate[][] = [
     { metric: 'stadiumCorrect', target: 15, rewardXp: 30, mode: 'stadium' },
     { metric: 'careerCorrect', target: 12, rewardXp: 30, mode: 'career' },
     { metric: 'coachCorrect', target: 12, rewardXp: 30, mode: 'coach' },
+    { metric: 'competitionCorrect', target: 12, rewardXp: 30, mode: 'competition' },
   ],
   [ // skill
     { metric: 'goodRounds', target: 3, rewardXp: 40 },
@@ -181,6 +189,10 @@ const METRIC_INFO: Record<MissionMetric, { icon: MissionIcon; title: Localized; 
   coachCorrect: {
     icon: 'scout', title: { it: 'Occhio da Mister', en: 'Coach’s Eye', es: 'Ojo de entrenador', fr: 'Œil d’entraîneur', de: 'Trainer-Blick' },
     text: (l, n) => ({ it: `Riconosci ${n} allenatori`, en: `Spot ${n} coaches`, es: `Reconoce ${n} entrenadores`, fr: `Reconnais ${n} entraîneurs`, de: `Erkenne ${n} Trainer` })[l],
+  },
+  competitionCorrect: {
+    icon: 'trophy', title: { it: 'Giro del mondo', en: 'World Tour', es: 'Vuelta al mundo', fr: 'Tour du monde', de: 'Weltreise' },
+    text: (l, n) => ({ it: `Riconosci ${n} nazionali`, en: `Spot ${n} national teams`, es: `Reconoce ${n} selecciones`, fr: `Reconnais ${n} sélections`, de: `Erkenne ${n} Nationalmannschaften` })[l],
   },
   goodRounds: {
     icon: 'trophy', title: { it: 'Round solidi', en: 'Solid Rounds', es: 'Rondas sólidas', fr: 'Manches solides', de: 'Starke Runden' },

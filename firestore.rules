@@ -270,6 +270,21 @@ service cloud.firestore {
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
 
+      // Telefoni registrati per le notifiche push (token Expo + lingua): li scrive il telefono, li legge e li pulisce il server.
+      match /devices/{deviceId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['token', 'platform', 'locale', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['token', 'platform', 'locale', 'updatedAt'])
+          && request.resource.data.token is string
+          && request.resource.data.token.matches('^Expo(nent)?PushToken\\[[A-Za-z0-9_-]{10,60}\\]$')
+          && request.resource.data.platform in ['ios', 'android']
+          && request.resource.data.locale in ['it', 'en', 'es', 'fr', 'de']
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if request.auth != null && request.auth.uid == userId;
+      }
+
       match /bonuses/{bonusId} {
         allow read: if request.auth != null && request.auth.uid == userId;
 
@@ -394,7 +409,7 @@ service cloud.firestore {
               && request.resource.data.hintsUsed >= 0
               && request.resource.data.hintsUsed <= 50))
           && request.resource.data.mode in [
-            'player', 'club', 'career', 'stadium', 'coach'
+            'player', 'club', 'career', 'stadium', 'coach', 'competition'
           ]
           && request.resource.data.points is int
           && request.resource.data.points >= 0
@@ -449,7 +464,7 @@ service cloud.firestore {
         let leaderboardPath = /databases/$(database)/documents/leaderboard/$(userId);
         return periodId.matches('^(weekend|week)_[0-9]{4}-[0-9]{2}-[0-9]{2}$')
           && request.resource.data.keys().hasAll(['uid', 'nickname', 'countryCode', 'score', 'rounds', 'updatedAt'])
-          && request.resource.data.keys().hasOnly(['uid', 'nickname', 'countryCode', 'score', 'rounds', 'days', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['uid', 'nickname', 'countryCode', 'score', 'rounds', 'days', 'top', 'updatedAt'])
           && request.resource.data.uid == userId
           && request.resource.data.nickname is string
           && request.resource.data.nickname.size() >= 3
@@ -462,6 +477,7 @@ service cloud.firestore {
           && request.resource.data.rounds >= 1
           && request.resource.data.rounds <= 1000
           && (!('days' in request.resource.data) || request.resource.data.days is map)
+          && (!('top' in request.resource.data) || (request.resource.data.top is list && request.resource.data.top.size() <= 10))
           && request.resource.data.updatedAt == request.time
           && existsAfter(leaderboardPath)
           && getAfter(leaderboardPath).data.nickname == request.resource.data.nickname
@@ -491,7 +507,7 @@ service cloud.firestore {
 
     // Head-to-head duels: duels/{code}. The code (8 characters) is also the document ID, so a friend can open it by code.
     // The challenger creates the duel after playing the round; the opponent claims/starts it and later saves the result.
-    // The winner is checked here with the same logic as the app. XP stakes are not moved yet (a server step will do it).
+    // The winner is checked here with the same logic as the app. The XP stake is moved by the settleDuelXp Cloud Function when a duel becomes finished (expired duels move nothing).
     match /duels/{duelId} {
       function isRegistered() {
         return request.auth != null && request.auth.token.get('email', null) is string;
@@ -513,15 +529,16 @@ service cloud.firestore {
       function validNewDuel() {
         let d = request.resource.data;
         let me = request.auth.uid;
-        return d.keys().hasOnly(['challengerUid', 'challengerNick', 'challengerCountry', 'opponentUid', 'opponentNick', 'participants', 'pool', 'status', 'mode', 'stake', 'seed', 'challengerResult', 'opponentResult', 'opponentStartedAt', 'winner', 'pairKey', 'dayKey', 'createdAt', 'expiresAt'])
+        return d.keys().hasOnly(['challengerUid', 'challengerNick', 'challengerCountry', 'opponentUid', 'opponentNick', 'participants', 'pool', 'status', 'mode', 'stake', 'seed', 'round', 'challengerResult', 'opponentResult', 'opponentStartedAt', 'winner', 'pairKey', 'dayKey', 'createdAt', 'expiresAt'])
           && d.keys().hasAll(['challengerUid', 'challengerNick', 'challengerCountry', 'opponentUid', 'opponentNick', 'participants', 'pool', 'status', 'mode', 'stake', 'seed', 'challengerResult', 'opponentResult', 'opponentStartedAt', 'winner', 'pairKey', 'dayKey', 'createdAt', 'expiresAt'])
           && duelId.matches('^[A-Z2-9]{8}$')
           && d.challengerUid == me
           && d.challengerNick == get(/databases/$(database)/documents/users/$(me)).data.nickname
           && (d.challengerCountry == null || (d.challengerCountry is string && d.challengerCountry.matches('^[A-Z]{2}$')))
-          && d.mode in ['player', 'club', 'stadium', 'career', 'coach']
+          && d.mode in ['player', 'club', 'stadium', 'career', 'coach', 'competition']
           && d.stake in [20, 30, 40, 50]
           && d.seed is string && d.seed.size() == 12
+          && (!('round' in d) || (d.round is list && d.round.size() == 70))
           && d.pool in ['user', 'random', 'code']
           && validDuelResult(d.challengerResult) && !('forfeit' in d.challengerResult)
           && d.opponentResult == null && d.opponentStartedAt == null && d.winner == null

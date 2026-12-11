@@ -5,11 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { kk, fonts, useS } from '../../theme/kk';
 import { img } from './images';
 import { Chevron, KText, ScreenHeaderBack, Star } from './parts';
+import type { SupportedLocale } from '../../i18n/locales';
+import { clearTournamentFeedback, useTournamentFeedback } from '../../services/tournaments';
 
-export type QuizKind = 'player' | 'club' | 'stadium' | 'career' | 'coach';
+export type QuizKind = 'player' | 'club' | 'stadium' | 'career' | 'coach' | 'competition';
 
-const MODE_ART = { player: img.modePlayer, club: img.modeClub, stadium: img.modeStadium, career: img.modeCareer, coach: img.modeCoach } as const;
-const MODE_TITLE: Record<QuizKind, string> = { player: 'PLAYER ID', club: 'CLUB ID', stadium: 'STADIUM ID', career: 'CAREER PATH', coach: 'COACH PATH' };
+const MODE_ART = { player: img.modePlayer, club: img.modeClub, stadium: img.modeStadium, career: img.modeCareer, coach: img.modeCoach, competition: img.modeCompetition } as const;
+const MODE_TITLE: Record<QuizKind, string> = { player: 'PLAYER ID', club: 'CLUB ID', stadium: 'STADIUM ID', career: 'CAREER PATH', coach: 'COACH PATH', competition: 'CUP ID' };
 
 /** Card with the same look as the Home / Sfide cards. */
 export function KCard({ children, style }: { children: React.ReactNode; style?: object }) {
@@ -80,12 +82,29 @@ export function QuizFrame({ kind, onBack, points, index, total, question, hideBo
 }
 
 /** Small header line above the clue panel: counter on the left, available points on the right. */
-export function ClueHeader({ left, points, pointsLabel }: { left: string; points: number; pointsLabel: string }) {
+/** Difficulty colours: green easy, yellow medium, red hard. */
+const TIER_COLORS = ['#3DDC84', kk.yellow, '#FF5A4F'] as const;
+
+export function DifficultyBadge({ tier, label }: { tier: 0 | 1 | 2; label: string }) {
+  const s = useS();
+  const color = TIER_COLORS[tier];
+  return (
+    <View accessibilityLabel={label} style={{ marginLeft: s(8), flexDirection: 'row', alignItems: 'center', paddingHorizontal: s(8), paddingVertical: s(2), borderRadius: s(10), borderWidth: 1.5, borderColor: color, backgroundColor: 'rgba(3,22,48,0.55)' }}>
+      <View style={{ width: s(7), height: s(7), borderRadius: s(4), backgroundColor: color, marginRight: s(5) }} />
+      <KText numberOfLines={1} style={{ fontFamily: fonts.heavy, fontSize: s(11), letterSpacing: 0.8, color }}>{label}</KText>
+    </View>
+  );
+}
+
+export function ClueHeader({ left, points, pointsLabel, difficulty }: { left: string; points: number; pointsLabel: string; difficulty?: { tier: 0 | 1 | 2; label: string } }) {
   const s = useS();
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: s(17), marginTop: s(12), marginBottom: s(6) }}>
-      <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(18), letterSpacing: 0.8, color: '#A9C4E4' }}>{left}</KText>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
+        <KText numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.condHeavy, fontSize: s(18), letterSpacing: 0.8, color: '#A9C4E4' }}>{left}</KText>
+        {difficulty ? <DifficultyBadge tier={difficulty.tier} label={difficulty.label} /> : null}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: s(8) }}>
         <Star size={s(17)} />
         <KText style={{ marginLeft: s(4), fontFamily: fonts.heavy, fontSize: s(16), color: kk.yellow }}>{pointsLabel}: {points}</KText>
       </View>
@@ -98,10 +117,28 @@ export type ClueItem = { key: string; icon: string; label: string; value: string
 /** Values longer than this are shown on their own full-width line (role, curiosity...), so they are never cut. */
 const LONG_CLUE_CHARS = 22;
 
+/** Estimated height of a clue row once revealed: long values sit on their own line below the label. */
+const CLUE_ROW_SHORT = 38;
+const CLUE_ROW_STACKED = 68;
+
 export function CluePanel({ clues }: { clues: ClueItem[] }) {
   const s = useS();
+  const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const rowLayout = React.useRef<{ y: number; h: number }[]>([]);
+  // Fixed-size box sized for the fully revealed clues (their values are known from the start): revealing a clue never moves the answers
+  // below it, so a tap that is already on its way does not land on the wrong answer. If something is longer than expected it scrolls inside.
+  const viewport = s(4) * 2 + clues.reduce((sum, clue) => sum + s(clue.value.length > LONG_CLUE_CHARS ? CLUE_ROW_STACKED : CLUE_ROW_SHORT), 0);
+  const lastRevealed = clues.reduce((last, clue, index) => (clue.revealed ? index : last), -1);
+
+  React.useEffect(() => {
+    const row = rowLayout.current[lastRevealed];
+    if (!row) return;
+    scroller.current?.scrollTo({ y: Math.max(0, row.y + row.h - (viewport - s(8))), animated: true });
+  }, [lastRevealed, viewport]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
-    <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(12), paddingVertical: s(4) }}>
+    <KCard style={{ marginHorizontal: s(15), paddingHorizontal: s(12), paddingVertical: s(4), height: viewport }}>
+      <ScrollView ref={scroller} nestedScrollEnabled showsVerticalScrollIndicator={false}>
       {clues.map((clue, i) => {
         const stacked = clue.revealed && clue.value.length > LONG_CLUE_CHARS;
         const iconBubble = (
@@ -110,9 +147,10 @@ export function CluePanel({ clues }: { clues: ClueItem[] }) {
           </View>
         );
         const rowStyle = { minHeight: s(38), paddingVertical: s(5), borderBottomWidth: i === clues.length - 1 ? 0 : 1, borderBottomColor: 'rgba(120,170,230,0.16)' } as const;
+        const onLayout = (event: { nativeEvent: { layout: { y: number; height: number } } }) => { rowLayout.current[i] = { y: event.nativeEvent.layout.y, h: event.nativeEvent.layout.height }; };
         if (stacked) {
           return (
-            <View key={clue.key} style={rowStyle}>
+            <View key={clue.key} onLayout={onLayout} style={rowStyle}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 {iconBubble}
                 <KText numberOfLines={1} style={{ flex: 1, marginLeft: s(11), fontFamily: fonts.bold, fontSize: s(12), letterSpacing: 0.4, color: '#8FB0D6', textTransform: 'uppercase' }}>{clue.label}</KText>
@@ -122,13 +160,14 @@ export function CluePanel({ clues }: { clues: ClueItem[] }) {
           );
         }
         return (
-          <View key={clue.key} style={[rowStyle, { flexDirection: 'row', alignItems: 'center' }]}>
+          <View key={clue.key} onLayout={onLayout} style={[rowStyle, { flexDirection: 'row', alignItems: 'center' }]}>
             {iconBubble}
             <KText numberOfLines={2} style={{ width: s(108), marginLeft: s(11), fontFamily: fonts.bold, fontSize: s(12), letterSpacing: 0.4, color: '#8FB0D6', textTransform: 'uppercase' }}>{clue.label}</KText>
             <KText numberOfLines={2} style={{ flex: 1, textAlign: 'right', fontFamily: clue.revealed ? fonts.bold : fonts.semi, fontSize: s(17), letterSpacing: clue.revealed ? 0 : 3, color: clue.revealed ? kk.white : '#5F7FA6' }}>{clue.revealed ? clue.value : '● ● ● ●'}</KText>
           </View>
         );
       })}
+      </ScrollView>
     </KCard>
   );
 }
@@ -216,8 +255,37 @@ type ResultProps = {
   bonus?: { ok: boolean; text: string } | null;
   /** Extra layer rendered above the summary (the duel result popup). */
   overlay?: React.ReactNode;
+  /** Language of the tournament note (shown only when given). */
+  locale?: SupportedLocale;
   playAgainLabel: string; homeLabel: string; onPlayAgain: () => void; onHome: () => void;
 };
+
+const TOURNAMENT_NOTE = {
+  it: { weekend: 'Weekend', week: 'Settimana', inWeekend: (v: number, m: number) => `questa partita entra nelle tue migliori ${m} (${v}/${m}).`, inWeek: (v: number, m: number) => `questa partita entra nelle tue migliori ${m} di oggi (${v}/${m}).`, out: (b: number) => `non entra tra le tue partite valide: per entrare servono più di ${b} punti.` },
+  en: { weekend: 'Weekend', week: 'Week', inWeekend: (v: number, m: number) => `this round counts among your best ${m} (${v}/${m}).`, inWeek: (v: number, m: number) => `this round counts among your best ${m} of today (${v}/${m}).`, out: (b: number) => `it does not make your valid rounds: you need more than ${b} points to get in.` },
+  es: { weekend: 'Fin de semana', week: 'Semana', inWeekend: (v: number, m: number) => `esta partida entra entre tus mejores ${m} (${v}/${m}).`, inWeek: (v: number, m: number) => `esta partida entra entre tus mejores ${m} de hoy (${v}/${m}).`, out: (b: number) => `no entra entre tus partidas válidas: necesitas más de ${b} puntos para entrar.` },
+  fr: { weekend: 'Week-end', week: 'Semaine', inWeekend: (v: number, m: number) => `cette partie compte parmi tes ${m} meilleures (${v}/${m}).`, inWeek: (v: number, m: number) => `cette partie compte parmi tes ${m} meilleures d’aujourd’hui (${v}/${m}).`, out: (b: number) => `elle n’entre pas dans tes parties valides : il faut plus de ${b} points pour y entrer.` },
+  de: { weekend: 'Wochenende', week: 'Woche', inWeekend: (v: number, m: number) => `diese Partie zählt zu deinen besten ${m} (${v}/${m}).`, inWeek: (v: number, m: number) => `diese Partie zählt zu deinen besten ${m} von heute (${v}/${m}).`, out: (b: number) => `sie zählt nicht zu deinen gültigen Partien: du brauchst mehr als ${b} Punkte, um hineinzukommen.` },
+} as const;
+
+/** Tells whether the round just played counts for the open tournaments (registered accounts only). */
+function TournamentNote({ locale }: { locale: SupportedLocale }) {
+  const s = useS();
+  const items = useTournamentFeedback().filter((item) => item.points > 0);
+  React.useEffect(() => () => clearTournamentFeedback(), []);
+  if (items.length === 0) return null;
+  const t = TOURNAMENT_NOTE[locale];
+  return (
+    <KCard style={{ marginHorizontal: s(15), marginTop: s(10), paddingVertical: s(10), paddingHorizontal: s(14), borderColor: 'rgba(120,170,230,0.45)' }}>
+      {items.map((item) => (
+        <KText key={item.kind} style={{ marginTop: item === items[0] ? 0 : s(5), fontFamily: fonts.semi, fontSize: s(14.5), lineHeight: s(20), color: item.entered ? '#7BE86D' : '#D3E0F2' }}>
+          <KText style={{ fontFamily: fonts.heavy, color: kk.white }}>🏆 {item.kind === 'weekend' ? t.weekend : t.week}: </KText>
+          {item.entered ? (item.kind === 'weekend' ? t.inWeekend(item.valid, item.max) : t.inWeek(item.valid, item.max)) : t.out(item.toBeat)}
+        </KText>
+      ))}
+    </KCard>
+  );
+}
 
 /** End-of-round summary shared by the four modes. */
 export function QuizResult(p: ResultProps) {
@@ -239,6 +307,7 @@ export function QuizResult(p: ResultProps) {
           <KText style={{ textAlign: 'center', fontFamily: fonts.bold, fontSize: s(16), lineHeight: s(21), color: p.bonus.ok ? '#7BE86D' : kk.yellow }}>{p.bonus.text}</KText>
         </KCard>
       ) : null}
+      {p.locale ? <TournamentNote locale={p.locale} /> : null}
       <View style={{ flexDirection: 'row', marginHorizontal: s(15), marginTop: s(10) }}>
         <KCard style={{ flex: 1, marginRight: s(5), paddingVertical: s(10), alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}><Star size={s(26)} /><KText style={{ marginLeft: s(6), fontFamily: fonts.condHeavy, fontSize: s(34), color: kk.yellow }}>{p.points}</KText></View>

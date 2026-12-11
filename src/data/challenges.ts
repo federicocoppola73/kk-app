@@ -1,7 +1,7 @@
 import type { SupportedLocale } from '../i18n/locales';
 
 export type Localized = Record<SupportedLocale, string>;
-export type QuizMode = 'player' | 'club' | 'stadium' | 'career' | 'coach';
+export type QuizMode = 'player' | 'club' | 'stadium' | 'career' | 'coach' | 'competition';
 
 /** Daily challenge shown on Home and Sfide. Every optional field can be omitted. */
 export type DailyChallenge = {
@@ -20,7 +20,7 @@ export type DailyChallenge = {
 /** What a mission counts, taken from the quizzes completed this week. */
 export type MissionMetric =
   | 'quizzes' | 'correctAnswers'
-  | 'playerCorrect' | 'clubCorrect' | 'stadiumCorrect' | 'careerCorrect' | 'coachCorrect'
+  | 'playerCorrect' | 'clubCorrect' | 'stadiumCorrect' | 'careerCorrect' | 'coachCorrect' | 'competitionCorrect'
   | 'goodRounds' | 'perfectRounds' | 'distinctModes' | 'noHintRounds';
 
 export type MissionIcon = 'trophy' | 'scout' | 'fire';

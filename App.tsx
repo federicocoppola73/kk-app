@@ -25,6 +25,8 @@ import { ensureUserProfile, normalizeNickname, type UserProfile } from './src/se
 import HomeScreen from './src/screens/HomeScreen';
 import TournamentScreen from './src/screens/TournamentScreen';
 import DuelScreen from './src/screens/DuelScreen';
+import * as Notifications from 'expo-notifications';
+import { duelFromNotification, registerForDuelNotifications } from './src/services/pushNotifications';
 import { duelBucket, subscribeMyDuels, type DuelRun } from './src/services/duels';
 import ChallengesScreen from './src/screens/ChallengesScreen';
 import PlayScreen from './src/screens/PlayScreen';
@@ -39,6 +41,8 @@ import ClubQuizScreen from './src/screens/ClubQuizScreen';
 import StadiumQuizScreen from './src/screens/StadiumQuizScreen';
 import CareerQuizScreen from './src/screens/CareerQuizScreen';
 import CoachQuizScreen from './src/screens/CoachQuizScreen';
+import CompetitionQuizScreen from './src/screens/CompetitionQuizScreen';
+import type { PlayMode } from './src/screens/PlayScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import { flushPendingReports } from './src/services/reports';
 import ProfileScreen from './src/screens/ProfileScreen';
@@ -54,11 +58,13 @@ import CardModal from './src/components/kk/CardModal';
 import CollectionsScreen from './src/screens/CollectionsScreen';
 import { claimDailyCard, type CardDrop } from './src/services/collections';
 import { collectionsCopy } from './src/i18n/collectionsCopy';
+import { prepareFootballData } from './src/services/footballData';
+import { prepareSeenItems } from './src/services/seenItems';
 import MissionRewardModal, { type MissionReward } from './src/components/kk/MissionRewardModal';
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
 
-type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'coachQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament' | 'duels' | 'collections';
+type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'coachQuiz' | 'competitionQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament' | 'duels' | 'collections';
 
 export default function App() {
   return (
@@ -97,6 +103,9 @@ function AppContent() {
   const [leaderboardFrom, setLeaderboardFrom] = useState<'profile' | 'challenges'>('profile');
   const [leaderboardScope, setLeaderboardScope] = useState<'global' | 'national'>('global');
   const [leaderboardMetric, setLeaderboardMetric] = useState<'xp' | 'points'>('xp');
+
+  // Database dei giocatori (Wikidata): si aggiorna in silenzio all'avvio e si carica in memoria, senza bloccare niente.
+  useEffect(() => { prepareFootballData(); prepareSeenItems(); }, []);
 
   useEffect(() => {
     void flushPendingReports().catch((error) => console.warn('Unable to retry pending reports:', error));
@@ -139,7 +148,7 @@ function AppContent() {
       }
 
       // Quiz screens own their exit confirmation and handle this event first.
-      if (screen === 'playerQuiz' || screen === 'clubQuiz' || screen === 'stadiumQuiz' || screen === 'careerQuiz' || screen === 'coachQuiz') {
+      if (screen === 'playerQuiz' || screen === 'clubQuiz' || screen === 'stadiumQuiz' || screen === 'careerQuiz' || screen === 'coachQuiz' || screen === 'competitionQuiz') {
         return false;
       }
 
@@ -330,9 +339,25 @@ function AppContent() {
   };
 
   const activeLocale = locale ?? resolveLocale(getLocales()[0]?.languageCode);
-  const quizScreens: Record<QuizMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz', coach: 'coachQuiz' };
-  const startMode = (mode: QuizMode) => { setDailyRun(false); setDuelRun(null); setScreen(quizScreens[mode]); };
+
+  // Notifiche dei duelli: chi ha gia' dato il permesso si registra (il token puo' cambiare); un tocco sulla notifica apre i Duelli.
+  const lastNotification = Notifications.useLastNotificationResponse();
+  const handledNotification = useRef<string | null>(null);
+  useEffect(() => {
+    if (authUser && !authUser.isAnonymous) void registerForDuelNotifications(authUser.uid, activeLocale, false);
+  }, [authUser?.uid, authUser?.isAnonymous, activeLocale]);
+  useEffect(() => {
+    if (!lastNotification || duelFromNotification(lastNotification) === null) return;
+    const id = lastNotification.notification.request.identifier;
+    if (handledNotification.current === id || !authUser || authUser.isAnonymous || screen === 'splash' || screen === 'gate') return;
+    handledNotification.current = id;
+    setDuelRun(null);
+    setScreen('duels');
+  }, [lastNotification, authUser, screen]);
+  const quizScreens: Record<PlayMode, Screen> = { player: 'playerQuiz', club: 'clubQuiz', stadium: 'stadiumQuiz', career: 'careerQuiz', coach: 'coachQuiz', competition: 'competitionQuiz' };
+  const startMode = (mode: PlayMode) => { setDailyRun(false); setDuelRun(null); setScreen(quizScreens[mode]); };
   const startDuel = (run: DuelRun) => { setDailyRun(false); setDuelRun(run); setScreen(quizScreens[run.mode]); };
+  const quizScreenNames: Record<string, true> = { playerQuiz: true, clubQuiz: true, stadiumQuiz: true, careerQuiz: true, coachQuiz: true, competitionQuiz: true };
   const leaveQuiz = () => { const wasDuel = duelRun !== null; setDailyRun(false); setDuelRun(null); setScreen(wasDuel ? 'duels' : 'home'); };
   const dailyTemplate = pickDailyTemplate(todayKey());
   const dailyDone = (claimedBonusIds ?? []).includes(dailyBonusId(todayKey()));
@@ -402,6 +427,9 @@ function AppContent() {
   if (screen === 'playerQuiz') {
     return <QuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
   }
+  if (screen === 'competitionQuiz') {
+    return <CompetitionQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
+  }
   if (screen === 'clubQuiz') {
     return <ClubQuizScreen locale={activeLocale} daily={dailyRun ? dailyTemplate : null} duel={duelRun} onBack={leaveQuiz} />;
   }
@@ -449,7 +477,8 @@ function AppContent() {
   return (
     <>
       {renderScreen()}
-      {missionRewards.length > 0 ? <MissionRewardModal reward={missionRewards[0]} locale={activeLocale} onClose={() => setMissionRewards((queue) => queue.slice(1))} /> : null}
+      {/* Mai insieme alla finestra del risultato del duello: su iPhone due finestre sovrapposte bloccano i tocchi. La ricompensa arriva appena si esce dal quiz. */}
+      {missionRewards.length > 0 && !(screen in quizScreenNames) ? <MissionRewardModal reward={missionRewards[0]} locale={activeLocale} onClose={() => setMissionRewards((queue) => queue.slice(1))} /> : null}
     </>
   );
 }

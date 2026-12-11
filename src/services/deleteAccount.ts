@@ -86,13 +86,15 @@ async function deleteAccountData(uid: string): Promise<void> {
 
   // 2) Tornei, risultati, bonus e stato di gioco.
   await commitDeletes(tournamentPeriodIds(createdAt).map((id) => doc(db, 'tournaments', id, 'entries', uid)));
-  const [results, bonuses] = await Promise.all([
+  const [results, bonuses, devices] = await Promise.all([
     getDocs(collection(db, 'users', uid, 'results')),
     getDocs(collection(db, 'users', uid, 'bonuses')),
+    getDocs(collection(db, 'users', uid, 'devices')),
   ]);
   await commitDeletes([
     ...results.docs.map((d) => d.ref),
     ...bonuses.docs.map((d) => d.ref),
+    ...devices.docs.map((d) => d.ref),
     doc(db, 'users', uid, 'gameState', 'main'),
     ...['state', 'avatar', 'undici', 'paesi', 'tornei'].map((id) => doc(db, 'users', uid, 'collections', id)),
   ]);

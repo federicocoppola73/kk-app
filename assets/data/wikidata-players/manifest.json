@@ -1,0 +1,32 @@
+{
+ "versione": "13730cfa7f0b",
+ "creato": "2026-12-02",
+ "fonte": "Wikidata (CC0 1.0), https://www.wikidata.org",
+ "giocatori": {
+  "base": 7464,
+  "esperti": 6095
+ },
+ "club": 6465,
+ "file": [
+  {
+   "nome": "club.json",
+   "byte": 222351,
+   "sha256": "754950cd87c8be7a57b1eb41f1f94754a3cefea538d2a59aa31abe819887baac"
+  },
+  {
+   "nome": "giocatori-base.json",
+   "byte": 1870796,
+   "sha256": "610d2f8699db79f96278234686f07c38346f3811bfb2e75555b713fc93057d15"
+  },
+  {
+   "nome": "giocatori-esperti.json",
+   "byte": 1327408,
+   "sha256": "23c81c2b027e874f63981ad819f0bad3f5ecc74897d92d4c7f4cd991956b4c50"
+  },
+  {
+   "nome": "bio.json",
+   "byte": 272998,
+   "sha256": "096fd1862cd109ea9c3db3c9301826893a33976be62b0d3d91e3dd88a5db00e3"
+  }
+ ]
+}

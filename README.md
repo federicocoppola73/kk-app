@@ -77,3 +77,12 @@ Come Career Path, ma con le carriere degli allenatori (club e nazionali): si ind
 - Dati in `src/data/coachPaths.ts` (21 allenatori di partenza): solo prima squadra, niente squadre B/giovanili né carriera da giocatore; `to: null` = incarico in corso; `national: true` mostra l'etichetta "Nazionale". Da ricontrollare e ampliare prima di ogni release (le carriere cambiano).
 - La schermata è `CareerQuizScreen` con `variant="coach"` (wrapper `CoachQuizScreen`). Modalità `coach` presente in duelli, sfida del giorno, missioni settimanali (`coachCorrect`), statistiche e cronologia.
 - **Regole Firestore da ripubblicare**: `firestore.rules` accetta ora `coach` tra le modalità dei risultati e dei duelli.
+
+## Cloud Functions (fase 2)
+
+Cartella `functions/` (Firebase, piano Blaze, regione `europe-west1`).
+- `payTournamentPrizes`: ogni lunedì alle 00:05 (ora di Roma) premia i primi tre del weekend e della settimana appena conclusi (weekend 100/50/20 XP, settimana 250/125/50 XP). Sicura da rilanciare: il torneo viene segnato come pagato e ogni premio è un bonus `prize_<periodo>`.
+
+Pubblicazione, dal PC: `npm --prefix functions install`, poi `firebase login` e `firebase deploy --only functions` (le regole: `firebase deploy --only firestore:rules`). Prova locale della logica: `npm --prefix functions test`.
+- `settleDuelXp` (regione `europe-west8`, come il database): quando un duello passa a "concluso" sposta la posta (vincitore +posta, perdente −posta con minimo 0, pareggio nulla). I duelli scaduti non muovono XP. Va pubblicata prima di rilasciare l'app con `DUEL_XP_ENABLED = true`.
+- `closeAbandonedDuels` (ogni 5 minuti): chi apre una sfida e non la finisce entro 30 minuti perde a tavolino (vince lo sfidante) e `settleDuelXp` sposta la posta. Chi non apre mai la sfida non perde nulla (duello scaduto).

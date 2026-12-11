@@ -7,9 +7,9 @@ import {
 import { db } from './firebase';
 import { syncLeaderboardEntry } from './userProfile';
 import { levelFromXp } from '../utils/level';
-import { readTournamentSlots, writeTournamentSlots } from './tournaments';
+import { clearTournamentFeedback, readTournamentSlots, setTournamentFeedback, writeTournamentSlots, type TournamentFeedback } from './tournaments';
 
-export type QuizMode = 'player' | 'club' | 'career' | 'stadium' | 'coach';
+export type QuizMode = 'player' | 'club' | 'career' | 'stadium' | 'coach' | 'competition';
 
 export type CompletedQuizResult = {
   mode: QuizMode;
@@ -73,7 +73,7 @@ export async function recordCompletedQuiz(
   const hintsUsed = Number.isSafeInteger(result.hintsUsed) ? Math.max(0, Math.min(50, result.hintsUsed as number)) : 0;
 
   if (
-    !['player', 'club', 'career', 'stadium', 'coach'].includes(mode) ||
+    !['player', 'club', 'career', 'stadium', 'coach', 'competition'].includes(mode) ||
     !Number.isSafeInteger(points) ||
     points < 0 ||
     points > 2000 ||
@@ -90,9 +90,11 @@ export async function recordCompletedQuiz(
   const profileRef = doc(db, 'users', uid);
   const xpAwarded = calculateQuizXp(correctAnswers);
 
-  return runTransaction(db, async (transaction) => {
+  clearTournamentFeedback();
+  let feedback: TournamentFeedback[] = [];
+  const outcome = await runTransaction(db, async (transaction) => {
     const existing = await transaction.get(resultRef);
-    if (existing.exists()) return 'already-exists';
+    if (existing.exists()) return 'already-exists' as const;
 
     const profileSnapshot = await transaction.get(profileRef);
     if (!profileSnapshot.exists()) {
@@ -108,7 +110,7 @@ export async function recordCompletedQuiz(
 
     await syncLeaderboardEntry(transaction, uid, { nickname: String(profile.nickname), nicknameKey: String(profile.nicknameKey), countryCode: typeof profile.countryCode === 'string' ? profile.countryCode : null, xp: nextXp, points: nextPoints, level: calculateLevel(nextXp) });
 
-    writeTournamentSlots(transaction, tournamentSlots, { uid, nickname: String(profile.nickname), countryCode: typeof profile.countryCode === 'string' ? profile.countryCode : null }, points, serverTimestamp);
+    feedback = writeTournamentSlots(transaction, tournamentSlots, { uid, nickname: String(profile.nickname), countryCode: typeof profile.countryCode === 'string' ? profile.countryCode : null }, points, serverTimestamp);
 
     transaction.set(resultRef, {
       mode,
@@ -128,6 +130,8 @@ export async function recordCompletedQuiz(
       updatedAt: serverTimestamp(),
     });
 
-    return 'created';
+    return 'created' as const;
   });
+  if (outcome === 'created') setTournamentFeedback(feedback);
+  return outcome;
 }

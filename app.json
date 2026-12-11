@@ -15,14 +15,18 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.kitkick.app",
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.kitkick.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/icon.png",
         "backgroundColor": "#0B1830"
-      }
+      },
+      "googleServicesFile": "./google-services.json"
     },
     "plugins": [
       [
@@ -31,7 +35,20 @@
           "iosUrlScheme": "com.googleusercontent.apps.177867688081-omn5f63pov9fdbh47rrqcu0fk57f05ns"
         }
       ],
-      "expo-apple-authentication"
-    ]
+      "expo-apple-authentication",
+      [
+        "expo-notifications",
+        {
+          "color": "#0B1830",
+          "defaultChannel": "duels"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3e65839e-6808-40ea-8df3-8646d01514dc"
+      }
+    },
+    "owner": "fc.developer"
   }
 }

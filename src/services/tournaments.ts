@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { collection, doc, getCountFromServer, limit, onSnapshot, orderBy, query, where, type DocumentData, type DocumentReference, type Transaction } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { todayKey } from './dailyChallenge';
@@ -13,8 +14,10 @@ import { todayKey } from './dailyChallenge';
  */
 export type TournamentKind = 'weekend' | 'week';
 
-/** XP for the first three places, to be paid at the end of the period (server step, not active yet). */
-export const TOURNAMENT_PRIZES_XP = [100, 50, 20];
+/** XP for the first three places of each tournament, paid at the end of the period by the server (keep in sync with functions/src/periods.ts). */
+export const TOURNAMENT_PRIZES_XP: Record<TournamentKind, number[]> = { weekend: [100, 50, 20], week: [250, 125, 50] };
+/** Weekend: only the best 10 rounds of the whole weekend count. Week: only the best 5 rounds of each day count. */
+export const WEEKEND_BEST_ROUNDS = 10;
 export const BEST_ROUNDS_PER_DAY = 5;
 export const LEADERBOARD_SIZE = 20;
 
@@ -45,7 +48,7 @@ export function nextWeekendStart(now: Date = new Date()): Date {
   return addDays(getPeriod('weekend', now).start, 7);
 }
 
-export type TournamentEntry = { uid: string; nickname: string; countryCode: string | null; score: number; rounds: number };
+export type TournamentEntry = { uid: string; nickname: string; countryCode: string | null; score: number; rounds: number; /** Weekend: points of the valid rounds, best first. */ top: number[]; /** Week: valid rounds of each day (YYYY-MM-DD), best first. */ days: Record<string, number[]> };
 
 function readEntry(id: string, data: DocumentData): TournamentEntry {
   return {
@@ -54,7 +57,25 @@ function readEntry(id: string, data: DocumentData): TournamentEntry {
     countryCode: typeof data.countryCode === 'string' ? data.countryCode : null,
     score: typeof data.score === 'number' ? data.score : 0,
     rounds: typeof data.rounds === 'number' ? data.rounds : 0,
+    top: numberList(data.top),
+    days: Object.fromEntries(Object.entries((data.days ?? {}) as Record<string, unknown>).map(([day, list]) => [day, numberList(list)])),
   };
+}
+
+function numberList(value: unknown): number[] {
+  return Array.isArray(value) ? value.filter((n): n is number => typeof n === 'number') : [];
+}
+
+export type ValidRounds = { valid: number; max: number; toBeat: number };
+
+/** How many of my rounds count right now and which score a new round has to beat to enter (0 = any score enters). */
+export function validRounds(kind: TournamentKind, entry: TournamentEntry | null, day: string): ValidRounds {
+  if (kind === 'weekend') {
+    const list = entry?.top ?? [];
+    return { valid: Math.min(list.length, WEEKEND_BEST_ROUNDS), max: WEEKEND_BEST_ROUNDS, toBeat: list.length >= WEEKEND_BEST_ROUNDS ? list[WEEKEND_BEST_ROUNDS - 1] : 0 };
+  }
+  const list = entry?.days[day] ?? [];
+  return { valid: Math.min(list.length, BEST_ROUNDS_PER_DAY), max: BEST_ROUNDS_PER_DAY, toBeat: list.length >= BEST_ROUNDS_PER_DAY ? list[BEST_ROUNDS_PER_DAY - 1] : 0 };
 }
 
 const entriesOf = (periodId: string) => collection(db, 'tournaments', periodId, 'entries');
@@ -103,7 +124,10 @@ export async function readTournamentSlots(transaction: Transaction, uid: string,
 export function scoreRound(kind: TournamentKind, data: DocumentData | null, points: number, day: string) {
   const rounds = (typeof data?.rounds === 'number' ? data.rounds : 0) + 1;
   if (kind === 'weekend') {
-    return { score: (typeof data?.score === 'number' ? data.score : 0) + points, rounds };
+    // Entries written before the cap existed have no `top`: their score counts as one block.
+    const previous = Array.isArray(data?.top) ? (data!.top as unknown[]).filter((n): n is number => typeof n === 'number') : (typeof data?.score === 'number' && data.score > 0 ? [data.score] : []);
+    const top = [...previous, points].sort((a, b) => b - a).slice(0, WEEKEND_BEST_ROUNDS);
+    return { score: top.reduce((sum, n) => sum + n, 0), rounds, top };
   }
   const days: Record<string, number[]> = {};
   Object.entries((data?.days ?? {}) as Record<string, unknown>).forEach(([d, list]) => {
@@ -114,9 +138,38 @@ export function scoreRound(kind: TournamentKind, data: DocumentData | null, poin
   return { score, rounds, days };
 }
 
-export function writeTournamentSlots(transaction: Transaction, slots: RoundTournamentState, player: { uid: string; nickname: string; countryCode: string | null }, points: number, serverTimestamp: () => unknown, now: Date = new Date()) {
+
+/** What a just-finished round did to my tournament entry (shown on the result screen). */
+export type TournamentFeedback = { kind: TournamentKind; points: number; entered: boolean; valid: number; max: number; toBeat: number };
+
+export function roundFeedback(kind: TournamentKind, data: DocumentData | null, points: number, day: string): TournamentFeedback {
+  const before = validRounds(kind, data ? readEntry('', data) : null, day);
+  const next = scoreRound(kind, data, points, day);
+  const afterEntry = readEntry('', { top: 'top' in next ? next.top : [], days: 'days' in next ? next.days : {} });
+  const after = validRounds(kind, afterEntry, day);
+  const entered = points > 0 && (before.valid < before.max || points > before.toBeat);
+  return { kind, points, entered, valid: after.valid, max: after.max, toBeat: after.toBeat };
+}
+
+let lastFeedback: TournamentFeedback[] = [];
+const feedbackListeners = new Set<() => void>();
+export function setTournamentFeedback(list: TournamentFeedback[]) { lastFeedback = list; feedbackListeners.forEach((fn) => fn()); }
+export const clearTournamentFeedback = () => setTournamentFeedback([]);
+/** Live value of the last round's tournament feedback (empty for guests or when no tournament is open). */
+export function useTournamentFeedback(): TournamentFeedback[] {
+  const [value, setValue] = useState(lastFeedback);
+  useEffect(() => {
+    const listener = () => setValue(lastFeedback);
+    feedbackListeners.add(listener);
+    listener();
+    return () => { feedbackListeners.delete(listener); };
+  }, []);
+  return value;
+}
+
+export function writeTournamentSlots(transaction: Transaction, slots: RoundTournamentState, player: { uid: string; nickname: string; countryCode: string | null }, points: number, serverTimestamp: () => unknown, now: Date = new Date()): TournamentFeedback[] {
   const day = todayKey(now);
-  slots.forEach((slot) => {
+  return slots.map((slot) => {
     transaction.set(slot.ref, {
       uid: player.uid,
       nickname: player.nickname,
@@ -124,5 +177,6 @@ export function writeTournamentSlots(transaction: Transaction, slots: RoundTourn
       ...scoreRound(slot.kind, slot.data, points, day),
       updatedAt: serverTimestamp(),
     });
+    return roundFeedback(slot.kind, slot.data, points, day);
   });
 }

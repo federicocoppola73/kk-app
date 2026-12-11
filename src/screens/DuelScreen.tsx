@@ -1,3 +1,6 @@
+import { registerForDuelNotifications } from '../services/pushNotifications';
+import { findPlayerIdItem, findRoundItem, refreshAllFootballData } from '../services/footballData';
+import { decodeRound } from '../utils/duelRound';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Share, TextInput, View } from 'react-native';
 import { kk, fonts, useS } from '../theme/kk';
@@ -31,6 +34,7 @@ const MODES: { mode: QuizMode; name: string; icon: string }[] = [
   { mode: 'stadium', name: 'Stadium ID', icon: '🏟️' },
   { mode: 'career', name: 'Career Path', icon: '🛣️' },
   { mode: 'coach', name: 'Coach Path', icon: '📋' },
+  { mode: 'competition', name: 'Cup ID', icon: '🌍' },
 ];
 
 const COPY = {
@@ -44,8 +48,8 @@ const COPY = {
     shareText: (code: string) => `Ti sfido a Kit & Kick! Apri l’app, vai su Sfide → Duelli → Entra con codice e scrivi: ${code}. Hai 24 ore.`,
     pickMode: 'MODALITÀ', pickStake: 'POSTA IN XP', pickOpp: 'AVVERSARIO', oppNick: 'Cerca per nickname', oppRandom: 'A caso', oppCode: 'Con codice', nickHint: 'Scrivi almeno 2 lettere…', noHits: 'Nessun giocatore trovato.', chosen: 'Sfidi', start: 'GIOCA IL TUO ROUND', startNote: 'Giochi tu per primo: l’avversario risponderà alle stesse domande.',
     pickOppFirst: 'Scegli un avversario.', pairLimit: `Hai già fatto ${DUELS_PER_PAIR_PER_DAY} duelli oggi con questa persona.`, codeLabel: 'CODICE DELLA SFIDA', find: 'CERCA', randomBtn: 'ACCETTA UNA SFIDA A CASO', accept: 'ACCETTA E GIOCA', notFound: 'Sfida non trovata. Controlla il codice.', randomNone: 'Nessuna sfida casuale disponibile ora. Riprova più tardi.',
-    eFinished: 'Questo duello è già concluso.', eExpired: 'Questo duello è scaduto.', eOwn: 'Non puoi accettare una sfida lanciata da te.', eNotYours: 'Questa sfida è riservata a un altro giocatore.', eStarted: 'Avevi già aperto questo duello senza finirlo: conta come sconfitta.', eGeneric: 'Operazione non riuscita. Riprova.', back: 'INDIETRO',
-    confirmTitle: 'Pronto a giocare?', confirmText: 'Una volta iniziato non puoi uscire: se lasci il round a metà perdi il duello.', cancel: 'Annulla', go: 'Gioca', sent: 'Risultato del duello inviato.', loadError: 'Impossibile caricare i duelli.',
+    eData: 'Per questo duello servono i dati più recenti dei giocatori: collegati a internet e riprova tra poco.', eFinished: 'Questo duello è già concluso.', eExpired: 'Questo duello è scaduto.', eOwn: 'Non puoi accettare una sfida lanciata da te.', eNotYours: 'Questa sfida è riservata a un altro giocatore.', eStarted: 'Avevi già aperto questo duello senza finirlo: conta come sconfitta.', eGeneric: 'Operazione non riuscita. Riprova.', back: 'INDIETRO',
+    confirmTitle: 'Pronto a giocare?', confirmText: 'Una volta iniziato non puoi uscire: se lasci il round a metà o non lo finisci entro 30 minuti perdi il duello.', cancel: 'Annulla', go: 'Gioca', sent: 'Risultato del duello inviato.', loadError: 'Impossibile caricare i duelli.',
   },
   en: {
     title: 'DUELS', guestTitle: 'Sign up to challenge', guestText: 'Guest accounts cannot play duels. Link an email or a Google account to your profile.', guestButton: 'GO TO PROFILE',
@@ -57,8 +61,8 @@ const COPY = {
     shareText: (code: string) => `I challenge you on Kit & Kick! Open the app, go to Challenges → Duels → Join with code and enter: ${code}. You have 24 hours.`,
     pickMode: 'MODE', pickStake: 'XP STAKE', pickOpp: 'OPPONENT', oppNick: 'Search by nickname', oppRandom: 'Random', oppCode: 'With code', nickHint: 'Type at least 2 letters…', noHits: 'No player found.', chosen: 'Challenging', start: 'PLAY YOUR ROUND', startNote: 'You play first: your opponent will answer the same questions.',
     pickOppFirst: 'Choose an opponent.', pairLimit: `You already played ${DUELS_PER_PAIR_PER_DAY} duels today with this person.`, codeLabel: 'CHALLENGE CODE', find: 'FIND', randomBtn: 'ACCEPT A RANDOM CHALLENGE', accept: 'ACCEPT AND PLAY', notFound: 'Challenge not found. Check the code.', randomNone: 'No random challenge available now. Try again later.',
-    eFinished: 'This duel is already finished.', eExpired: 'This duel has expired.', eOwn: 'You cannot accept your own challenge.', eNotYours: 'This challenge is reserved for another player.', eStarted: 'You had already opened this duel without finishing it: it counts as a loss.', eGeneric: 'Something went wrong. Try again.', back: 'BACK',
-    confirmTitle: 'Ready to play?', confirmText: 'Once started you cannot leave: quitting midway loses the duel.', cancel: 'Cancel', go: 'Play', sent: 'Duel result sent.', loadError: 'Unable to load duels.',
+    eData: 'This duel needs the latest player data: connect to the internet and try again shortly.', eFinished: 'This duel is already finished.', eExpired: 'This duel has expired.', eOwn: 'You cannot accept your own challenge.', eNotYours: 'This challenge is reserved for another player.', eStarted: 'You had already opened this duel without finishing it: it counts as a loss.', eGeneric: 'Something went wrong. Try again.', back: 'BACK',
+    confirmTitle: 'Ready to play?', confirmText: 'Once started you cannot leave: if you quit midway or do not finish within 30 minutes you lose the duel.', cancel: 'Cancel', go: 'Play', sent: 'Duel result sent.', loadError: 'Unable to load duels.',
   },
   es: {
     title: 'DUELOS', guestTitle: 'Regístrate para retar', guestText: 'Las cuentas de invitado no pueden jugar duelos. Vincula un correo o una cuenta de Google a tu perfil.', guestButton: 'IR AL PERFIL',
@@ -70,8 +74,8 @@ const COPY = {
     shareText: (code: string) => `¡Te reto en Kit & Kick! Abre la app, ve a Retos → Duelos → Entrar con código y escribe: ${code}. Tienes 24 horas.`,
     pickMode: 'MODO', pickStake: 'APUESTA EN XP', pickOpp: 'RIVAL', oppNick: 'Buscar por apodo', oppRandom: 'Al azar', oppCode: 'Con código', nickHint: 'Escribe al menos 2 letras…', noHits: 'No se encontró ningún jugador.', chosen: 'Retas a', start: 'JUEGA TU RONDA', startNote: 'Juegas tú primero: tu rival responderá las mismas preguntas.',
     pickOppFirst: 'Elige un rival.', pairLimit: `Ya has jugado ${DUELS_PER_PAIR_PER_DAY} duelos hoy con esta persona.`, codeLabel: 'CÓDIGO DEL RETO', find: 'BUSCAR', randomBtn: 'ACEPTAR UN RETO AL AZAR', accept: 'ACEPTAR Y JUGAR', notFound: 'Reto no encontrado. Revisa el código.', randomNone: 'No hay retos al azar ahora. Inténtalo más tarde.',
-    eFinished: 'Este duelo ya ha terminado.', eExpired: 'Este duelo ha caducado.', eOwn: 'No puedes aceptar tu propio reto.', eNotYours: 'Este reto está reservado a otro jugador.', eStarted: 'Ya habías abierto este duelo sin terminarlo: cuenta como derrota.', eGeneric: 'No se pudo completar. Inténtalo de nuevo.', back: 'VOLVER',
-    confirmTitle: '¿Listo para jugar?', confirmText: 'Una vez iniciado no puedes salir: si abandonas a medias, pierdes el duelo.', cancel: 'Cancelar', go: 'Jugar', sent: 'Resultado del duelo enviado.', loadError: 'No se pudieron cargar los duelos.',
+    eData: 'Este duelo necesita los datos más recientes de los jugadores: conéctate a internet e inténtalo de nuevo en un momento.', eFinished: 'Este duelo ya ha terminado.', eExpired: 'Este duelo ha caducado.', eOwn: 'No puedes aceptar tu propio reto.', eNotYours: 'Este reto está reservado a otro jugador.', eStarted: 'Ya habías abierto este duelo sin terminarlo: cuenta como derrota.', eGeneric: 'No se pudo completar. Inténtalo de nuevo.', back: 'VOLVER',
+    confirmTitle: '¿Listo para jugar?', confirmText: 'Una vez iniciado no puedes salir: si lo abandonas a medias o no lo terminas en 30 minutos pierdes el duelo.', cancel: 'Cancelar', go: 'Jugar', sent: 'Resultado del duelo enviado.', loadError: 'No se pudieron cargar los duelos.',
   },
   fr: {
     title: 'DUELS', guestTitle: 'Inscris-toi pour défier', guestText: 'Les comptes invités ne peuvent pas jouer les duels. Associe un e-mail ou un compte Google à ton profil.', guestButton: 'VOIR LE PROFIL',
@@ -83,8 +87,8 @@ const COPY = {
     shareText: (code: string) => `Je te défie sur Kit & Kick ! Ouvre l’app, va dans Défis → Duels → Entrer avec un code et saisis : ${code}. Tu as 24 heures.`,
     pickMode: 'MODE', pickStake: 'MISE EN XP', pickOpp: 'ADVERSAIRE', oppNick: 'Chercher par pseudo', oppRandom: 'Au hasard', oppCode: 'Avec un code', nickHint: 'Écris au moins 2 lettres…', noHits: 'Aucun joueur trouvé.', chosen: 'Tu défies', start: 'JOUE TA MANCHE', startNote: 'Tu joues en premier : ton adversaire répondra aux mêmes questions.',
     pickOppFirst: 'Choisis un adversaire.', pairLimit: `Tu as déjà joué ${DUELS_PER_PAIR_PER_DAY} duels aujourd’hui avec cette personne.`, codeLabel: 'CODE DU DÉFI', find: 'CHERCHER', randomBtn: 'ACCEPTER UN DÉFI AU HASARD', accept: 'ACCEPTER ET JOUER', notFound: 'Défi introuvable. Vérifie le code.', randomNone: 'Aucun défi aléatoire disponible. Réessaie plus tard.',
-    eFinished: 'Ce duel est déjà terminé.', eExpired: 'Ce duel a expiré.', eOwn: 'Tu ne peux pas accepter ton propre défi.', eNotYours: 'Ce défi est réservé à un autre joueur.', eStarted: 'Tu avais déjà ouvert ce duel sans le finir : c’est une défaite.', eGeneric: 'Échec de l’opération. Réessaie.', back: 'RETOUR',
-    confirmTitle: 'Prêt à jouer ?', confirmText: 'Une fois commencé, tu ne peux plus quitter : abandonner en cours de route fait perdre le duel.', cancel: 'Annuler', go: 'Jouer', sent: 'Résultat du duel envoyé.', loadError: 'Impossible de charger les duels.',
+    eData: 'Ce duel nécessite les données de joueurs les plus récentes : connecte-toi à internet et réessaie dans un instant.', eFinished: 'Ce duel est déjà terminé.', eExpired: 'Ce duel a expiré.', eOwn: 'Tu ne peux pas accepter ton propre défi.', eNotYours: 'Ce défi est réservé à un autre joueur.', eStarted: 'Tu avais déjà ouvert ce duel sans le finir : c’est une défaite.', eGeneric: 'Échec de l’opération. Réessaie.', back: 'RETOUR',
+    confirmTitle: 'Prêt à jouer ?', confirmText: 'Une fois commencé, tu ne peux plus quitter : si tu abandonnes en cours de route ou ne termines pas en 30 minutes, tu perds le duel.', cancel: 'Annuler', go: 'Jouer', sent: 'Résultat du duel envoyé.', loadError: 'Impossible de charger les duels.',
   },
   de: {
     title: 'DUELLE', guestTitle: 'Registriere dich zum Herausfordern', guestText: 'Gastkonten können keine Duelle spielen. Verknüpfe eine E-Mail oder ein Google-Konto mit deinem Profil.', guestButton: 'ZUM PROFIL',
@@ -96,8 +100,8 @@ const COPY = {
     shareText: (code: string) => `Ich fordere dich bei Kit & Kick heraus! Öffne die App, gehe zu Challenges → Duelle → Mit Code beitreten und gib ein: ${code}. Du hast 24 Stunden.`,
     pickMode: 'MODUS', pickStake: 'XP-EINSATZ', pickOpp: 'GEGNER', oppNick: 'Nach Spitzname suchen', oppRandom: 'Zufällig', oppCode: 'Mit Code', nickHint: 'Mindestens 2 Buchstaben eingeben…', noHits: 'Kein Spieler gefunden.', chosen: 'Du forderst heraus', start: 'DEINE RUNDE SPIELEN', startNote: 'Du spielst zuerst: Dein Gegner beantwortet dieselben Fragen.',
     pickOppFirst: 'Wähle einen Gegner.', pairLimit: `Du hast heute schon ${DUELS_PER_PAIR_PER_DAY} Duelle mit dieser Person gespielt.`, codeLabel: 'CODE DER HERAUSFORDERUNG', find: 'SUCHEN', randomBtn: 'ZUFÄLLIGE HERAUSFORDERUNG ANNEHMEN', accept: 'ANNEHMEN UND SPIELEN', notFound: 'Herausforderung nicht gefunden. Prüfe den Code.', randomNone: 'Gerade keine zufällige Herausforderung verfügbar. Versuche es später.',
-    eFinished: 'Dieses Duell ist bereits beendet.', eExpired: 'Dieses Duell ist abgelaufen.', eOwn: 'Du kannst deine eigene Herausforderung nicht annehmen.', eNotYours: 'Diese Herausforderung ist für einen anderen Spieler reserviert.', eStarted: 'Du hattest dieses Duell schon geöffnet, ohne es zu beenden: Es zählt als Niederlage.', eGeneric: 'Vorgang fehlgeschlagen. Versuche es erneut.', back: 'ZURÜCK',
-    confirmTitle: 'Bereit zu spielen?', confirmText: 'Einmal gestartet, kannst du nicht mehr aussteigen: Wer mittendrin aufhört, verliert das Duell.', cancel: 'Abbrechen', go: 'Spielen', sent: 'Duellergebnis gesendet.', loadError: 'Duelle konnten nicht geladen werden.',
+    eData: 'Für dieses Duell werden die neuesten Spielerdaten benötigt: Verbinde dich mit dem Internet und versuche es gleich noch einmal.', eFinished: 'Dieses Duell ist bereits beendet.', eExpired: 'Dieses Duell ist abgelaufen.', eOwn: 'Du kannst deine eigene Herausforderung nicht annehmen.', eNotYours: 'Diese Herausforderung ist für einen anderen Spieler reserviert.', eStarted: 'Du hattest dieses Duell schon geöffnet, ohne es zu beenden: Es zählt als Niederlage.', eGeneric: 'Vorgang fehlgeschlagen. Versuche es erneut.', back: 'ZURÜCK',
+    confirmTitle: 'Bereit zu spielen?', confirmText: 'Einmal gestartet kannst du nicht aussteigen: Wer mittendrin aufgibt oder nicht innerhalb von 30 Minuten fertig wird, verliert das Duell.', cancel: 'Abbrechen', go: 'Spielen', sent: 'Duellergebnis gesendet.', loadError: 'Duelle konnten nicht geladen werden.',
   },
 } as const;
 
@@ -130,6 +134,8 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
   const [preview, setPreview] = useState<Duel | null>(null);
 
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id); }, []);
+  // Chi apre i duelli puo' ricevere sfide: chiede il permesso delle notifiche (una volta; se e' gia' stato dato, registra solo il telefono).
+  useEffect(() => { void registerForDuelNotifications(uid, locale, true); }, [uid, locale]);
 
   useEffect(() => {
     setLoadError(false);
@@ -160,7 +166,7 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
   }, [list, uid, now]);
 
   const errorText = (error: StartDuelError): string => ({
-    'not-found': c.notFound, finished: c.eFinished, expired: c.eExpired, own: c.eOwn, 'not-yours': c.eNotYours, 'pair-limit': c.pairLimit, 'already-started': c.eStarted,
+    'not-found': c.notFound, finished: c.eFinished, expired: c.eExpired, own: c.eOwn, 'not-yours': c.eNotYours, 'pair-limit': c.pairLimit, 'already-started': c.eStarted, 'data-missing': c.eData,
   })[error];
 
   const remaining = (ms: number) => {
@@ -172,13 +178,22 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
     setBusy(true); setMessage('');
     try {
       const me = await getMyIdentity(uid, '');
-      const res = await startDuelAsOpponent(code, me, list);
+      // Con i giocatori scaricati il round contiene i codici esatti: servono i dati in memoria (e, se mancano, quelli piu' recenti).
+      await refreshAllFootballData().catch(() => undefined);
+      // Player ID usa i giocatori con i dati biografici (bio.json): servono anche quelli, non solo la carriera.
+      const canPlay = (duel: Duel) => !duel.round || (duel.mode === 'player' ? decodeRound(duel.round, findPlayerIdItem) : decodeRound(duel.round, findRoundItem)) !== null;
+      let res = await startDuelAsOpponent(code, me, list, canPlay);
+      if ('error' in res && res.error === 'data-missing') {
+        await refreshAllFootballData().catch(() => undefined);
+        res = await startDuelAsOpponent(code, me, list, canPlay);
+      }
       if ('error' in res) {
         if (res.error === 'already-started') await finishDuelAsOpponent(code, uid, { correct: 0, points: 0, forfeit: true }).catch(() => undefined);
         setMessage(errorText(res.error));
         return;
       }
-      onPlay({ role: 'respond', id: res.duel.id, seed: res.duel.seed, mode: res.duel.mode });
+      await registerForDuelNotifications(uid, locale, true);   // chiede il permesso la prima volta: serve per il risultato
+      onPlay({ role: 'respond', id: res.duel.id, seed: res.duel.seed, mode: res.duel.mode, round: res.duel.round });
     } catch (error) {
       console.warn('Unable to start the duel:', error);
       setMessage(c.eGeneric);
@@ -206,7 +221,8 @@ export default function DuelScreen({ locale, uid, registered, onBack, onTabPress
     } else {
       opponent = { type: oppType };
     }
-    onPlay({ role: 'create', id: newDuelCode(), seed: newDuelSeed(), mode, stake, opponent });
+    // La prima volta chiede il permesso delle notifiche: cosi' l'avversario puo' avvisarti quando risponde.
+    void registerForDuelNotifications(uid, locale, true).finally(() => onPlay({ role: 'create', id: newDuelCode(), seed: newDuelSeed(), mode, stake, opponent }));
   };
 
   const findByCode = async () => {

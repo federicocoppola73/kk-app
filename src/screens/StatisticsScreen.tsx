@@ -15,6 +15,7 @@ const MODES = [
   { id:'career', labels:{it:'CARRIERA',en:'CAREER PATH',es:'TRAYECTORIA',fr:'PARCOURS',de:'KARRIEREWEG'} },
   { id:'stadium', labels:{it:'STADIO',en:'STADIUM',es:'ESTADIO',fr:'STADE',de:'STADION'} },
   { id:'coach', labels:{it:'ALLENATORE',en:'COACH PATH',es:'ENTRENADOR',fr:'ENTRAÎNEUR',de:'TRAINER'} },
+  { id:'competition', labels:{it:'COMPETIZIONI',en:'COMPETITIONS',es:'COMPETICIONES',fr:'COMPÉTITIONS',de:'WETTBEWERBE'} },
 ] as const;
 
 const EMPTY_STATS = (): ModeStats => ({ matches: 0, correctAnswers: 0, totalQuestions: 0 });

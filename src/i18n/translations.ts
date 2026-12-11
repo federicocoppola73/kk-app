@@ -36,7 +36,7 @@ const english = {
   playerClueBirthplace: 'BIRTHPLACE',
   playerClueRole: 'PLAYING ROLE',
   playerClueEra: 'PLAYING ERA',
-  playerClueFact: 'RECORD / CAREER FACT',
+  playerClueFact: 'RECORD / CAREER FACT', playerClueCareer: 'CAREER & AWARDS',
   revealNextClue: 'REVEAL NEXT CLUE',
   allCluesRevealed: 'ALL CLUES REVEALED',
   clubIdRound: 'CLUB ID • 10 QUESTIONS',
@@ -55,6 +55,7 @@ const english = {
   stadiumDemoNotice: 'Practice build: stadium facts and illustrations are for internal testing. Points and XP are temporary and are not saved.',
   clubQuestionPrompt: 'Which club matches these clues?',
   clueCity: 'CITY',
+  clueLeague: 'LEAGUE',
   clueFounded: 'YEAR FOUNDED',
   clueColors: 'CLUB COLOURS',
   clueStadium: 'STADIUM',
@@ -92,6 +93,7 @@ const english = {
   languageDescription: 'Choose the app language. Automatic follows your device language.',
   audioSection: 'AUDIO',
   audioComingSoon: 'Background music and sound effects will be available in a future update.',
+  dataSourceSection: 'DATA SOURCES', dataSourceText: 'Football data (players, coaches, clubs, stadiums and national-team tournaments) comes from Wikidata (CC0 licence, wikidata.org) and from facts read from Wikipedia articles (text under the CC BY-SA 4.0 licence). Kit & Kick is not affiliated with the clubs, leagues or people mentioned.',
   reportSection: 'REPORT A PROBLEM', reportSectionDescription: 'Found a bug or something that does not work as expected? Let us know.', reportOpen: 'SEND A REPORT', reportTitle: 'REPORT A PROBLEM', reportDescription: 'Describe what happened. Your report helps us improve Kit & Kick.', reportCategory: 'CATEGORY', reportDetails: 'DESCRIPTION', reportDetailsPlaceholder: 'Tell us what happened and how to reproduce it...', reportEmail: 'EMAIL (OPTIONAL)', reportEmailPlaceholder: 'you@example.com', reportPrivacyNote: 'Your email is optional and will only be used if we need to follow up.', reportSend: 'SEND REPORT', reportCancel: 'CANCEL', reportClose: 'CLOSE', reportSent: 'Thank you. Your report has been sent.', reportSentTitle: 'Report sent', reportQueued: 'Report saved. It will be sent automatically when the connection is available.', reportLimit: 'You have reached the daily report limit. Please try again tomorrow.', reportNotConfigured: 'The report service is not configured. Please try again later.', reportCat_crash: 'App crash', reportCat_quiz: 'Quiz issue', reportCat_dati: 'Incorrect data', reportCat_punti: 'Points / XP', reportCat_grafica: 'Display / graphics', reportCat_suggerimento: 'Suggestion', reportCat_altro: 'Other',
 };
 
@@ -133,7 +135,7 @@ const italian: Translation = {
   playerClueBirthplace: 'LUOGO DI NASCITA',
   playerClueRole: 'RUOLO',
   playerClueEra: 'PERIODO DI ATTIVITÀ',
-  playerClueFact: 'RECORD / CURIOSITÀ',
+  playerClueFact: 'RECORD / CURIOSITÀ', playerClueCareer: 'CARRIERA E PREMI',
   revealNextClue: 'RIVELA IL PROSSIMO INDIZIO',
   allCluesRevealed: 'TUTTI GLI INDIZI RIVELATI',
   clubIdRound: 'INDOVINA IL CLUB • 10 DOMANDE',
@@ -152,6 +154,7 @@ const italian: Translation = {
   stadiumDemoNotice: 'Build di test: informazioni e illustrazioni degli stadi sono solo per prove interne. Punti e XP sono temporanei e non vengono salvati.',
   clubQuestionPrompt: 'Quale squadra corrisponde a questi indizi?',
   clueCity: 'CITTÀ',
+  clueLeague: 'CAMPIONATO',
   clueFounded: 'ANNO DI FONDAZIONE',
   clueColors: 'COLORI SOCIALI',
   clueStadium: 'STADIO',
@@ -189,6 +192,7 @@ const italian: Translation = {
   languageDescription: 'Scegli la lingua dell’app. Automatica segue la lingua del dispositivo.',
   audioSection: 'AUDIO',
   audioComingSoon: 'Musica di sottofondo ed effetti sonori saranno disponibili in un prossimo aggiornamento.',
+  dataSourceSection: 'FONTE DEI DATI', dataSourceText: 'I dati sul calcio (calciatori, allenatori, club, stadi e tornei per nazionali) provengono da Wikidata (licenza CC0, wikidata.org) e da informazioni lette dalle voci di Wikipedia (testi con licenza CC BY-SA 4.0). Kit & Kick non è affiliata ai club, ai campionati né alle persone citate.',
   reportSection: 'SEGNALA UN PROBLEMA', reportSectionDescription: 'Hai trovato un errore o qualcosa che non funziona? Segnalacelo.', reportOpen: 'INVIA UNA SEGNALAZIONE', reportTitle: 'SEGNALA UN PROBLEMA', reportDescription: 'Descrivi cosa è successo. La tua segnalazione ci aiuta a migliorare Kit & Kick.', reportCategory: 'CATEGORIA', reportDetails: 'DESCRIZIONE', reportDetailsPlaceholder: 'Spiega cosa è successo e, se possibile, come riprodurre il problema...', reportEmail: 'EMAIL (FACOLTATIVA)', reportEmailPlaceholder: 'nome@esempio.it', reportPrivacyNote: 'L’email è facoltativa e verrà usata solo se avremo bisogno di contattarti.', reportSend: 'INVIA SEGNALAZIONE', reportCancel: 'ANNULLA', reportClose: 'CHIUDI', reportSent: 'Grazie. La segnalazione è stata inviata.', reportSentTitle: 'Segnalazione inviata', reportQueued: 'Segnalazione salvata. Verrà inviata automaticamente quando la connessione sarà disponibile.', reportLimit: 'Hai raggiunto il limite giornaliero di segnalazioni. Riprova domani.', reportNotConfigured: 'Il servizio segnalazioni non è configurato. Riprova più tardi.', reportCat_crash: 'Blocco app', reportCat_quiz: 'Problema quiz', reportCat_dati: 'Dati errati', reportCat_punti: 'Punti / XP', reportCat_grafica: 'Grafica', reportCat_suggerimento: 'Suggerimento', reportCat_altro: 'Altro',
 };
 
@@ -209,7 +213,7 @@ const spanish: Translation = {
   backHome: 'VOLVER AL INICIO', demoLabel: 'RONDA DE PRÁCTICA',
   playerIdRound: 'IDENTIFICA AL JUGADOR • 10 PREGUNTAS', playerClueCounter: 'PISTA',
   playerClueNationality: 'NACIONALIDAD', playerClueBirthplace: 'LUGAR DE NACIMIENTO',
-  playerClueRole: 'POSICIÓN', playerClueEra: 'ÉPOCA', playerClueFact: 'RÉCORD / DATO DE CARRERA',
+  playerClueRole: 'POSICIÓN', playerClueEra: 'ÉPOCA', playerClueFact: 'RÉCORD / DATO DE CARRERA', playerClueCareer: 'CARRERA Y PREMIOS',
   revealNextClue: 'REVELAR SIGUIENTE PISTA', allCluesRevealed: 'TODAS LAS PISTAS REVELADAS',
   clubIdRound: 'IDENTIFICA EL CLUB • 10 PREGUNTAS', stadiumIdRound: 'IDENTIFICA EL ESTADIO • 10 PREGUNTAS',
   stadiumQuestionPrompt: '¿Qué estadio corresponde a estas pistas?', clueOpened: 'AÑO DE INAUGURACIÓN',
@@ -219,6 +223,7 @@ const spanish: Translation = {
   careerLoan: 'CESIÓN', careerDemoNotice: 'Versión de práctica: las trayectorias son contenido provisional para pruebas internas. Los puntos y XP son temporales y no se guardan.',
   stadiumDemoNotice: 'Versión de práctica: los datos e ilustraciones de los estadios son para pruebas internas. Los puntos y XP son temporales y no se guardan.',
   clubQuestionPrompt: '¿Qué club corresponde a estas pistas?', clueCity: 'CIUDAD',
+  clueLeague: 'LIGA',
   clueFounded: 'AÑO DE FUNDACIÓN', clueColors: 'COLORES DEL CLUB', clueStadium: 'ESTADIO',
   clueNickname: 'APODO', clueCounter: 'PISTA',
   clubDemoNotice: 'Versión de práctica: los datos de los clubes son solo para pruebas internas. Los puntos y XP son temporales y no se guardan.',
@@ -236,6 +241,7 @@ const spanish: Translation = {
   settingsTitle: 'AJUSTES', settingsBack: 'VOLVER', languageSection: 'IDIOMA',
   languageDescription: 'Elige el idioma de la aplicación. Automático utiliza el idioma de tu dispositivo.',
   audioSection: 'AUDIO', audioComingSoon: 'La música de fondo y los efectos de sonido estarán disponibles en una próxima actualización.',
+  dataSourceSection: 'FUENTE DE LOS DATOS', dataSourceText: 'Los datos de fútbol (jugadores, entrenadores, clubes, estadios y torneos de selecciones) proceden de Wikidata (licencia CC0, wikidata.org) y de información leída de artículos de Wikipedia (texto con licencia CC BY-SA 4.0). Kit & Kick no está afiliada a los clubes, las ligas ni las personas mencionadas.',
   reportSection: 'INFORMAR DE UN PROBLEMA', reportSectionDescription: '¿Has encontrado un error o algo que no funciona? Cuéntanoslo.', reportOpen: 'ENVIAR INFORME', reportTitle: 'INFORMAR DE UN PROBLEMA', reportDescription: 'Describe lo ocurrido. Tu informe nos ayuda a mejorar Kit & Kick.', reportCategory: 'CATEGORÍA', reportDetails: 'DESCRIPCIÓN', reportDetailsPlaceholder: 'Explica qué ha ocurrido y cómo reproducir el problema...', reportEmail: 'CORREO (OPCIONAL)', reportEmailPlaceholder: 'nombre@ejemplo.com', reportPrivacyNote: 'El correo es opcional y solo se utilizará si necesitamos contactarte.', reportSend: 'ENVIAR INFORME', reportCancel: 'CANCELAR', reportClose: 'CERRAR', reportSent: 'Gracias. Tu informe se ha enviado.', reportSentTitle: 'Informe enviado', reportQueued: 'Informe guardado. Se enviará automáticamente cuando haya conexión.', reportLimit: 'Has alcanzado el límite diario de informes. Inténtalo mañana.', reportNotConfigured: 'El servicio de informes no está configurado. Inténtalo más tarde.', reportCat_crash: 'Cierre inesperado', reportCat_quiz: 'Problema del quiz', reportCat_dati: 'Datos incorrectos', reportCat_punti: 'Puntos / XP', reportCat_grafica: 'Gráficos', reportCat_suggerimento: 'Sugerencia', reportCat_altro: 'Otro',
 };
 
@@ -256,7 +262,7 @@ const french: Translation = {
   backHome: 'RETOUR À L’ACCUEIL', demoLabel: 'MANCHE D’ESSAI',
   playerIdRound: 'IDENTIFIER LE JOUEUR • 10 QUESTIONS', playerClueCounter: 'INDICE',
   playerClueNationality: 'NATIONALITÉ', playerClueBirthplace: 'LIEU DE NAISSANCE',
-  playerClueRole: 'POSTE', playerClueEra: 'ÉPOQUE', playerClueFact: 'RECORD / FAIT DE CARRIÈRE',
+  playerClueRole: 'POSTE', playerClueEra: 'ÉPOQUE', playerClueFact: 'RECORD / FAIT DE CARRIÈRE', playerClueCareer: 'CARRIÈRE ET PALMARÈS',
   revealNextClue: 'RÉVÉLER L’INDICE SUIVANT', allCluesRevealed: 'TOUS LES INDICES RÉVÉLÉS',
   clubIdRound: 'IDENTIFIER LE CLUB • 10 QUESTIONS', stadiumIdRound: 'IDENTIFIER LE STADE • 10 QUESTIONS',
   stadiumQuestionPrompt: 'Quel stade correspond à ces indices ?', clueOpened: 'ANNÉE D’OUVERTURE',
@@ -266,6 +272,7 @@ const french: Translation = {
   careerLoan: 'PRÊT', careerDemoNotice: 'Version d’essai : les parcours sont des contenus provisoires réservés aux tests internes. Les points et XP sont temporaires et ne sont pas enregistrés.',
   stadiumDemoNotice: 'Version d’essai : les informations et illustrations des stades sont réservées aux tests internes. Les points et XP sont temporaires et ne sont pas enregistrés.',
   clubQuestionPrompt: 'Quel club correspond à ces indices ?', clueCity: 'VILLE',
+  clueLeague: 'CHAMPIONNAT',
   clueFounded: 'ANNÉE DE FONDATION', clueColors: 'COULEURS DU CLUB', clueStadium: 'STADE',
   clueNickname: 'SURNOM', clueCounter: 'INDICE',
   clubDemoNotice: 'Version d’essai : les informations sur les clubs sont réservées aux tests internes. Les points et XP sont temporaires et ne sont pas enregistrés.',
@@ -283,6 +290,7 @@ const french: Translation = {
   settingsTitle: 'PARAMÈTRES', settingsBack: 'RETOUR', languageSection: 'LANGUE',
   languageDescription: 'Choisissez la langue de l’application. Automatique suit la langue de votre appareil.',
   audioSection: 'AUDIO', audioComingSoon: 'La musique de fond et les effets sonores seront disponibles dans une prochaine mise à jour.',
+  dataSourceSection: 'SOURCE DES DONNÉES', dataSourceText: 'Les données de football (joueurs, entraîneurs, clubs, stades et tournois de sélections) proviennent de Wikidata (licence CC0, wikidata.org) et d’informations lues dans des articles de Wikipédia (textes sous licence CC BY-SA 4.0). Kit & Kick n’est affiliée ni aux clubs, ni aux ligues, ni aux personnes citées.',
   reportSection: 'SIGNALER UN PROBLÈME', reportSectionDescription: 'Vous avez trouvé un bug ou un dysfonctionnement ? Faites-le-nous savoir.', reportOpen: 'ENVOYER UN SIGNALEMENT', reportTitle: 'SIGNALER UN PROBLÈME', reportDescription: 'Décrivez ce qui s’est passé. Votre signalement nous aide à améliorer Kit & Kick.', reportCategory: 'CATÉGORIE', reportDetails: 'DESCRIPTION', reportDetailsPlaceholder: 'Décrivez le problème et comment le reproduire...', reportEmail: 'E-MAIL (FACULTATIF)', reportEmailPlaceholder: 'nom@exemple.fr', reportPrivacyNote: 'L’e-mail est facultatif et ne sera utilisé que si nous devons vous contacter.', reportSend: 'ENVOYER', reportCancel: 'ANNULER', reportClose: 'FERMER', reportSent: 'Merci. Votre signalement a été envoyé.', reportSentTitle: 'Signalement envoyé', reportQueued: 'Signalement enregistré. Il sera envoyé automatiquement dès que la connexion sera disponible.', reportLimit: 'Vous avez atteint la limite quotidienne. Réessayez demain.', reportNotConfigured: 'Le service de signalement n’est pas configuré. Réessayez plus tard.', reportCat_crash: 'Crash de l’application', reportCat_quiz: 'Problème de quiz', reportCat_dati: 'Données incorrectes', reportCat_punti: 'Points / XP', reportCat_grafica: 'Affichage', reportCat_suggerimento: 'Suggestion', reportCat_altro: 'Autre',
 };
 
@@ -303,7 +311,7 @@ const german: Translation = {
   backHome: 'ZURÜCK ZUM START', demoLabel: 'PROBERUNDE',
   playerIdRound: 'SPIELER ERKENNEN • 10 FRAGEN', playerClueCounter: 'HINWEIS',
   playerClueNationality: 'NATIONALITÄT', playerClueBirthplace: 'GEBURTSORT',
-  playerClueRole: 'POSITION', playerClueEra: 'AKTIVE ZEIT', playerClueFact: 'REKORD / KARRIEREFAKT',
+  playerClueRole: 'POSITION', playerClueEra: 'AKTIVE ZEIT', playerClueFact: 'REKORD / KARRIEREFAKT', playerClueCareer: 'KARRIERE & AUSZEICHNUNGEN',
   revealNextClue: 'NÄCHSTEN HINWEIS ZEIGEN', allCluesRevealed: 'ALLE HINWEISE ANGEZEIGT',
   clubIdRound: 'VEREIN ERKENNEN • 10 FRAGEN', stadiumIdRound: 'STADION ERKENNEN • 10 FRAGEN',
   stadiumQuestionPrompt: 'Welches Stadion passt zu diesen Hinweisen?', clueOpened: 'ERÖFFNUNGSJAHR',
@@ -313,6 +321,7 @@ const german: Translation = {
   careerLoan: 'LEIHE', careerDemoNotice: 'Testversion: Karrierewege sind vorläufige Inhalte für interne Tests. Punkte und XP sind temporär und werden nicht gespeichert.',
   stadiumDemoNotice: 'Testversion: Stadiondaten und Illustrationen dienen internen Tests. Punkte und XP sind temporär und werden nicht gespeichert.',
   clubQuestionPrompt: 'Welcher Verein passt zu diesen Hinweisen?', clueCity: 'STADT',
+  clueLeague: 'LIGA',
   clueFounded: 'GRÜNDUNGSJAHR', clueColors: 'VEREINSFARBEN', clueStadium: 'STADION',
   clueNickname: 'SPITZNAME', clueCounter: 'HINWEIS',
   clubDemoNotice: 'Testversion: Vereinsdaten dienen nur internen Tests. Punkte und XP sind temporär und werden nicht gespeichert.',
@@ -330,6 +339,7 @@ const german: Translation = {
   settingsTitle: 'EINSTELLUNGEN', settingsBack: 'ZURÜCK', languageSection: 'SPRACHE',
   languageDescription: 'Wähle die Sprache der App. Automatisch übernimmt die Sprache deines Geräts.',
   audioSection: 'AUDIO', audioComingSoon: 'Hintergrundmusik und Soundeffekte werden in einem zukünftigen Update verfügbar sein.',
+  dataSourceSection: 'DATENQUELLE', dataSourceText: 'Die Fußballdaten (Spieler, Trainer, Vereine, Stadien und Länderturniere) stammen aus Wikidata (Lizenz CC0, wikidata.org) und aus Informationen, die aus Wikipedia-Artikeln gelesen wurden (Texte unter der Lizenz CC BY-SA 4.0). Kit & Kick ist nicht mit den genannten Vereinen, Ligen oder Personen verbunden.',
   reportSection: 'PROBLEM MELDEN', reportSectionDescription: 'Einen Fehler oder ein Problem entdeckt? Lass es uns wissen.', reportOpen: 'MELDUNG SENDEN', reportTitle: 'PROBLEM MELDEN', reportDescription: 'Beschreibe, was passiert ist. Deine Meldung hilft uns, Kit & Kick zu verbessern.', reportCategory: 'KATEGORIE', reportDetails: 'BESCHREIBUNG', reportDetailsPlaceholder: 'Beschreibe das Problem und wie es reproduziert werden kann...', reportEmail: 'E-MAIL (OPTIONAL)', reportEmailPlaceholder: 'name@beispiel.de', reportPrivacyNote: 'Die E-Mail ist optional und wird nur verwendet, wenn wir dich kontaktieren müssen.', reportSend: 'MELDUNG SENDEN', reportCancel: 'ABBRECHEN', reportClose: 'SCHLIESSEN', reportSent: 'Danke. Deine Meldung wurde gesendet.', reportSentTitle: 'Meldung gesendet', reportQueued: 'Meldung gespeichert. Sie wird automatisch gesendet, sobald eine Verbindung verfügbar ist.', reportLimit: 'Du hast das tägliche Meldungslimit erreicht. Bitte versuche es morgen erneut.', reportNotConfigured: 'Der Meldedienst ist nicht konfiguriert. Bitte versuche es später erneut.', reportCat_crash: 'App-Absturz', reportCat_quiz: 'Quiz-Problem', reportCat_dati: 'Falsche Daten', reportCat_punti: 'Punkte / XP', reportCat_grafica: 'Darstellung', reportCat_suggerimento: 'Vorschlag', reportCat_altro: 'Sonstiges',
 };
 
