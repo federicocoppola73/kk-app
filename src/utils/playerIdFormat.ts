@@ -34,6 +34,8 @@ export type PlayerIdItem = {
   /** Pagine Wikipedia: misura quanto e' noto (serve a dosare la difficolta' dei giri). */
   links?: number;
   birthYear?: number; bio?: PlayerBio; activeFrom?: number; activeTo?: number | null; clubs?: number; countries?: number;
+  /** Club attuale (se gioca ancora) o ultimo club: ultimo aiuto nell'ultimo indizio. */
+  lastClub?: string; lastClubCurrent?: boolean;
 };
 
 /** Lingue minime della pagina Wikipedia per entrare nel quiz: tiene i giocatori che un appassionato puo' conoscere. */
@@ -64,6 +66,11 @@ export function toPlayerIdItem(player: FootballPlayer, bio: PlayerBio | undefine
   const clubs = new Set(senior.map((s) => s.clubId)).size;
   if (clubs < 1) return null;
   const countries = new Set(senior.map((s) => s.country).filter(Boolean)).size;
+  // Club attuale (periodo ancora aperto) oppure ultimo club in cui ha giocato; i prestiti contano solo se non c'e' altro.
+  const lastStint = (() => {
+    const pool = senior.filter((s) => !s.loan).length ? senior.filter((s) => !s.loan) : senior;
+    return [...pool].sort((a, b) => ((a.to ?? 9999) - (b.to ?? 9999)) || (a.from - b.from)).pop();
+  })();
   const domesticOnlyMin = DOMESTIC_ONLY_MIN_LINKS[player.nationality];
   if (domesticOnlyMin && player.links < domesticOnlyMin && !senior.some((s) => s.country && s.country !== player.nationality)) return null;
   const activeFrom = Math.max(Math.min(...senior.map((s) => s.from)), seniorFrom);
@@ -72,6 +79,7 @@ export function toPlayerIdItem(player: FootballPlayer, bio: PlayerBio | undefine
     id: `wd-${player.id}`, name: player.name, nationality: player.nationality, role: player.role,
     center: (activeFrom + (activeTo ?? currentYear)) / 2,
     links: player.links, birthYear: player.birthYear, bio, activeFrom, activeTo, clubs, countries,
+    lastClub: lastStint?.club, lastClubCurrent: lastStint ? lastStint.to == null : false,
   };
 }
 
@@ -104,11 +112,18 @@ const AWARD_NAMES: Record<string, Record<SupportedLocale, string>> = {
   gy: { en: 'Golden Boy', it: 'Golden Boy', es: 'Golden Boy', fr: 'Golden Boy', de: 'Golden Boy' },
 };
 const CLUBS_IN_COUNTRIES: Record<SupportedLocale, (clubs: number, countries: number) => string> = {
-  en: (c, n) => `${c} clubs in ${n} ${n === 1 ? 'country' : 'countries'}`,
+  en: (c, n) => `${c} ${c === 1 ? 'club' : 'clubs'} in ${n} ${n === 1 ? 'country' : 'countries'}`,
   it: (c, n) => `${c} club in ${n} ${n === 1 ? 'Paese' : 'Paesi'}`,
-  es: (c, n) => `${c} clubes en ${n} ${n === 1 ? 'país' : 'países'}`,
-  fr: (c, n) => `${c} clubs dans ${n} ${n === 1 ? 'pays' : 'pays'}`,
-  de: (c, n) => `${c} Vereine in ${n} ${n === 1 ? 'Land' : 'Ländern'}`,
+  es: (c, n) => `${c} ${c === 1 ? 'club' : 'clubes'} en ${n} ${n === 1 ? 'país' : 'países'}`,
+  fr: (c, n) => `${c} ${c === 1 ? 'club' : 'clubs'} dans ${n} pays`,
+  de: (c, n) => `${c} ${c === 1 ? 'Verein' : 'Vereine'} in ${n} ${n === 1 ? 'Land' : 'Ländern'}`,
+};
+const LAST_CLUB: Record<SupportedLocale, { current: string; last: string }> = {
+  en: { current: 'Current club', last: 'Last club' },
+  it: { current: 'Club attuale', last: 'Ultimo club' },
+  es: { current: 'Club actual', last: 'Último club' },
+  fr: { current: 'Club actuel', last: 'Dernier club' },
+  de: { current: 'Aktueller Verein', last: 'Letzter Verein' },
 };
 const MAX_AWARDS_SHOWN = 2;
 
@@ -152,6 +167,10 @@ export function playerIdClues(item: PlayerIdItem, locale: SupportedLocale, curre
     { key: 'birthplace', value: `${place}${country} · ${birthDateText(bio.birthDate, item.birthYear as number, locale)}` },
     { key: 'era', value: period },
     { key: 'role', value: physique },
-    { key: 'fact', value: [CLUBS_IN_COUNTRIES[locale](item.clubs ?? 0, Math.max(item.countries ?? 0, 1)), ...awards].join(' · ') },
+    { key: 'fact', value: [
+      CLUBS_IN_COUNTRIES[locale](item.clubs ?? 0, Math.max(item.countries ?? 0, 1)),
+      item.lastClub ? `${LAST_CLUB[locale][item.lastClubCurrent ? 'current' : 'last']}: ${item.lastClub}` : null,
+      ...awards,
+    ].filter(Boolean).join(' · ') },
   ];
 }

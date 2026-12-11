@@ -3,6 +3,7 @@
  * il piazzamento, gli allenatori e qualche curiosita'. La risposta del quiz e' una nazionale di una edizione.
  */
 import type { SupportedLocale } from '../i18n/locales';
+import { flagEmoji } from './footballFormat';
 
 /** Un'edizione come scritta nel file. */
 export type CompactEdition = {
@@ -95,11 +96,14 @@ export function teamName(squadre: CompetitionFile['squadre'], team: string, loca
   return (locale !== 'en' && names?.[locale]) || team;
 }
 
-/** La bandierina come emoji dal codice ISO a due lettere (vuota per le squadre storiche). */
+/**
+ * La bandierina come emoji: codice ISO a due lettere, oppure una delle quattro nazionali britanniche (GB-ENG...).
+ * Le squadre storiche senza codice (Germania Ovest, Unione Sovietica, Jugoslavia...) hanno una bandierina neutra.
+ */
 export function teamFlag(squadre: CompetitionFile['squadre'], team: string): string {
-  const code = squadre[team]?.c;
-  if (!code || code.length !== 2) return '';
-  return String.fromCodePoint(...[...code.toUpperCase()].map((ch) => 0x1f1a5 + ch.charCodeAt(0)));
+  const entry = squadre[team];
+  if (!entry) return '';
+  return flagEmoji(entry.c || null);
 }
 
 export function tournamentName(tornei: CompetitionFile['tornei'], code: string, locale: SupportedLocale): string {
