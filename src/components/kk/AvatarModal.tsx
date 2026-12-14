@@ -45,7 +45,7 @@ export default function AvatarModal({ locale, initial, current, completed, onSel
                 <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: active ? 4 : 3, borderColor: active ? kk.yellow : kk.cardBorder, backgroundColor: '#134C8E', alignItems: 'center', justifyContent: 'center', opacity: option.unlocked ? 1 : 0.4 }}>
                   {option.id === 'none'
                     ? <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(44), color: kk.white }}>{initial}</KText>
-                    : <Image source={AVATAR_IMAGES[option.id]} resizeMode="contain" style={{ width: size * 0.72, height: size * 0.72 }} />}
+                    : <Image source={AVATAR_IMAGES[option.id]} resizeMode="contain" style={{ width: size - 8, height: size - 8 }} />}
                 </View>
                 <KText numberOfLines={2} style={{ marginTop: s(6), textAlign: 'center', fontFamily: fonts.heavy, fontSize: s(13), color: active ? kk.yellow : kk.white }}>{option.label}</KText>
                 {!option.unlocked ? <KText numberOfLines={2} style={{ textAlign: 'center', fontFamily: fonts.semi, fontSize: s(12), color: '#8FB0D6' }}>{'🔒 ' + t.avatarLocked}</KText> : null}

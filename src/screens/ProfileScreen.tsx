@@ -313,7 +313,7 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
         <Pressable onPress={() => setAvatarOpen(true)} accessibilityRole="button" accessibilityLabel={collectionsCopy(locale).avatarTitle}>
           <View style={{ width: s(74), height: s(74), borderRadius: s(37), borderWidth: 3, borderColor: kk.yellow, backgroundColor: '#134C8E', alignItems: 'center', justifyContent: 'center' }}>
             {shownAvatar !== 'none'
-              ? <Image source={AVATAR_IMAGES[shownAvatar]} resizeMode="contain" style={{ width: s(58), height: s(58) }} />
+              ? <Image source={AVATAR_IMAGES[shownAvatar]} resizeMode="contain" style={{ width: s(68), height: s(68) }} />
               : <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(38), color: kk.white }}>{nickname.slice(0, 1).toUpperCase()}</KText>}
           </View>
           <View style={{ position: 'absolute', right: -s(2), bottom: -s(2), width: s(24), height: s(24), borderRadius: s(12), backgroundColor: kk.yellow, alignItems: 'center', justifyContent: 'center' }}>
