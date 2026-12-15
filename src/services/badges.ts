@@ -5,7 +5,7 @@ import { db } from './firebase';
 import { countMyDuelWins } from './duels';
 import { ownedCount } from './collections';
 import { ALBUMS } from '../data/collections';
-import { BADGES, BADGE_IDS, SHARE_URL, STREAK_DAYS, badgeById, levelForCount, maxLevel, type BadgeDef, type BadgeId, type BadgeUnlock } from '../data/badges';
+import { BADGES, BADGE_IDS, MODE_BADGES, SHARE_URL, STREAK_DAYS, badgeById, levelForCount, maxLevel, type BadgeDef, type BadgeId, type BadgeUnlock } from '../data/badges';
 import { badgeTierLabel, badgesCopy } from '../i18n/badgesCopy';
 import type { SupportedLocale } from '../i18n/locales';
 
@@ -29,6 +29,12 @@ export function subscribeBadges(uid: string, onValue: (badges: UnlockedBadges) =
 
 const resultsCollection = (uid: string) => collection(db, 'users', uid, 'results');
 
+/** Tornei chiusi nei primi tre posti: i premi li scrive la Cloud Function payTournamentPrizes in users/{uid}/bonuses/prize_<periodo>. */
+async function podiumCount(uid: string, periodPrefix: 'weekend_' | 'week_'): Promise<number> {
+  const prizes = await getDocs(query(collection(db, 'users', uid, 'bonuses'), where('kind', '==', 'tournament')));
+  return prizes.docs.filter((item) => String(item.data().periodId ?? '').startsWith(periodPrefix)).length;
+}
+
 /** Livello (0 = non ancora) che i progressi del giocatore meritano per il badge. Ogni controllo è una lettura leggera. */
 async function earnedLevel(uid: string, badge: BadgeDef): Promise<number> {
   switch (badge.id) {
@@ -43,10 +49,19 @@ async function earnedLevel(uid: string, badge: BadgeDef): Promise<number> {
       const perfect = await getCountFromServer(query(resultsCollection(uid), where('correctAnswers', '==', 10)));
       return levelForCount(badge, perfect.data().count);
     }
-    case 'mister': {
-      const coach = await getCountFromServer(query(resultsCollection(uid), where('mode', '==', 'coach')));
-      return levelForCount(badge, coach.data().count);
+    case 'scout':
+    case 'president':
+    case 'groundhopper':
+    case 'detective':
+    case 'mister':
+    case 'cupking': {
+      // Una modalità per badge: conta i round completati in quella modalità.
+      const rounds = await getCountFromServer(query(resultsCollection(uid), where('mode', '==', MODE_BADGES[badge.id])));
+      return levelForCount(badge, rounds.data().count);
     }
+    case 'weekendpodium':
+    case 'weekpodium':
+      return levelForCount(badge, await podiumCount(uid, badge.id === 'weekendpodium' ? 'weekend_' : 'week_'));
     case 'duelist':
       return levelForCount(badge, await countMyDuelWins(uid));
     case 'collector': {

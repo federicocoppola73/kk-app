@@ -394,7 +394,7 @@ service cloud.firestore {
       // Badge sbloccati: users/{uid}/badges/{badgeId} = { level, unlockedAt }. Un documento per badge.
       // I badge "kickoff" e "streak7" sono singoli (livello 1); gli altri hanno 3 livelli (bronzo, argento, oro) e il livello può solo salire.
       match /badges/{badgeId} {
-        function knownBadge() { return badgeId in ['kickoff', 'streak7', 'sharpshooter', 'duelist', 'collector', 'mister']; }
+        function knownBadge() { return badgeId in ['kickoff', 'streak7', 'sharpshooter', 'duelist', 'collector', 'mister', 'scout', 'president', 'groundhopper', 'detective', 'cupking', 'weekendpodium', 'weekpodium']; }
         function maxLevel() { return badgeId in ['kickoff', 'streak7'] ? 1 : 3; }
         function validBadge() {
           return request.resource.data.keys().hasOnly(['level', 'unlockedAt'])

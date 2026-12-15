@@ -33,7 +33,7 @@ export default function BadgeShareCard({ badgeId, level, locale, nickname }: Pro
 
       <Image source={badgeImage(badge, level)} resizeMode="contain" style={{ width: 220, height: 220, marginTop: 10 }} />
 
-      <KText style={{ marginTop: 6, textAlign: 'center', fontFamily: fonts.condHeavyItalic, fontSize: 50, lineHeight: 54, color: kk.white, textTransform: 'uppercase' }}>{text.name}</KText>
+      <KText style={{ marginTop: 6, textAlign: 'center', fontFamily: fonts.condHeavyItalic, fontSize: text.name.length > 14 ? 38 : 50, lineHeight: text.name.length > 14 ? 42 : 54, color: kk.white, textTransform: 'uppercase' }}>{text.name}</KText>
       {tier && tierLabel ? <KText style={{ marginTop: 2, textAlign: 'center', fontFamily: fonts.heavy, fontSize: 18, letterSpacing: 2, color: TIER_COLORS[tier], textTransform: 'uppercase' }}>{tierLabel}</KText> : null}
       <KText style={{ marginTop: 8, textAlign: 'center', fontFamily: fonts.semi, fontSize: 18, lineHeight: 23, color: kk.soft }}>{badgeDescription(locale, badgeId, level)}</KText>
       <KText style={{ marginTop: 6, textAlign: 'center', fontFamily: fonts.bold, fontSize: 18, color: kk.yellow }}>{t.challenge}</KText>

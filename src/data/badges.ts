@@ -3,7 +3,7 @@
  * - Badge SINGOLI (thresholds = null): si sbloccano una volta, immagine oro, nessuna scritta del livello.
  * - Badge A LIVELLI: bronzo, argento, oro; thresholds[i] è il traguardo del livello i + 1.
  */
-export const BADGE_IDS = ['kickoff', 'streak7', 'sharpshooter', 'duelist', 'collector', 'mister'] as const;
+export const BADGE_IDS = ['kickoff', 'streak7', 'sharpshooter', 'duelist', 'collector', 'mister', 'scout', 'president', 'groundhopper', 'detective', 'cupking', 'weekendpodium', 'weekpodium'] as const;
 export type BadgeId = (typeof BADGE_IDS)[number];
 export type BadgeTier = 'bronze' | 'silver' | 'gold';
 export const TIERS: BadgeTier[] = ['bronze', 'silver', 'gold'];
@@ -36,7 +36,38 @@ export const BADGES: BadgeDef[] = [
     id: 'mister', thresholds: [5, 20, 50],
     images: [require('../../assets/ui/badges/badge_mister_bronze.png'), require('../../assets/ui/badges/badge_mister_silver.png'), require('../../assets/ui/badges/badge_mister_gold.png')],
   },
+  {
+    id: 'scout', thresholds: [5, 20, 50],
+    images: [require('../../assets/ui/badges/badge_scout_bronze.png'), require('../../assets/ui/badges/badge_scout_silver.png'), require('../../assets/ui/badges/badge_scout_gold.png')],
+  },
+  {
+    id: 'president', thresholds: [5, 20, 50],
+    images: [require('../../assets/ui/badges/badge_president_bronze.png'), require('../../assets/ui/badges/badge_president_silver.png'), require('../../assets/ui/badges/badge_president_gold.png')],
+  },
+  {
+    id: 'groundhopper', thresholds: [5, 20, 50],
+    images: [require('../../assets/ui/badges/badge_groundhopper_bronze.png'), require('../../assets/ui/badges/badge_groundhopper_silver.png'), require('../../assets/ui/badges/badge_groundhopper_gold.png')],
+  },
+  {
+    id: 'detective', thresholds: [5, 20, 50],
+    images: [require('../../assets/ui/badges/badge_detective_bronze.png'), require('../../assets/ui/badges/badge_detective_silver.png'), require('../../assets/ui/badges/badge_detective_gold.png')],
+  },
+  {
+    id: 'cupking', thresholds: [5, 20, 50],
+    images: [require('../../assets/ui/badges/badge_cupking_bronze.png'), require('../../assets/ui/badges/badge_cupking_silver.png'), require('../../assets/ui/badges/badge_cupking_gold.png')],
+  },
+  {
+    id: 'weekendpodium', thresholds: [5, 10, 20],
+    images: [require('../../assets/ui/badges/badge_weekendpodium_bronze.png'), require('../../assets/ui/badges/badge_weekendpodium_silver.png'), require('../../assets/ui/badges/badge_weekendpodium_gold.png')],
+  },
+  {
+    id: 'weekpodium', thresholds: [5, 10, 20],
+    images: [require('../../assets/ui/badges/badge_weekpodium_bronze.png'), require('../../assets/ui/badges/badge_weekpodium_silver.png'), require('../../assets/ui/badges/badge_weekpodium_gold.png')],
+  },
 ];
+
+/** Badge delle sei modalità di quiz: id del badge -> modalità dei risultati (users/{uid}/results.mode). */
+export const MODE_BADGES: Partial<Record<BadgeId, string>> = { scout: 'player', president: 'club', groundhopper: 'stadium', detective: 'career', mister: 'coach', cupking: 'competition' };
 
 export const BADGE_LOCKED_IMAGE: number = require('../../assets/ui/badges/badge_locked.png');
 
