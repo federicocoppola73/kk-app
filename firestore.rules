@@ -391,6 +391,18 @@ service cloud.firestore {
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
 
+      // Badge sbloccati: users/{uid}/badges/{badgeId} = { unlockedAt }. Un documento per badge, scritto una volta sola.
+      match /badges/{badgeId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId
+          && badgeId in ['kickoff', 'streak7', 'sharpshooter', 'duelist', 'collector', 'mister']
+          && request.resource.data.keys().hasOnly(['unlockedAt'])
+          && request.resource.data.keys().hasAll(['unlockedAt'])
+          && request.resource.data.unlockedAt == request.time;
+        allow update: if false;
+        allow delete: if request.auth != null && request.auth.uid == userId;
+      }
+
       match /results/{resultId} {
         allow read: if request.auth != null && request.auth.uid == userId;
 

@@ -1,0 +1,109 @@
+import type { SupportedLocale } from './locales';
+import type { BadgeId, BadgeTier } from '../data/badges';
+
+type Copy = {
+  back: string;
+  title: string;
+  subtitle: string;
+  open: string;
+  share: string;
+  close: string;
+  unlockedTitle: string;
+  locked: string;
+  unlockedBy: string;
+  challenge: string;
+  invite: string;
+  shareMessage: string;
+  error: string;
+  tiers: Record<BadgeTier, string>;
+  badges: Record<BadgeId, { name: string; description: string }>;
+};
+
+const it: Copy = {
+  back: 'INDIETRO', title: 'I TUOI BADGE', subtitle: 'Sblocca, mostra, condividi.', open: 'I MIEI BADGE', share: 'CONDIVIDI', close: 'CONTINUA',
+  unlockedTitle: 'NUOVO BADGE!', locked: 'DA SBLOCCARE', unlockedBy: '{name} ha sbloccato', challenge: 'Riesci a fare meglio?',
+  invite: 'Sfida i tuoi amici su Kit & Kick. Scarica l’app e batti il mio punteggio.',
+  shareMessage: 'Ho sbloccato il badge {badge} su Kit & Kick! {link}',
+  error: 'Impossibile caricare i badge. Riprova più tardi.',
+  tiers: { bronze: 'Bronzo', silver: 'Argento', gold: 'Oro' },
+  badges: {
+    kickoff: { name: 'Fischio d’inizio', description: 'Completa il tuo primo quiz.' },
+    streak7: { name: 'Serie di 7', description: 'Gioca 7 giorni di fila.' },
+    sharpshooter: { name: 'Cecchino', description: '10 risposte corrette su 10 in un solo round.' },
+    duelist: { name: 'Duellante', description: 'Vinci 5 duelli head to head.' },
+    collector: { name: 'Collezionista', description: 'Completa un album di figurine.' },
+    mister: { name: 'Mister', description: 'Completa 5 round di Coach Path.' },
+  },
+};
+
+const en: Copy = {
+  back: 'BACK', title: 'YOUR BADGES', subtitle: 'Unlock, show off, share.', open: 'MY BADGES', share: 'SHARE', close: 'CONTINUE',
+  unlockedTitle: 'NEW BADGE!', locked: 'LOCKED', unlockedBy: '{name} unlocked', challenge: 'Can you beat that?',
+  invite: 'Challenge your friends on Kit & Kick. Download the app and beat my score.',
+  shareMessage: 'I unlocked the {badge} badge on Kit & Kick! {link}',
+  error: 'Unable to load your badges. Try again later.',
+  tiers: { bronze: 'Bronze', silver: 'Silver', gold: 'Gold' },
+  badges: {
+    kickoff: { name: 'Kick-off', description: 'Complete your first quiz.' },
+    streak7: { name: '7-Day Streak', description: 'Play 7 days in a row.' },
+    sharpshooter: { name: 'Sharpshooter', description: '10 correct answers out of 10 in a single round.' },
+    duelist: { name: 'Duelist', description: 'Win 5 head-to-head duels.' },
+    collector: { name: 'Collector', description: 'Complete a sticker album.' },
+    mister: { name: 'Head Coach', description: 'Complete 5 Coach Path rounds.' },
+  },
+};
+
+const es: Copy = {
+  back: 'VOLVER', title: 'TUS INSIGNIAS', subtitle: 'Desbloquea, presume, comparte.', open: 'MIS INSIGNIAS', share: 'COMPARTIR', close: 'CONTINUAR',
+  unlockedTitle: '¡NUEVA INSIGNIA!', locked: 'BLOQUEADA', unlockedBy: '{name} ha desbloqueado', challenge: '¿Puedes superarlo?',
+  invite: 'Reta a tus amigos en Kit & Kick. Descarga la app y supera mi puntuación.',
+  shareMessage: '¡He desbloqueado la insignia {badge} en Kit & Kick! {link}',
+  error: 'No se pudieron cargar las insignias. Inténtalo más tarde.',
+  tiers: { bronze: 'Bronce', silver: 'Plata', gold: 'Oro' },
+  badges: {
+    kickoff: { name: 'Pitido inicial', description: 'Completa tu primer quiz.' },
+    streak7: { name: 'Racha de 7', description: 'Juega 7 días seguidos.' },
+    sharpshooter: { name: 'Francotirador', description: '10 respuestas correctas de 10 en una sola ronda.' },
+    duelist: { name: 'Duelista', description: 'Gana 5 duelos cara a cara.' },
+    collector: { name: 'Coleccionista', description: 'Completa un álbum de cromos.' },
+    mister: { name: 'Entrenador', description: 'Completa 5 rondas de Coach Path.' },
+  },
+};
+
+const fr: Copy = {
+  back: 'RETOUR', title: 'TES BADGES', subtitle: 'Débloque, montre, partage.', open: 'MES BADGES', share: 'PARTAGER', close: 'CONTINUER',
+  unlockedTitle: 'NOUVEAU BADGE !', locked: 'VERROUILLÉ', unlockedBy: '{name} a débloqué', challenge: 'Fais-tu mieux ?',
+  invite: 'Défie tes amis sur Kit & Kick. Télécharge l’app et bats mon score.',
+  shareMessage: 'J’ai débloqué le badge {badge} sur Kit & Kick ! {link}',
+  error: 'Impossible de charger les badges. Réessaie plus tard.',
+  tiers: { bronze: 'Bronze', silver: 'Argent', gold: 'Or' },
+  badges: {
+    kickoff: { name: 'Coup d’envoi', description: 'Termine ton premier quiz.' },
+    streak7: { name: 'Série de 7', description: 'Joue 7 jours d’affilée.' },
+    sharpshooter: { name: 'Tireur d’élite', description: '10 bonnes réponses sur 10 en une seule manche.' },
+    duelist: { name: 'Duelliste', description: 'Gagne 5 duels en face à face.' },
+    collector: { name: 'Collectionneur', description: 'Complète un album de vignettes.' },
+    mister: { name: 'Entraîneur', description: 'Termine 5 manches de Coach Path.' },
+  },
+};
+
+const de: Copy = {
+  back: 'ZURÜCK', title: 'DEINE ABZEICHEN', subtitle: 'Freischalten, zeigen, teilen.', open: 'MEINE ABZEICHEN', share: 'TEILEN', close: 'WEITER',
+  unlockedTitle: 'NEUES ABZEICHEN!', locked: 'GESPERRT', unlockedBy: '{name} hat freigeschaltet', challenge: 'Schaffst du das besser?',
+  invite: 'Fordere deine Freunde auf Kit & Kick heraus. Lade die App herunter und schlag meinen Punktestand.',
+  shareMessage: 'Ich habe das Abzeichen {badge} auf Kit & Kick freigeschaltet! {link}',
+  error: 'Abzeichen konnten nicht geladen werden. Bitte später erneut versuchen.',
+  tiers: { bronze: 'Bronze', silver: 'Silber', gold: 'Gold' },
+  badges: {
+    kickoff: { name: 'Anpfiff', description: 'Schließe dein erstes Quiz ab.' },
+    streak7: { name: '7er-Serie', description: 'Spiele 7 Tage in Folge.' },
+    sharpshooter: { name: 'Scharfschütze', description: '10 von 10 richtigen Antworten in einer Runde.' },
+    duelist: { name: 'Duellant', description: 'Gewinne 5 Duelle im Direktvergleich.' },
+    collector: { name: 'Sammler', description: 'Vervollständige ein Sammelalbum.' },
+    mister: { name: 'Cheftrainer', description: 'Schließe 5 Runden Coach Path ab.' },
+  },
+};
+
+const copies = { it, en, es, fr, de };
+
+export const badgesCopy = (locale: SupportedLocale) => copies[locale];

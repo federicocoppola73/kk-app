@@ -180,6 +180,13 @@ export function subscribeMyDuels(uid: string, onData: (duels: Duel[]) => void, o
   }, onError);
 }
 
+/** Vittorie del giocatore nei duelli conclusi (usate dal badge "Duellante"). */
+export async function countMyDuelWins(uid: string): Promise<number> {
+  const snapshot = await getDocs(query(collection(db, 'duels'), where('participants', 'array-contains', uid)));
+  const duels = snapshot.docs.map((d) => readDuel(d.id, d.data())).filter((d): d is Duel => d !== null);
+  return myStats(duels, uid).won;
+}
+
 export async function getDuel(code: string): Promise<Duel | null> {
   const snapshot = await getDoc(doc(db, 'duels', normalizeDuelCode(code)));
   return snapshot.exists() ? readDuel(snapshot.id, snapshot.data()) : null;

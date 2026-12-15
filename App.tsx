@@ -56,6 +56,10 @@ import { claimDailyReward, type DailyRewardResult } from './src/services/dailyRe
 import DailyRewardModal from './src/components/DailyRewardModal';
 import CardModal from './src/components/kk/CardModal';
 import CollectionsScreen from './src/screens/CollectionsScreen';
+import BadgesScreen from './src/screens/BadgesScreen';
+import BadgeModal from './src/components/kk/BadgeModal';
+import { checkBadges, shareBadge } from './src/services/badges';
+import type { BadgeId } from './src/data/badges';
 import { claimDailyCard, type CardDrop } from './src/services/collections';
 import { collectionsCopy } from './src/i18n/collectionsCopy';
 import { prepareFootballData } from './src/services/footballData';
@@ -66,7 +70,7 @@ import { checkUpdateRequired, type UpdateRequired } from './src/services/updateC
 
 const LANGUAGE_KEY = '@kit-and-kick/language';
 
-type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'coachQuiz' | 'competitionQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament' | 'duels' | 'collections';
+type Screen = 'splash' | 'gate' | 'home' | 'challenges' | 'play' | 'playerQuiz' | 'clubQuiz' | 'stadiumQuiz' | 'careerQuiz' | 'coachQuiz' | 'competitionQuiz' | 'settings' | 'profile' | 'matchHistory' | 'statistics' | 'leaderboard' | 'tournament' | 'duels' | 'collections' | 'badges';
 
 export default function App() {
   return (
@@ -103,6 +107,7 @@ function AppContent() {
   const [duelRun, setDuelRun] = useState<DuelRun | null>(null);
   const [duelBadge, setDuelBadge] = useState(0);
   const [missionRewards, setMissionRewards] = useState<MissionReward[]>([]);
+  const [badgeQueue, setBadgeQueue] = useState<BadgeId[]>([]);
   const [leaderboardFrom, setLeaderboardFrom] = useState<'profile' | 'challenges'>('profile');
   const [leaderboardScope, setLeaderboardScope] = useState<'global' | 'national'>('global');
   const [leaderboardMetric, setLeaderboardMetric] = useState<'xp' | 'points'>('xp');
@@ -159,7 +164,7 @@ function AppContent() {
       }
 
       if (screen === 'leaderboard') { setScreen(leaderboardFrom); return true; }
-      if (screen === 'collections') { setScreen('profile'); return true; }
+      if (screen === 'collections' || screen === 'badges') { setScreen('profile'); return true; }
       if (screen === 'tournament' || screen === 'duels') { setScreen('challenges'); return true; }
       if (screen === 'challenges' || screen === 'play') { setScreen('home'); return true; }
 
@@ -364,6 +369,13 @@ function AppContent() {
   const startMode = (mode: PlayMode) => { setDailyRun(false); setDuelRun(null); setScreen(quizScreens[mode]); };
   const startDuel = (run: DuelRun) => { setDailyRun(false); setDuelRun(run); setScreen(quizScreens[run.mode]); };
   const quizScreenNames: Record<string, true> = { playerQuiz: true, clubQuiz: true, stadiumQuiz: true, careerQuiz: true, coachQuiz: true, competitionQuiz: true };
+  // Badge: si controllano i traguardi dopo ogni cambio di XP/punti (fine round), dopo il premio giornaliero e a ogni cambio schermata, mai durante un quiz.
+  useEffect(() => {
+    if (!authUser || !userProfile || dailyClaimAttemptedUid !== authUser.uid || screen in quizScreenNames) return;
+    void checkBadges(authUser.uid)
+      .then((ids) => { if (ids.length > 0) setBadgeQueue((queue) => [...queue, ...ids]); })
+      .catch((error) => console.warn('Unable to check badges:', error));
+  }, [authUser?.uid, !!userProfile, userProfile?.xp, userProfile?.points, dailyClaimAttemptedUid, screen]);
   const leaveQuiz = () => { const wasDuel = duelRun !== null; setDailyRun(false); setDuelRun(null); setScreen(wasDuel ? 'duels' : 'home'); };
   const dailyTemplate = pickDailyTemplate(todayKey());
   const dailyDone = (claimedBonusIds ?? []).includes(dailyBonusId(todayKey()));
@@ -419,10 +431,13 @@ function AppContent() {
     return <MatchHistoryScreen locale={activeLocale} authUser={authUser} onBack={() => setScreen('profile')} />;
   }
   if (screen === 'profile') {
-    return <ProfileScreen locale={activeLocale} authUser={authUser} userProfile={userProfile} onBack={() => setScreen('home')} onTabPress={goTab} onViewAllHistory={() => setScreen('matchHistory')} onViewStatistics={() => setScreen('statistics')} onViewCollections={() => setScreen('collections')} rank={globalRank} nationalRank={nationalRank} pointsGlobalRank={globalPointsRank} pointsNationalRank={nationalPointsRank} onOpenLeaderboard={openLeaderboard} onSignOut={() => { void signOut(auth).catch((error) => console.warn('Unable to sign out:', error)); }} />;
+    return <ProfileScreen locale={activeLocale} authUser={authUser} userProfile={userProfile} onBack={() => setScreen('home')} onTabPress={goTab} onViewAllHistory={() => setScreen('matchHistory')} onViewStatistics={() => setScreen('statistics')} onViewCollections={() => setScreen('collections')} onViewBadges={() => setScreen('badges')} rank={globalRank} nationalRank={nationalRank} pointsGlobalRank={globalPointsRank} pointsNationalRank={nationalPointsRank} onOpenLeaderboard={openLeaderboard} onSignOut={() => { void signOut(auth).catch((error) => console.warn('Unable to sign out:', error)); }} />;
   }
   if (screen === 'collections') {
     return <CollectionsScreen locale={activeLocale} uid={authUser.uid} onBack={() => setScreen('profile')} onTabPress={goTab} />;
+  }
+  if (screen === 'badges') {
+    return <BadgesScreen locale={activeLocale} uid={authUser.uid} onBack={() => setScreen('profile')} onTabPress={goTab} />;
   }
   if (screen === 'statistics') {
     return <StatisticsScreen locale={activeLocale} authUser={authUser} onBack={() => setScreen('profile')} />;
@@ -485,6 +500,7 @@ function AppContent() {
       {renderScreen()}
       {updateRequired ? <UpdateRequiredModal locale={activeLocale} storeUrl={updateRequired.storeUrl} /> : null}
       {/* Mai insieme alla finestra del risultato del duello: su iPhone due finestre sovrapposte bloccano i tocchi. La ricompensa arriva appena si esce dal quiz. */}
+      {badgeQueue.length > 0 && missionRewards.length === 0 && !dailyReward && !cardDrop && !(screen in quizScreenNames) ? <BadgeModal badgeId={badgeQueue[0]} locale={activeLocale} isNew onShare={() => { void shareBadge(badgeQueue[0], activeLocale); }} onClose={() => setBadgeQueue((queue) => queue.slice(1))} /> : null}
       {missionRewards.length > 0 && !(screen in quizScreenNames) ? <MissionRewardModal reward={missionRewards[0]} locale={activeLocale} onClose={() => setMissionRewards((queue) => queue.slice(1))} /> : null}
     </>
   );
