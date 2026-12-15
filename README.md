@@ -86,3 +86,11 @@ Cartella `functions/` (Firebase, piano Blaze, regione `europe-west1`).
 Pubblicazione, dal PC: `npm --prefix functions install`, poi `firebase login` e `firebase deploy --only functions` (le regole: `firebase deploy --only firestore:rules`). Prova locale della logica: `npm --prefix functions test`.
 - `settleDuelXp` (regione `europe-west8`, come il database): quando un duello passa a "concluso" sposta la posta (vincitore +posta, perdente −posta con minimo 0, pareggio nulla). I duelli scaduti non muovono XP. Va pubblicata prima di rilasciare l'app con `DUEL_XP_ENABLED = true`.
 - `closeAbandonedDuels` (ogni 5 minuti): chi apre una sfida e non la finisce entro 30 minuti perde a tavolino (vince lo sfidante) e `settleDuelXp` sposta la posta. Chi non apre mai la sfida non perde nulla (duello scaduto).
+
+## Badge e condivisione
+- 6 badge (`src/data/badges.ts`): Fischio d'inizio, Serie di 7, Cecchino, Duellante, Collezionista, Mister. Le immagini sono in `assets/ui/badges/`, i testi in 5 lingue in `src/i18n/badgesCopy.ts`.
+- Sblocco: `checkBadges()` (`src/services/badges.ts`) controlla i traguardi dopo ogni cambio di XP/punti, dopo il premio giornaliero e a ogni cambio schermata, mai durante un quiz. Ogni badge è un documento `users/{uid}/badges/{id}` scritto una volta sola. Flusso lato app (non anti-cheat), come premio giornaliero e figurine.
+- Schermata "I miei badge" dal Profilo; finestra di festa allo sblocco.
+- Condividi: la scheda verticale (`BadgeShareCard`) viene disegnata fuori schermo, catturata come PNG 1080 x 1920 con `react-native-view-shot` e condivisa con `expo-sharing`. Se la cattura o la condivisione di file non funzionano, si condivide solo il testo.
+- **Da fare**: sostituire `SHARE_URL` in `src/data/badges.ts` con la pagina di download o i link agli store.
+- **Regole Firestore da ripubblicare** (nuova sezione `badges`) e **nuova build** (le due librerie sono native).

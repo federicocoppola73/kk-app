@@ -1,5 +1,6 @@
 import { collection, doc, getDoc, getDocs, limit, onSnapshot, query, serverTimestamp, setDoc, where, type QueryConstraint } from 'firebase/firestore';
 import { Share } from 'react-native';
+import * as Sharing from 'expo-sharing';
 import { db } from './firebase';
 import { countMyDuelWins } from './duels';
 import { ALBUMS } from '../data/collections';
@@ -86,7 +87,16 @@ export async function checkBadges(uid: string): Promise<BadgeId[]> {
   }
 }
 
-/** Condivide il badge con il menu del telefono (testo + link). L'immagine verrà aggiunta con una libreria dedicata. */
+/** Condivide la scheda del badge come immagine PNG con il menu del telefono. Se la condivisione di file non è disponibile, ripiega sul testo. */
+export async function shareBadgeImage(uri: string, id: BadgeId, locale: SupportedLocale): Promise<void> {
+  if (!(await Sharing.isAvailableAsync())) {
+    await shareBadge(id, locale);
+    return;
+  }
+  await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: badgesCopy(locale).share });
+}
+
+/** Condivide solo testo e link con il menu del telefono (ripiego se la scheda non si può creare). */
 export async function shareBadge(id: BadgeId, locale: SupportedLocale): Promise<void> {
   const t = badgesCopy(locale);
   const message = t.shareMessage.replace('{badge}', t.badges[id].name).replace('{link}', SHARE_URL);

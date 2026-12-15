@@ -9,11 +9,11 @@ import type { TabKey } from '../components/kk/TabBar';
 import type { SupportedLocale } from '../i18n/locales';
 import { badgesCopy } from '../i18n/badgesCopy';
 import { BADGES, BADGE_LOCKED_IMAGE, type BadgeId } from '../data/badges';
-import { shareBadge, subscribeBadges, type UnlockedBadges } from '../services/badges';
+import { subscribeBadges, type UnlockedBadges } from '../services/badges';
 
-type Props = { locale: SupportedLocale; uid: string; onBack: () => void; onTabPress: (tab: TabKey) => void };
+type Props = { locale: SupportedLocale; uid: string; nickname: string; onBack: () => void; onTabPress: (tab: TabKey) => void };
 
-export default function BadgesScreen({ locale, uid, onBack, onTabPress }: Props) {
+export default function BadgesScreen({ locale, uid, nickname, onBack, onTabPress }: Props) {
   const s = useS();
   const t = badgesCopy(locale);
   const [unlocked, setUnlocked] = useState<UnlockedBadges | null>(null);
@@ -64,7 +64,7 @@ export default function BadgesScreen({ locale, uid, onBack, onTabPress }: Props)
         </>
       ) : null}
 
-      {selected ? <BadgeModal badgeId={selected} locale={locale} isNew={false} onShare={() => { void shareBadge(selected, locale); }} onClose={() => setSelected(null)} /> : null}
+      {selected ? <BadgeModal badgeId={selected} locale={locale} nickname={nickname} isNew={false} onClose={() => setSelected(null)} /> : null}
     </KKScreen>
   );
 }
