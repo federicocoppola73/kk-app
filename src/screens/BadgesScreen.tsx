@@ -7,8 +7,8 @@ import { KCard } from '../components/kk/quiz';
 import { KText, ScreenHeaderBack } from '../components/kk/parts';
 import type { TabKey } from '../components/kk/TabBar';
 import type { SupportedLocale } from '../i18n/locales';
-import { badgesCopy } from '../i18n/badgesCopy';
-import { BADGES, BADGE_LOCKED_IMAGE, type BadgeId } from '../data/badges';
+import { badgeDescription, badgeTierLabel, badgesCopy } from '../i18n/badgesCopy';
+import { BADGES, BADGE_LOCKED_IMAGE, TIER_COLORS, badgeImage, badgeTier, type BadgeId } from '../data/badges';
 import { subscribeBadges, type UnlockedBadges } from '../services/badges';
 
 type Props = { locale: SupportedLocale; uid: string; nickname: string; onBack: () => void; onTabPress: (tab: TabKey) => void };
@@ -45,16 +45,21 @@ export default function BadgesScreen({ locale, uid, nickname, onBack, onTabPress
           <KText style={{ marginHorizontal: s(18), marginTop: s(10), fontFamily: fonts.condHeavy, fontSize: s(24), color: kk.yellow }}>{count}/{BADGES.length}</KText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: s(11), marginTop: s(6) }}>
             {BADGES.map((badge) => {
-              const isUnlocked = unlocked[badge.id] !== undefined;
+              const level = unlocked[badge.id];
+              const isUnlocked = level !== undefined;
+              const shownLevel = level ?? 1;
               const text = t.badges[badge.id];
+              const tier = isUnlocked ? badgeTier(badge, shownLevel) : null;
+              const tierLabel = badgeTierLabel(locale, badge.id, shownLevel);
               return (
                 <View key={badge.id} style={{ width: '50%', padding: s(4) }}>
-                  <Pressable disabled={!isUnlocked} onPress={() => setSelected(badge.id)} accessibilityRole="button" accessibilityLabel={isUnlocked ? `${text.name}, ${t.tiers[badge.tier]}` : `${t.locked}: ${text.description}`}>
+                  <Pressable disabled={!isUnlocked} onPress={() => setSelected(badge.id)} accessibilityRole="button" accessibilityLabel={isUnlocked ? (tierLabel ? `${text.name}, ${tierLabel}` : text.name) : `${t.locked}: ${badgeDescription(locale, badge.id, 1)}`}>
                     <KCard style={{ padding: s(12), alignItems: 'center', minHeight: s(210) }}>
-                      <Image source={isUnlocked ? badge.image : BADGE_LOCKED_IMAGE} resizeMode="contain" style={{ width: s(96), height: s(96) }} />
+                      <Image source={isUnlocked ? badgeImage(badge, shownLevel) : BADGE_LOCKED_IMAGE} resizeMode="contain" style={{ width: s(96), height: s(96) }} />
                       <KText style={{ marginTop: s(6), textAlign: 'center', fontFamily: fonts.condHeavyItalic, fontSize: s(22), lineHeight: s(24), color: isUnlocked ? kk.white : '#7F9CC4', textTransform: 'uppercase' }}>{isUnlocked ? text.name : '???'}</KText>
-                      <KText style={{ marginTop: s(4), textAlign: 'center', fontFamily: fonts.semi, fontSize: s(13), lineHeight: s(17), color: '#B8CDE8' }}>{text.description}</KText>
-                      <KText style={{ marginTop: 'auto', paddingTop: s(6), fontFamily: fonts.heavy, fontSize: s(12), letterSpacing: 1, color: isUnlocked ? kk.yellow : '#7F9CC4', textTransform: 'uppercase' }}>{isUnlocked ? t.tiers[badge.tier] : t.locked}</KText>
+                      <KText style={{ marginTop: s(4), textAlign: 'center', fontFamily: fonts.semi, fontSize: s(13), lineHeight: s(17), color: '#B8CDE8' }}>{badgeDescription(locale, badge.id, shownLevel)}</KText>
+                      {/* Scritta in basso: livello (solo badge a livelli) oppure "da sbloccare"; i badge singoli sbloccati non hanno scritta. */}
+                      <KText style={{ marginTop: 'auto', paddingTop: s(6), minHeight: s(24), fontFamily: fonts.heavy, fontSize: s(12), letterSpacing: 1, color: tier ? TIER_COLORS[tier] : '#7F9CC4', textTransform: 'uppercase' }}>{isUnlocked ? (tierLabel ?? '') : t.locked}</KText>
                     </KCard>
                   </Pressable>
                 </View>
@@ -64,7 +69,7 @@ export default function BadgesScreen({ locale, uid, nickname, onBack, onTabPress
         </>
       ) : null}
 
-      {selected ? <BadgeModal badgeId={selected} locale={locale} nickname={nickname} isNew={false} onClose={() => setSelected(null)} /> : null}
+      {selected ? <BadgeModal badgeId={selected} level={unlocked?.[selected] ?? 1} locale={locale} nickname={nickname} isNew={false} onClose={() => setSelected(null)} /> : null}
     </KKScreen>
   );
 }

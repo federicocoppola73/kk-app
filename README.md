@@ -88,9 +88,9 @@ Pubblicazione, dal PC: `npm --prefix functions install`, poi `firebase login` e 
 - `closeAbandonedDuels` (ogni 5 minuti): chi apre una sfida e non la finisce entro 30 minuti perde a tavolino (vince lo sfidante) e `settleDuelXp` sposta la posta. Chi non apre mai la sfida non perde nulla (duello scaduto).
 
 ## Badge e condivisione
-- 6 badge (`src/data/badges.ts`): Fischio d'inizio, Serie di 7, Cecchino, Duellante, Collezionista, Mister. Le immagini sono in `assets/ui/badges/`, i testi in 5 lingue in `src/i18n/badgesCopy.ts`.
-- Sblocco: `checkBadges()` (`src/services/badges.ts`) controlla i traguardi dopo ogni cambio di XP/punti, dopo il premio giornaliero e a ogni cambio schermata, mai durante un quiz. Ogni badge è un documento `users/{uid}/badges/{id}` scritto una volta sola. Flusso lato app (non anti-cheat), come premio giornaliero e figurine.
-- Schermata "I miei badge" dal Profilo; finestra di festa allo sblocco.
+- 6 badge (`src/data/badges.ts`). **Singoli** (oro, nessuna scritta del livello): Fischio d'inizio (primo quiz), Serie di 7 (7 giorni di fila). **A livelli** (bronzo/argento/oro): Cecchino (round da 10/10: 1/5/15), Duellante (duelli vinti: 5/15/30), Collezionista (album completati: 1/2/3), Mister (round di Coach Path: 5/20/50). Soglie e immagini sono nello stesso file; immagini in `assets/ui/badges/`, testi in 5 lingue in `src/i18n/badgesCopy.ts` (il `{n}` diventa il traguardo del livello).
+- Sblocco e avanzamento: `checkBadges()` (`src/services/badges.ts`) controlla i traguardi dopo ogni cambio di XP/punti, dopo il premio giornaliero e a ogni cambio schermata, mai durante un quiz. Ogni badge è un documento `users/{uid}/badges/{id}` = `{ level, unlockedAt }`; il livello può solo salire. Flusso lato app (non anti-cheat), come premio giornaliero e figurine.
+- Schermata "I miei badge" dal Profilo; finestra di festa allo sblocco e a ogni salita di livello.
 - Condividi: la scheda verticale (`BadgeShareCard`) viene disegnata fuori schermo, catturata come PNG 1080 x 1920 con `react-native-view-shot` e condivisa con `expo-sharing`. Se la cattura o la condivisione di file non funzionano, si condivide solo il testo.
 - **Da fare**: sostituire `SHARE_URL` in `src/data/badges.ts` con la pagina di download o i link agli store.
-- **Regole Firestore da ripubblicare** (nuova sezione `badges`) e **nuova build** (le due librerie sono native).
+- **Regole Firestore da ripubblicare** (sezione `badges`) e **nuova build** (le due librerie sono native).

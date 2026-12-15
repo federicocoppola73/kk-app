@@ -3,24 +3,26 @@ import { Image, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { kk, fonts } from '../../theme/kk';
 import type { SupportedLocale } from '../../i18n/locales';
-import { badgesCopy } from '../../i18n/badgesCopy';
-import { SHARE_URL, badgeById, type BadgeId } from '../../data/badges';
+import { badgeDescription, badgeTierLabel, badgesCopy } from '../../i18n/badgesCopy';
+import { SHARE_URL, TIER_COLORS, badgeById, badgeImage, badgeTier, type BadgeId } from '../../data/badges';
 import { KText } from './parts';
 
 /** Dimensioni logiche della scheda (9:16, adatta alle Storie). Viene catturata a 1080 x 1920. */
 export const SHARE_CARD_WIDTH = 360;
 export const SHARE_CARD_HEIGHT = 640;
 
-type Props = { badgeId: BadgeId; locale: SupportedLocale; nickname: string };
+type Props = { badgeId: BadgeId; level: number; locale: SupportedLocale; nickname: string };
 
 /**
  * Scheda verticale del badge, pensata per essere catturata come immagine e condivisa.
  * Usa misure fisse (non scalate): l'immagine deve uscire uguale su ogni telefono.
  */
-export default function BadgeShareCard({ badgeId, locale, nickname }: Props) {
+export default function BadgeShareCard({ badgeId, level, locale, nickname }: Props) {
   const t = badgesCopy(locale);
   const badge = badgeById(badgeId);
   const text = t.badges[badgeId];
+  const tier = badgeTier(badge, level);
+  const tierLabel = badgeTierLabel(locale, badgeId, level);
   const headline = nickname.trim() ? t.unlockedBy.replace('{name}', nickname.trim()) : t.unlockedTitle;
   const link = SHARE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');
   return (
@@ -29,10 +31,11 @@ export default function BadgeShareCard({ badgeId, locale, nickname }: Props) {
 
       <KText numberOfLines={2} style={{ marginTop: 34, textAlign: 'center', fontFamily: fonts.heavy, fontSize: 16, letterSpacing: 1.5, color: kk.soft, textTransform: 'uppercase' }}>{headline}</KText>
 
-      <Image source={badge.image} resizeMode="contain" style={{ width: 220, height: 220, marginTop: 10 }} />
+      <Image source={badgeImage(badge, level)} resizeMode="contain" style={{ width: 220, height: 220, marginTop: 10 }} />
 
       <KText style={{ marginTop: 6, textAlign: 'center', fontFamily: fonts.condHeavyItalic, fontSize: 50, lineHeight: 54, color: kk.white, textTransform: 'uppercase' }}>{text.name}</KText>
-      <KText style={{ marginTop: 8, textAlign: 'center', fontFamily: fonts.semi, fontSize: 18, lineHeight: 23, color: kk.soft }}>{text.description}</KText>
+      {tier && tierLabel ? <KText style={{ marginTop: 2, textAlign: 'center', fontFamily: fonts.heavy, fontSize: 18, letterSpacing: 2, color: TIER_COLORS[tier], textTransform: 'uppercase' }}>{tierLabel}</KText> : null}
+      <KText style={{ marginTop: 8, textAlign: 'center', fontFamily: fonts.semi, fontSize: 18, lineHeight: 23, color: kk.soft }}>{badgeDescription(locale, badgeId, level)}</KText>
       <KText style={{ marginTop: 6, textAlign: 'center', fontFamily: fonts.bold, fontSize: 18, color: kk.yellow }}>{t.challenge}</KText>
 
       <View style={{ marginTop: 'auto', alignSelf: 'stretch', alignItems: 'center' }}>

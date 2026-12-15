@@ -1,5 +1,5 @@
 import type { SupportedLocale } from './locales';
-import type { BadgeId, BadgeTier } from '../data/badges';
+import { badgeById, badgeGoal, badgeTier, type BadgeId, type BadgeTier } from '../data/badges';
 
 type Copy = {
   back: string;
@@ -29,10 +29,10 @@ const it: Copy = {
   badges: {
     kickoff: { name: 'Fischio d’inizio', description: 'Completa il tuo primo quiz.' },
     streak7: { name: 'Serie di 7', description: 'Gioca 7 giorni di fila.' },
-    sharpshooter: { name: 'Cecchino', description: '10 risposte corrette su 10 in un solo round.' },
-    duelist: { name: 'Duellante', description: 'Vinci 5 duelli head to head.' },
-    collector: { name: 'Collezionista', description: 'Completa un album di figurine.' },
-    mister: { name: 'Mister', description: 'Completa 5 round di Coach Path.' },
+    sharpshooter: { name: 'Cecchino', description: 'Round da 10 su 10: {n}.' },
+    duelist: { name: 'Duellante', description: 'Duelli head to head vinti: {n}.' },
+    collector: { name: 'Collezionista', description: 'Album di figurine completati: {n}.' },
+    mister: { name: 'Mister', description: 'Round di Coach Path completati: {n}.' },
   },
 };
 
@@ -46,10 +46,10 @@ const en: Copy = {
   badges: {
     kickoff: { name: 'Kick-off', description: 'Complete your first quiz.' },
     streak7: { name: '7-Day Streak', description: 'Play 7 days in a row.' },
-    sharpshooter: { name: 'Sharpshooter', description: '10 correct answers out of 10 in a single round.' },
-    duelist: { name: 'Duelist', description: 'Win 5 head-to-head duels.' },
-    collector: { name: 'Collector', description: 'Complete a sticker album.' },
-    mister: { name: 'Head Coach', description: 'Complete 5 Coach Path rounds.' },
+    sharpshooter: { name: 'Sharpshooter', description: 'Perfect 10/10 rounds: {n}.' },
+    duelist: { name: 'Duelist', description: 'Head-to-head duels won: {n}.' },
+    collector: { name: 'Collector', description: 'Sticker albums completed: {n}.' },
+    mister: { name: 'Head Coach', description: 'Coach Path rounds completed: {n}.' },
   },
 };
 
@@ -63,10 +63,10 @@ const es: Copy = {
   badges: {
     kickoff: { name: 'Pitido inicial', description: 'Completa tu primer quiz.' },
     streak7: { name: 'Racha de 7', description: 'Juega 7 días seguidos.' },
-    sharpshooter: { name: 'Francotirador', description: '10 respuestas correctas de 10 en una sola ronda.' },
-    duelist: { name: 'Duelista', description: 'Gana 5 duelos cara a cara.' },
-    collector: { name: 'Coleccionista', description: 'Completa un álbum de cromos.' },
-    mister: { name: 'Entrenador', description: 'Completa 5 rondas de Coach Path.' },
+    sharpshooter: { name: 'Francotirador', description: 'Rondas de 10 de 10: {n}.' },
+    duelist: { name: 'Duelista', description: 'Duelos cara a cara ganados: {n}.' },
+    collector: { name: 'Coleccionista', description: 'Álbumes de cromos completados: {n}.' },
+    mister: { name: 'Entrenador', description: 'Rondas de Coach Path completadas: {n}.' },
   },
 };
 
@@ -80,10 +80,10 @@ const fr: Copy = {
   badges: {
     kickoff: { name: 'Coup d’envoi', description: 'Termine ton premier quiz.' },
     streak7: { name: 'Série de 7', description: 'Joue 7 jours d’affilée.' },
-    sharpshooter: { name: 'Tireur d’élite', description: '10 bonnes réponses sur 10 en une seule manche.' },
-    duelist: { name: 'Duelliste', description: 'Gagne 5 duels en face à face.' },
-    collector: { name: 'Collectionneur', description: 'Complète un album de vignettes.' },
-    mister: { name: 'Entraîneur', description: 'Termine 5 manches de Coach Path.' },
+    sharpshooter: { name: 'Tireur d’élite', description: 'Manches à 10 sur 10 : {n}.' },
+    duelist: { name: 'Duelliste', description: 'Duels en face à face gagnés : {n}.' },
+    collector: { name: 'Collectionneur', description: 'Albums de vignettes complétés : {n}.' },
+    mister: { name: 'Entraîneur', description: 'Manches de Coach Path terminées : {n}.' },
   },
 };
 
@@ -97,13 +97,25 @@ const de: Copy = {
   badges: {
     kickoff: { name: 'Anpfiff', description: 'Schließe dein erstes Quiz ab.' },
     streak7: { name: '7er-Serie', description: 'Spiele 7 Tage in Folge.' },
-    sharpshooter: { name: 'Scharfschütze', description: '10 von 10 richtigen Antworten in einer Runde.' },
-    duelist: { name: 'Duellant', description: 'Gewinne 5 Duelle im Direktvergleich.' },
-    collector: { name: 'Sammler', description: 'Vervollständige ein Sammelalbum.' },
-    mister: { name: 'Cheftrainer', description: 'Schließe 5 Runden Coach Path ab.' },
+    sharpshooter: { name: 'Scharfschütze', description: 'Runden mit 10 von 10: {n}.' },
+    duelist: { name: 'Duellant', description: 'Gewonnene Direktduelle: {n}.' },
+    collector: { name: 'Sammler', description: 'Vervollständigte Sammelalben: {n}.' },
+    mister: { name: 'Cheftrainer', description: 'Abgeschlossene Coach-Path-Runden: {n}.' },
   },
 };
 
 const copies = { it, en, es, fr, de };
 
 export const badgesCopy = (locale: SupportedLocale) => copies[locale];
+
+/** Testo del traguardo: per i badge a livelli il {n} diventa il numero del livello indicato. */
+export const badgeDescription = (locale: SupportedLocale, id: BadgeId, level: number): string => {
+  const goal = badgeGoal(badgeById(id), level);
+  return copies[locale].badges[id].description.replace('{n}', goal === null ? '' : String(goal));
+};
+
+/** Scritta del livello (Bronzo/Argento/Oro), oppure null per i badge singoli. */
+export const badgeTierLabel = (locale: SupportedLocale, id: BadgeId, level: number): string | null => {
+  const tier = badgeTier(badgeById(id), level);
+  return tier ? copies[locale].tiers[tier] : null;
+};

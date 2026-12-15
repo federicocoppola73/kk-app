@@ -391,15 +391,23 @@ service cloud.firestore {
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
 
-      // Badge sbloccati: users/{uid}/badges/{badgeId} = { unlockedAt }. Un documento per badge, scritto una volta sola.
+      // Badge sbloccati: users/{uid}/badges/{badgeId} = { level, unlockedAt }. Un documento per badge.
+      // I badge "kickoff" e "streak7" sono singoli (livello 1); gli altri hanno 3 livelli (bronzo, argento, oro) e il livello può solo salire.
       match /badges/{badgeId} {
+        function knownBadge() { return badgeId in ['kickoff', 'streak7', 'sharpshooter', 'duelist', 'collector', 'mister']; }
+        function maxLevel() { return badgeId in ['kickoff', 'streak7'] ? 1 : 3; }
+        function validBadge() {
+          return request.resource.data.keys().hasOnly(['level', 'unlockedAt'])
+            && request.resource.data.keys().hasAll(['level', 'unlockedAt'])
+            && request.resource.data.level is int
+            && request.resource.data.level >= 1
+            && request.resource.data.level <= maxLevel()
+            && request.resource.data.unlockedAt == request.time;
+        }
         allow read: if request.auth != null && request.auth.uid == userId;
-        allow create: if request.auth != null && request.auth.uid == userId
-          && badgeId in ['kickoff', 'streak7', 'sharpshooter', 'duelist', 'collector', 'mister']
-          && request.resource.data.keys().hasOnly(['unlockedAt'])
-          && request.resource.data.keys().hasAll(['unlockedAt'])
-          && request.resource.data.unlockedAt == request.time;
-        allow update: if false;
+        allow create: if request.auth != null && request.auth.uid == userId && knownBadge() && validBadge();
+        allow update: if request.auth != null && request.auth.uid == userId && knownBadge() && validBadge()
+          && request.resource.data.level > resource.data.get('level', 1);
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
 

@@ -59,7 +59,7 @@ import CollectionsScreen from './src/screens/CollectionsScreen';
 import BadgesScreen from './src/screens/BadgesScreen';
 import BadgeModal from './src/components/kk/BadgeModal';
 import { checkBadges } from './src/services/badges';
-import type { BadgeId } from './src/data/badges';
+import type { BadgeUnlock } from './src/data/badges';
 import { claimDailyCard, type CardDrop } from './src/services/collections';
 import { collectionsCopy } from './src/i18n/collectionsCopy';
 import { prepareFootballData } from './src/services/footballData';
@@ -107,7 +107,7 @@ function AppContent() {
   const [duelRun, setDuelRun] = useState<DuelRun | null>(null);
   const [duelBadge, setDuelBadge] = useState(0);
   const [missionRewards, setMissionRewards] = useState<MissionReward[]>([]);
-  const [badgeQueue, setBadgeQueue] = useState<BadgeId[]>([]);
+  const [badgeQueue, setBadgeQueue] = useState<BadgeUnlock[]>([]);
   const [leaderboardFrom, setLeaderboardFrom] = useState<'profile' | 'challenges'>('profile');
   const [leaderboardScope, setLeaderboardScope] = useState<'global' | 'national'>('global');
   const [leaderboardMetric, setLeaderboardMetric] = useState<'xp' | 'points'>('xp');
@@ -500,7 +500,7 @@ function AppContent() {
       {renderScreen()}
       {updateRequired ? <UpdateRequiredModal locale={activeLocale} storeUrl={updateRequired.storeUrl} /> : null}
       {/* Mai insieme alla finestra del risultato del duello: su iPhone due finestre sovrapposte bloccano i tocchi. La ricompensa arriva appena si esce dal quiz. */}
-      {badgeQueue.length > 0 && missionRewards.length === 0 && !dailyReward && !cardDrop && !(screen in quizScreenNames) ? <BadgeModal badgeId={badgeQueue[0]} locale={activeLocale} nickname={userProfile?.nickname ?? ''} isNew onClose={() => setBadgeQueue((queue) => queue.slice(1))} /> : null}
+      {badgeQueue.length > 0 && missionRewards.length === 0 && !dailyReward && !cardDrop && !(screen in quizScreenNames) ? <BadgeModal badgeId={badgeQueue[0].id} level={badgeQueue[0].level} locale={activeLocale} nickname={userProfile?.nickname ?? ''} isNew onClose={() => setBadgeQueue((queue) => queue.slice(1))} /> : null}
       {missionRewards.length > 0 && !(screen in quizScreenNames) ? <MissionRewardModal reward={missionRewards[0]} locale={activeLocale} onClose={() => setMissionRewards((queue) => queue.slice(1))} /> : null}
     </>
   );
