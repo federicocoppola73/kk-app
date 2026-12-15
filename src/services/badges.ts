@@ -60,27 +60,35 @@ async function isEarned(uid: string, id: BadgeId): Promise<boolean> {
 }
 
 let checking = false;
+let recheck = false;
 
 /**
  * Sblocca i badge guadagnati e restituisce quelli nuovi (per mostrare la finestra di festa).
- * Flusso lato app come premio giornaliero e figurine: non è anti-cheat. Una chiamata alla volta.
+ * Flusso lato app come premio giornaliero e figurine: non è anti-cheat. Una chiamata alla volta:
+ * se ne arriva un'altra mentre il controllo è in corso, il controllo riparte appena finisce, così nessun traguardo si perde.
  */
 export async function checkBadges(uid: string): Promise<BadgeId[]> {
-  if (checking) return [];
+  if (checking) {
+    recheck = true;
+    return [];
+  }
   checking = true;
+  const unlocked: BadgeId[] = [];
   try {
-    const existing = new Set((await getDocs(collection(db, 'users', uid, 'badges'))).docs.map((item) => item.id));
-    const unlocked: BadgeId[] = [];
-    for (const id of BADGE_IDS) {
-      if (existing.has(id)) continue;
-      try {
-        if (!(await isEarned(uid, id))) continue;
-        await setDoc(badgeDoc(uid, id), { unlockedAt: serverTimestamp() });
-        unlocked.push(id);
-      } catch (error) {
-        console.warn(`Unable to check badge ${id}:`, error);
+    do {
+      recheck = false;
+      const existing = new Set((await getDocs(collection(db, 'users', uid, 'badges'))).docs.map((item) => item.id));
+      for (const id of BADGE_IDS) {
+        if (existing.has(id)) continue;
+        try {
+          if (!(await isEarned(uid, id))) continue;
+          await setDoc(badgeDoc(uid, id), { unlockedAt: serverTimestamp() });
+          unlocked.push(id);
+        } catch (error) {
+          console.warn(`Unable to check badge ${id}:`, error);
+        }
       }
-    }
+    } while (recheck);
     return unlocked;
   } finally {
     checking = false;
