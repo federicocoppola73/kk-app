@@ -24,6 +24,7 @@ import { DeleteAccountModal, deleteAccountLabel } from '../components/kk/DeleteA
 import { ChangePasswordCard } from '../components/kk/ChangePasswordCard';
 import { getCountryName } from '../data/countries';
 import { collectionsCopy } from '../i18n/collectionsCopy';
+import { badgesCopy } from '../i18n/badgesCopy';
 import { isAlbumComplete, ownedCount, setAvatarChoice, subscribeAlbums } from '../services/collections';
 import { ALBUMS, AVATAR_IMAGES, TOTAL_CARDS, type AlbumId, type AvatarChoice } from '../data/collections';
 import AvatarModal from '../components/kk/AvatarModal';
@@ -39,6 +40,7 @@ type Props = {
   onViewAllHistory: () => void;
   onViewStatistics: () => void;
   onViewCollections: () => void;
+  onViewBadges: () => void;
   rank: number | null;
   nationalRank: number | null;
   pointsGlobalRank: number | null;
@@ -64,7 +66,7 @@ const MODE_LABELS: Record<string, Record<SupportedLocale, string>> = {
   coach:{it:'Coach Path',en:'Coach Path',es:'Entrenador',fr:'Entraîneur',de:'Trainer'},
 };
 
-export default function ProfileScreen({ locale, authUser, userProfile, onBack, onTabPress, onSignOut, onViewAllHistory, onViewStatistics, onViewCollections, rank, nationalRank, pointsGlobalRank, pointsNationalRank, onOpenLeaderboard }: Props) {
+export default function ProfileScreen({ locale, authUser, userProfile, onBack, onTabPress, onSignOut, onViewAllHistory, onViewStatistics, onViewCollections, onViewBadges, rank, nationalRank, pointsGlobalRank, pointsNationalRank, onOpenLeaderboard }: Props) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [cards, setCards] = useState<{ owned: number; avatar: AvatarChoice; completed: Record<AlbumId, boolean> }>({ owned: 0, avatar: 'none', completed: { undici: false, paesi: false, tornei: false } });
   const [avatarOpen, setAvatarOpen] = useState(false);
@@ -342,6 +344,13 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
         <KCard style={{ marginHorizontal: s(15), marginTop: s(10), padding: s(14), flexDirection: 'row', justifyContent: 'space-between' }}>
           <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(22), color: kk.white }}>{collectionsCopy(locale).open}</KText>
           <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(22), color: kk.yellow }}>{cards.owned}/{TOTAL_CARDS}  ›</KText>
+        </KCard>
+      </Pressable>
+
+      <Pressable onPress={onViewBadges} accessibilityRole="button">
+        <KCard style={{ marginHorizontal: s(15), marginTop: s(10), padding: s(14), flexDirection: 'row', justifyContent: 'space-between' }}>
+          <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(22), color: kk.white }}>{badgesCopy(locale).open}</KText>
+          <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(22), color: kk.yellow }}>›</KText>
         </KCard>
       </Pressable>
 
