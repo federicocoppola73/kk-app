@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit &amp; Kick</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#012047;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center}
+  main{max-width:420px;padding:32px}
+  h1{margin:0 0 4px;font-size:44px;font-style:italic;font-weight:800;text-transform:uppercase;color:#FFD21F}
+  p{color:#C9D9EE;line-height:1.5}
+  .tag{margin:0 0 24px;font-weight:700;color:#fff}
+  a.btn{display:block;margin:10px 0;padding:14px 18px;border-radius:12px;background:#FFD21F;color:#0A1A4D;font-weight:700;text-decoration:none}
+  .soon{display:block;margin:10px 0;padding:14px 18px;border-radius:12px;background:#0A2D56;color:#C9D9EE;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kit &amp; Kick</h1>
+  <p class="tag">Know the game. Own the game.</p>
+  <p id="msg"></p>
+  <div id="links"></div>
+</main>
+<script>
+// Da aggiornare quando l'app è in produzione su Google Play (lasciare vuoto finché non c'è).
+var IOS_URL = 'https://apps.apple.com/it/app/kit-kick/id6841893379';
+var ANDROID_URL = '';
+
+var T = {
+  it: { ios: 'Scarica su App Store', android: 'Scarica su Google Play', soon: 'In arrivo su Google Play', open: 'Scarica l’app e sfida i tuoi amici.' },
+  en: { ios: 'Download on the App Store', android: 'Get it on Google Play', soon: 'Coming soon on Google Play', open: 'Download the app and challenge your friends.' },
+  es: { ios: 'Descargar en App Store', android: 'Disponible en Google Play', soon: 'Próximamente en Google Play', open: 'Descarga la app y reta a tus amigos.' },
+  fr: { ios: 'Télécharger sur l’App Store', android: 'Disponible sur Google Play', soon: 'Bientôt sur Google Play', open: 'Télécharge l’app et défie tes amis.' },
+  de: { ios: 'Im App Store laden', android: 'Bei Google Play laden', soon: 'Bald bei Google Play', open: 'Lade die App und fordere deine Freunde heraus.' }
+};
+var lang = (navigator.language || 'it').slice(0, 2);
+var t = T[lang] || T.en;
+var ua = navigator.userAgent || '';
+var isIos = /iPhone|iPad|iPod/i.test(ua);
+var isAndroid = /Android/i.test(ua);
+
+document.getElementById('msg').textContent = t.open;
+var links = document.getElementById('links');
+function add(label, url) {
+  var el = document.createElement(url ? 'a' : 'span');
+  el.textContent = label;
+  if (url) { el.href = url; el.className = 'btn'; } else { el.className = 'soon'; }
+  links.appendChild(el);
+}
+if (isIos) { location.replace(IOS_URL); add(t.ios, IOS_URL); }
+else if (isAndroid) { if (ANDROID_URL) { location.replace(ANDROID_URL); add(t.android, ANDROID_URL); } else { add(t.soon, ''); } }
+else { add(t.ios, IOS_URL); add(ANDROID_URL ? t.android : t.soon, ANDROID_URL); }
+</script>
+</body>
+</html>

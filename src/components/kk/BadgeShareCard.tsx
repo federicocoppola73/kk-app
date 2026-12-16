@@ -7,6 +7,8 @@ import { badgeDescription, badgeTierLabel, badgesCopy } from '../../i18n/badgesC
 import { SHARE_URL, TIER_COLORS, badgeById, badgeImage, badgeTier, type BadgeId } from '../../data/badges';
 import { KText } from './parts';
 
+const QR_IMAGE: number = require('../../../assets/ui/qr_kitkick.png');
+
 /** Dimensioni logiche della scheda (9:16, adatta alle Storie). Viene catturata a 1080 x 1920. */
 export const SHARE_CARD_WIDTH = 360;
 export const SHARE_CARD_HEIGHT = 640;
@@ -40,9 +42,13 @@ export default function BadgeShareCard({ badgeId, level, locale, nickname }: Pro
 
       <View style={{ marginTop: 'auto', alignSelf: 'stretch', alignItems: 'center' }}>
         <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: 22, letterSpacing: 0.5, color: kk.yellow }}>Know the game. Own the game.</KText>
-        <View style={{ alignSelf: 'stretch', marginTop: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: kk.card, borderWidth: 1, borderColor: 'rgba(96,150,215,0.38)' }}>
-          <KText style={{ textAlign: 'center', fontFamily: fonts.semi, fontSize: 15, lineHeight: 19, color: kk.white }}>{t.invite}</KText>
-          <KText style={{ marginTop: 4, textAlign: 'center', fontFamily: fonts.bold, fontSize: 14, color: kk.yellow }}>{link}</KText>
+        <View style={{ alignSelf: 'stretch', marginTop: 12, padding: 12, borderRadius: 14, backgroundColor: kk.card, borderWidth: 1, borderColor: 'rgba(96,150,215,0.38)', flexDirection: 'row', alignItems: 'center' }}>
+          {/* Codice QR fisso verso SHARE_URL (assets/ui/qr_kitkick.png): va rigenerato se l'indirizzo cambia. */}
+          <Image source={QR_IMAGE} style={{ width: 92, height: 92, borderRadius: 8 }} />
+          <View style={{ flex: 1, marginLeft: 12 }}>
+            <KText style={{ fontFamily: fonts.semi, fontSize: 14, lineHeight: 18, color: kk.white }}>{t.invite}</KText>
+            <KText style={{ marginTop: 4, fontFamily: fonts.bold, fontSize: 12, color: kk.yellow }}>{link}</KText>
+          </View>
         </View>
       </View>
     </LinearGradient>
