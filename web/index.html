@@ -11,6 +11,7 @@
   p{color:#C9D9EE;line-height:1.5}
   .tag{margin:0 0 24px;font-weight:700;color:#fff}
   a.btn{display:block;margin:10px 0;padding:14px 18px;border-radius:12px;background:#FFD21F;color:#0A1A4D;font-weight:700;text-decoration:none}
+  img.play{display:block;margin:10px auto;height:56px;width:auto}
   .soon{display:block;margin:10px 0;padding:14px 18px;border-radius:12px;background:#0A2D56;color:#C9D9EE;font-weight:600}
 </style>
 </head>
@@ -47,9 +48,21 @@ function add(label, url) {
   if (url) { el.href = url; el.className = 'btn'; } else { el.className = 'soon'; }
   links.appendChild(el);
 }
+// Marchio ufficiale di Google Play (google-play-<lingua>.png, nella stessa cartella): compare solo quando ANDROID_URL è compilato.
+function addPlay() {
+  if (!ANDROID_URL) { add(t.soon, ''); return; }
+  var a = document.createElement('a');
+  a.href = ANDROID_URL;
+  var img = document.createElement('img');
+  img.className = 'play';
+  img.alt = t.android;
+  img.src = 'google-play-' + (T[lang] ? lang : 'en') + '.png';
+  a.appendChild(img);
+  links.appendChild(a);
+}
 if (isIos) { location.replace(IOS_URL); add(t.ios, IOS_URL); }
-else if (isAndroid) { if (ANDROID_URL) { location.replace(ANDROID_URL); add(t.android, ANDROID_URL); } else { add(t.soon, ''); } }
-else { add(t.ios, IOS_URL); add(ANDROID_URL ? t.android : t.soon, ANDROID_URL); }
+else if (isAndroid) { if (ANDROID_URL) location.replace(ANDROID_URL); addPlay(); }
+else { add(t.ios, IOS_URL); addPlay(); }
 </script>
 </body>
 </html>
