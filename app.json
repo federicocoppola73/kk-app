@@ -6,6 +6,13 @@
     "version": "1.2.2",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "locales": {
+      "it": "./locales/it.json",
+      "en": "./locales/en.json",
+      "es": "./locales/es.json",
+      "fr": "./locales/fr.json",
+      "de": "./locales/de.json"
+    },
     "icon": "./assets/brand/icon.png",
     "splash": {
       "image": "./assets/brand/splash.png",
@@ -41,6 +48,20 @@
         {
           "color": "#0B1830",
           "defaultChannel": "duels"
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "it",
+              "en",
+              "es",
+              "fr",
+              "de"
+            ]
+          }
         }
       ]
     ],
