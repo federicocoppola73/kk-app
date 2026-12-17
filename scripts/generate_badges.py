@@ -33,6 +33,10 @@ ICONS = {
     'detective': '<circle cx="44" cy="78" r="4"/><path d="M44 72 C44 58 76 66 76 52"/><circle cx="76" cy="44" r="5"/>',
     # Cup ID: coppa
     'cupking': '<path d="M48 40 H72 V54 C72 64 66 69 60 69 C54 69 48 64 48 54 Z"/><path d="M48 45 H41 V52 C41 57 45 59 49 59"/><path d="M72 45 H79 V52 C79 57 75 59 71 59"/><path d="M60 69 V77"/><path d="M51 82 H69"/>',
+    # Chrono Player: cronometro
+    'timekeeper': '<circle cx="60" cy="64" r="19"/><path d="M60 64 V53 M54 38 H66 M60 38 V45"/>',
+    # Chrono Club & Stadium: clessidra
+    'historian': '<path d="M46 40 H74 M46 84 H74"/><path d="M50 40 V46 C50 54 60 58 60 62 C60 66 50 70 50 78 V84 M70 40 V46 C70 54 60 58 60 62 C60 66 70 70 70 78 V84"/>',
     # Tornei: podio, con il sole (weekend) o la stella (settimana)
     'weekendpodium': f'<path d="{PODIUM}"/><circle cx="60" cy="39" r="5"/>',
     'weekpodium': f'<path d="{PODIUM}"/><path d="{star(60, 39, 7.5)}"/>',

@@ -6,7 +6,8 @@ import type { SupportedLocale } from '../i18n/locales';
 import { kkCopy } from '../i18n/kkCopy';
 import type { QuizMode } from '../data/challenges';
 
-export type PlayMode = QuizMode;
+export type ChronoPlayMode = 'chrono-player' | 'chrono-venue';
+export type PlayMode = QuizMode | ChronoPlayMode;
 import KKScreen from '../components/kk/KKScreen';
 import { img } from '../components/kk/images';
 import { Art, KText, ScreenHeaderBack } from '../components/kk/parts';
@@ -21,19 +22,21 @@ type Props = {
   onTabPress: (tab: TabKey) => void;
 };
 
-const modes: { mode: PlayMode; lines: [string, string]; art: number; border: string; ratio: number }[] = [
+const modes: { mode: PlayMode; lines: string[]; art: number; border: string; ratio: number }[] = [
   { mode: 'player', lines: ['PLAYER', 'ID'], art: img.modePlayer, border: 'rgba(120,200,255,0.9)', ratio: 0.96 },
   { mode: 'club', lines: ['CLUB', 'ID'], art: img.modeClub, border: 'rgba(150,235,90,0.9)', ratio: 0.96 },
   { mode: 'stadium', lines: ['STADIUM', 'ID'], art: img.modeStadium, border: 'rgba(255,205,70,0.9)', ratio: 1.03 },
   { mode: 'career', lines: ['CAREER', 'PATH'], art: img.modeCareer, border: 'rgba(205,150,255,0.9)', ratio: 1.03 },
   { mode: 'coach', lines: ['COACH', 'PATH'], art: img.modeCoach, border: 'rgba(255,160,70,0.9)', ratio: 1.03 },
   { mode: 'competition', lines: ['CUP', 'ID'], art: img.modeCompetition, border: 'rgba(70,225,225,0.9)', ratio: 1.03 },
+  { mode: 'chrono-player', lines: ['CHRONO', 'PLAYER'], art: img.modeChronoPlayer, border: 'rgba(120,200,255,0.9)', ratio: 0.96 },
+  { mode: 'chrono-venue', lines: ['CHRONO', 'CLUB &', 'STADIUM'], art: img.modeChronoVenue, border: 'rgba(150,235,90,0.9)', ratio: 0.96 },
 ];
 
 export default function PlayScreen({ locale, hints, onStartMode, onBack, onTabPress }: Props) {
   const s = useS();
   const { width: screenWidth } = useWindowDimensions();
-  // Compact grid: three rows of two tiles fit together with the title, the tagline and the hints pill; an odd last tile is centred with the same width.
+  // Grid of two tiles per row (four rows with the two Chrono modes: the screen scrolls); an odd last tile is centred with the same width.
   const tileWidth = Math.min(s(146), (screenWidth - 2 * s(17) - s(12)) / 2);
   const t = kkCopy[locale];
   const backdrop = (
@@ -103,7 +106,7 @@ function ModeTile({ s, item, onPress, width }: { s: (n: number) => number; item:
           <Art source={item.art} resizeMode="stretch" />
           <View style={{ position: 'absolute', left: s(10), right: s(10), top: '58%', bottom: s(6 * k), alignItems: 'center', justifyContent: 'center' }}>
             {item.lines.map((line) => (
-              <KText key={line} style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(29 * k), lineHeight: s(32 * k), color: kk.white, textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 }}>{line}</KText>
+              <KText key={line} numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(29 * k * (item.lines.length > 2 ? 0.68 : 1)), lineHeight: s(32 * k * (item.lines.length > 2 ? 0.68 : 1)), color: kk.white, textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 }}>{line}</KText>
             ))}
           </View>
         </View>

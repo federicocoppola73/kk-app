@@ -5,8 +5,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markSeenIds, pickFresh, pickMixed } from '../utils/freshPick';
 
-export type SeenMode = 'player' | 'career' | 'coach' | 'club' | 'stadium' | 'competition';
-const MODES: SeenMode[] = ['player', 'career', 'coach', 'club', 'stadium', 'competition'];
+export type SeenMode = 'player' | 'career' | 'coach' | 'club' | 'stadium' | 'competition' | 'chronoPlayer' | 'chronoVenue';
+const MODES: SeenMode[] = ['player', 'career', 'coach', 'club', 'stadium', 'competition', 'chronoPlayer', 'chronoVenue'];
 const KEY = 'kk-seen-v1-';
 
 const cache: Partial<Record<SeenMode, string[]>> = {};
@@ -48,4 +48,16 @@ export function pickUnseen<T extends { id: string }>(
   const picked = mix ? pickMixed(pool, seen, count, shuffle, mix.tierOf, mix.shares) : pickFresh(pool, seen, count, shuffle);
   markSeen(mode, picked.map((item) => item.id));
   return picked;
+}
+
+/** Gli elementi gia' visti in una modalita' (per le modalita' che compongono le domande da se', come Chrono). */
+export function getSeen(mode: SeenMode): ReadonlySet<string> {
+  void load(mode);
+  return new Set(cache[mode] ?? []);
+}
+
+/** Dimentica quanto visto in una modalita': si usa quando i dati sono finiti e si riparte da capo. */
+export function resetSeen(mode: SeenMode): void {
+  cache[mode] = [];
+  persist(mode);
 }

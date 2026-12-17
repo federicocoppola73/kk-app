@@ -9,10 +9,10 @@ import type { SupportedLocale } from '../../i18n/locales';
 import { clearTournamentFeedback, useTournamentFeedback } from '../../services/tournaments';
 import { playSound } from '../../services/sound';
 
-export type QuizKind = 'player' | 'club' | 'stadium' | 'career' | 'coach' | 'competition';
+export type QuizKind = 'player' | 'club' | 'stadium' | 'career' | 'coach' | 'competition' | 'chrono-player' | 'chrono-venue';
 
-const MODE_ART = { player: img.modePlayer, club: img.modeClub, stadium: img.modeStadium, career: img.modeCareer, coach: img.modeCoach, competition: img.modeCompetition } as const;
-const MODE_TITLE: Record<QuizKind, string> = { player: 'PLAYER ID', club: 'CLUB ID', stadium: 'STADIUM ID', career: 'CAREER PATH', coach: 'COACH PATH', competition: 'CUP ID' };
+const MODE_ART = { player: img.modePlayer, club: img.modeClub, stadium: img.modeStadium, career: img.modeCareer, coach: img.modeCoach, competition: img.modeCompetition, 'chrono-player': img.modeChronoPlayer, 'chrono-venue': img.modeChronoVenue } as const;
+const MODE_TITLE: Record<QuizKind, string> = { player: 'PLAYER ID', club: 'CLUB ID', stadium: 'STADIUM ID', career: 'CAREER PATH', coach: 'COACH PATH', competition: 'CUP ID', 'chrono-player': 'CHRONO PLAYER', 'chrono-venue': 'CHRONO CLUB & STADIUM' };
 
 /** Card with the same look as the Home / Sfide cards. */
 export function KCard({ children, style }: { children: React.ReactNode; style?: object }) {
@@ -52,7 +52,7 @@ export function QuizFrame({ kind, onBack, points, index, total, question, hideBo
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: (footer ? s(190) : s(28)) + lift }}>
           <View style={{ height: s(50), flexDirection: 'row', alignItems: 'center', paddingHorizontal: s(10), marginTop: s(2) }}>
             <ScreenHeaderBack onPress={onBack} label="Back" />
-            <KText style={{ flex: 1, textAlign: 'center', fontFamily: fonts.condHeavyItalic, fontSize: s(29), color: kk.white }}>{MODE_TITLE[kind]}</KText>
+            <KText numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, textAlign: 'center', fontFamily: fonts.condHeavyItalic, fontSize: s(29), color: kk.white }}>{MODE_TITLE[kind]}</KText>
             <View style={{ minWidth: s(40), alignItems: 'flex-end' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', height: s(32), paddingLeft: s(8), paddingRight: s(11), borderRadius: s(16), backgroundColor: 'rgba(10,45,86,0.9)', borderWidth: 1, borderColor: 'rgba(96,150,215,0.4)' }}>
                 <Star size={s(19)} />

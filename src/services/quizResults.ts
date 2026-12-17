@@ -10,9 +10,12 @@ import { levelFromXp } from '../utils/level';
 import { clearTournamentFeedback, readTournamentSlots, setTournamentFeedback, writeTournamentSlots, type TournamentFeedback } from './tournaments';
 
 export type QuizMode = 'player' | 'club' | 'career' | 'stadium' | 'coach' | 'competition';
+/** Modalità con risultato salvato: i sei quiz e le due Chrono. */
+export type ResultMode = QuizMode | 'chrono-player' | 'chrono-venue';
+const RESULT_MODES: ResultMode[] = ['player', 'club', 'career', 'stadium', 'coach', 'competition', 'chrono-player', 'chrono-venue'];
 
 export type CompletedQuizResult = {
-  mode: QuizMode;
+  mode: ResultMode;
   points: number;
   correctAnswers: number;
   totalQuestions: number;
@@ -73,7 +76,7 @@ export async function recordCompletedQuiz(
   const hintsUsed = Number.isSafeInteger(result.hintsUsed) ? Math.max(0, Math.min(50, result.hintsUsed as number)) : 0;
 
   if (
-    !['player', 'club', 'career', 'stadium', 'coach', 'competition'].includes(mode) ||
+    !RESULT_MODES.includes(mode) ||
     !Number.isSafeInteger(points) ||
     points < 0 ||
     points > 2000 ||
@@ -90,6 +93,9 @@ export async function recordCompletedQuiz(
   const profileRef = doc(db, 'users', uid);
   const xpAwarded = calculateQuizXp(correctAnswers);
 
+  // Le modalità Chrono contano per XP, punti e classifiche generali, ma restano fuori dai tornei weekend e settimanale.
+  const countsForTournaments = !mode.startsWith('chrono-');
+
   clearTournamentFeedback();
   let feedback: TournamentFeedback[] = [];
   const outcome = await runTransaction(db, async (transaction) => {
@@ -102,7 +108,7 @@ export async function recordCompletedQuiz(
     }
 
     const profile = profileSnapshot.data();
-    const tournamentSlots = await readTournamentSlots(transaction, uid);
+    const tournamentSlots = countsForTournaments ? await readTournamentSlots(transaction, uid) : null;
     const currentXp = typeof profile.xp === 'number' ? profile.xp : 0;
     const nextXp = currentXp + xpAwarded;
     const currentPoints = typeof profile.points === 'number' ? profile.points : 0;
@@ -110,7 +116,7 @@ export async function recordCompletedQuiz(
 
     await syncLeaderboardEntry(transaction, uid, { nickname: String(profile.nickname), nicknameKey: String(profile.nicknameKey), countryCode: typeof profile.countryCode === 'string' ? profile.countryCode : null, xp: nextXp, points: nextPoints, level: calculateLevel(nextXp) });
 
-    feedback = writeTournamentSlots(transaction, tournamentSlots, { uid, nickname: String(profile.nickname), countryCode: typeof profile.countryCode === 'string' ? profile.countryCode : null }, points, serverTimestamp);
+    if (tournamentSlots) feedback = writeTournamentSlots(transaction, tournamentSlots, { uid, nickname: String(profile.nickname), countryCode: typeof profile.countryCode === 'string' ? profile.countryCode : null }, points, serverTimestamp);
 
     transaction.set(resultRef, {
       mode,

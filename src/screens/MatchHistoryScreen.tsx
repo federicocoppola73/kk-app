@@ -18,6 +18,9 @@ const MODE_LABELS: Record<string, Record<SupportedLocale, string>> = {
   career: { it:'Carriera', en:'Career Path', es:'Trayectoria', fr:'Parcours', de:'Karriereweg' },
   stadium: { it:'Stadio', en:'Stadium', es:'Estadio', fr:'Stade', de:'Stadion' },
   coach: { it:'Allenatore', en:'Coach Path', es:'Entrenador', fr:'Entraîneur', de:'Trainer' },
+  competition: { it:'Cup ID', en:'Cup ID', es:'Cup ID', fr:'Cup ID', de:'Cup ID' },
+  'chrono-player': { it:'Chrono Calciatori', en:'Chrono Players', es:'Chrono Jugadores', fr:'Chrono Joueurs', de:'Chrono Spieler' },
+  'chrono-venue': { it:'Chrono Club & Stadi', en:'Chrono Clubs & Stadiums', es:'Chrono Clubes y Estadios', fr:'Chrono Clubs et Stades', de:'Chrono Vereine & Stadien' },
 };
 
 export default function MatchHistoryScreen({ locale, authUser, onBack }: Props) {

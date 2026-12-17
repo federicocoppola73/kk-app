@@ -3,7 +3,7 @@
  * - Badge SINGOLI (thresholds = null): si sbloccano una volta, immagine oro, nessuna scritta del livello.
  * - Badge A LIVELLI: bronzo, argento, oro; thresholds[i] è il traguardo del livello i + 1.
  */
-export const BADGE_IDS = ['kickoff', 'streak7', 'sharpshooter', 'duelist', 'collector', 'mister', 'scout', 'president', 'groundhopper', 'detective', 'cupking', 'weekendpodium', 'weekpodium'] as const;
+export const BADGE_IDS = ['kickoff', 'streak7', 'sharpshooter', 'duelist', 'collector', 'mister', 'scout', 'president', 'groundhopper', 'detective', 'cupking', 'timekeeper', 'historian', 'weekendpodium', 'weekpodium'] as const;
 export type BadgeId = (typeof BADGE_IDS)[number];
 export type BadgeTier = 'bronze' | 'silver' | 'gold';
 export const TIERS: BadgeTier[] = ['bronze', 'silver', 'gold'];
@@ -57,6 +57,14 @@ export const BADGES: BadgeDef[] = [
     images: [require('../../assets/ui/badges/badge_cupking_bronze.png'), require('../../assets/ui/badges/badge_cupking_silver.png'), require('../../assets/ui/badges/badge_cupking_gold.png')],
   },
   {
+    id: 'timekeeper', thresholds: [5, 20, 50],
+    images: [require('../../assets/ui/badges/badge_timekeeper_bronze.png'), require('../../assets/ui/badges/badge_timekeeper_silver.png'), require('../../assets/ui/badges/badge_timekeeper_gold.png')],
+  },
+  {
+    id: 'historian', thresholds: [5, 20, 50],
+    images: [require('../../assets/ui/badges/badge_historian_bronze.png'), require('../../assets/ui/badges/badge_historian_silver.png'), require('../../assets/ui/badges/badge_historian_gold.png')],
+  },
+  {
     id: 'weekendpodium', thresholds: [5, 10, 20],
     images: [require('../../assets/ui/badges/badge_weekendpodium_bronze.png'), require('../../assets/ui/badges/badge_weekendpodium_silver.png'), require('../../assets/ui/badges/badge_weekendpodium_gold.png')],
   },
@@ -66,8 +74,8 @@ export const BADGES: BadgeDef[] = [
   },
 ];
 
-/** Badge delle sei modalità di quiz: id del badge -> modalità dei risultati (users/{uid}/results.mode). */
-export const MODE_BADGES: Partial<Record<BadgeId, string>> = { scout: 'player', president: 'club', groundhopper: 'stadium', detective: 'career', mister: 'coach', cupking: 'competition' };
+/** Badge delle otto modalità di quiz (sei quiz e due Chrono): id del badge -> modalità dei risultati (users/{uid}/results.mode). */
+export const MODE_BADGES: Partial<Record<BadgeId, string>> = { scout: 'player', president: 'club', groundhopper: 'stadium', detective: 'career', mister: 'coach', cupking: 'competition', timekeeper: 'chrono-player', historian: 'chrono-venue' };
 
 export const BADGE_LOCKED_IMAGE: number = require('../../assets/ui/badges/badge_locked.png');
 
