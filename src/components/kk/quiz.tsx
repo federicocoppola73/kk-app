@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Image, Platform, Pressable, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +7,7 @@ import { img } from './images';
 import { Chevron, KText, ScreenHeaderBack, Star } from './parts';
 import type { SupportedLocale } from '../../i18n/locales';
 import { clearTournamentFeedback, useTournamentFeedback } from '../../services/tournaments';
+import { playSound } from '../../services/sound';
 
 export type QuizKind = 'player' | 'club' | 'stadium' | 'career' | 'coach' | 'competition';
 
@@ -225,6 +226,8 @@ type FeedbackProps = { correct: boolean; title: string; detail: string; buttonLa
 
 export function FeedbackCard({ correct, title, detail, buttonLabel, onContinue }: FeedbackProps) {
   const s = useS();
+  // La carta compare a ogni risposta: suona una volta, giusta o sbagliata.
+  useEffect(() => { playSound(correct ? 'correct' : 'wrong'); }, [correct]);
   return (
     <KCard style={{ marginHorizontal: s(15), paddingVertical: s(12), paddingHorizontal: s(14), alignItems: 'center', borderColor: correct ? 'rgba(88,216,42,0.7)' : 'rgba(255,93,82,0.7)', elevation: 8, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } }}>
       <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(30), lineHeight: s(32), color: correct ? kk.green : '#FF6A5F' }}>{title}</KText>

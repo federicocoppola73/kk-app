@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image, Modal, Pressable, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { kk, fonts, useS } from '../../theme/kk';
@@ -6,6 +6,7 @@ import type { SupportedLocale } from '../../i18n/locales';
 import { badgeDescription, badgeTierLabel, badgesCopy } from '../../i18n/badgesCopy';
 import { TIER_COLORS, badgeById, badgeImage, badgeTier, type BadgeId } from '../../data/badges';
 import { shareBadge, shareBadgeImage } from '../../services/badges';
+import { playSound } from '../../services/sound';
 import BadgeShareCard, { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from './BadgeShareCard';
 import { KCard, YellowButton } from './quiz';
 import { KText } from './parts';
@@ -32,6 +33,8 @@ export default function BadgeModal({ badgeId, level, locale, nickname, isNew, on
   const tierLabel = badgeTierLabel(locale, badgeId, level);
   const cardRef = useRef<React.ComponentRef<typeof View>>(null);
   const [busy, setBusy] = useState(false);
+  // Suono di festa solo quando il badge e' appena stato sbloccato, non quando lo si riapre dal profilo.
+  useEffect(() => { if (isNew) playSound('badge'); }, [isNew, badgeId, level]);
 
   // Cattura la scheda (fuori schermo) come PNG 1080 x 1920 e apre il menu di condivisione; se qualcosa non va, condivide solo il testo.
   const share = async () => {
