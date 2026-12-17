@@ -12,3 +12,8 @@ yarn-debug.log*
 *.p8
 *.p12
 *.mobileprovision
+
+# Chiavi di servizio Firebase (non committare mai)
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+credentials.json
