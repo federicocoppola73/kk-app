@@ -38,7 +38,7 @@ export default function LevelsModal({ visible, locale, level, onClose }: { visib
           <KCard style={{ padding: s(18) }}>
             <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(30), lineHeight: s(34), color: kk.yellow, textAlign: 'center' }}>{TEXT.title[locale]}</KText>
             <KText style={{ fontFamily: fonts.semi, fontSize: s(14), lineHeight: s(19), color: '#D3E0F2', textAlign: 'center', marginTop: s(4), marginBottom: s(10) }}>{intro(locale)}</KText>
-            <ScrollView style={{ maxHeight: s(430) }} showsVerticalScrollIndicator={false}>
+            <ScrollView style={{ maxHeight: s(540) }} showsVerticalScrollIndicator={false}>
               {LEVEL_TITLE_STARTS.map((start, i) => {
                 const last = i === LEVEL_TITLE_STARTS.length - 1;
                 const range = last ? `${start}+` : `${start}-${LEVEL_TITLE_STARTS[i + 1] - 1}`;
