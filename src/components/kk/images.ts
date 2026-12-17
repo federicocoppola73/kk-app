@@ -27,6 +27,8 @@ export const img = {
   modeCareer: require('../../../assets/ui/mode_career.jpg'),
   modeCoach: require('../../../assets/ui/mode_coach.jpg'),
   modeCompetition: require('../../../assets/ui/mode_competition.jpg'),
+  modeChronoPlayer: require('../../../assets/ui/mode_chrono_player.jpg'),
+  modeChronoVenue: require('../../../assets/ui/mode_chrono_venue.jpg'),
   tabHomeOn: require('../../../assets/ui/tab_home_on.png'),
   tabHomeOff: require('../../../assets/ui/tab_home_off.png'),
   tabTrophyOn: require('../../../assets/ui/tab_trophy_on.png'),

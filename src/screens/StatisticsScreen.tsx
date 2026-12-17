@@ -16,6 +16,8 @@ const MODES = [
   { id:'stadium', labels:{it:'STADIO',en:'STADIUM',es:'ESTADIO',fr:'STADE',de:'STADION'} },
   { id:'coach', labels:{it:'ALLENATORE',en:'COACH PATH',es:'ENTRENADOR',fr:'ENTRAÎNEUR',de:'TRAINER'} },
   { id:'competition', labels:{it:'COMPETIZIONI',en:'COMPETITIONS',es:'COMPETICIONES',fr:'COMPÉTITIONS',de:'WETTBEWERBE'} },
+  { id:'chrono-player', labels:{it:'CHRONO CALCIATORI',en:'CHRONO PLAYERS',es:'CHRONO JUGADORES',fr:'CHRONO JOUEURS',de:'CHRONO SPIELER'} },
+  { id:'chrono-venue', labels:{it:'CHRONO CLUB & STADI',en:'CHRONO CLUBS & STADIUMS',es:'CHRONO CLUBES Y ESTADIOS',fr:'CHRONO CLUBS ET STADES',de:'CHRONO VEREINE & STADIEN'} },
 ] as const;
 
 const EMPTY_STATS = (): ModeStats => ({ matches: 0, correctAnswers: 0, totalQuestions: 0 });
