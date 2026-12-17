@@ -8,7 +8,7 @@ import { KText, ScreenHeaderBack } from '../components/kk/parts';
 import type { TabKey } from '../components/kk/TabBar';
 import type { SupportedLocale } from '../i18n/locales';
 import { badgeDescription, badgeTierLabel, badgesCopy } from '../i18n/badgesCopy';
-import { BADGES, BADGE_LOCKED_IMAGE, TIER_COLORS, badgeImage, badgeTier, type BadgeId } from '../data/badges';
+import { BADGES, BADGE_LOCKED_IMAGE, TIER_COLORS, TOTAL_BADGE_LEVELS, badgeImage, badgeLevelsDone, badgeTier, type BadgeId } from '../data/badges';
 import { subscribeBadges, type UnlockedBadges } from '../services/badges';
 
 type Props = { locale: SupportedLocale; uid: string; nickname: string; onBack: () => void; onTabPress: (tab: TabKey) => void };
@@ -25,7 +25,7 @@ export default function BadgesScreen({ locale, uid, nickname, onBack, onTabPress
     setFailed(true);
   }), [uid]);
 
-  const count = unlocked ? BADGES.filter((badge) => unlocked[badge.id] !== undefined).length : 0;
+  const count = unlocked ? badgeLevelsDone(unlocked) : 0;
 
   return (
     <KKScreen locale={locale} activeTab="profile" onTabPress={onTabPress}>
@@ -42,7 +42,7 @@ export default function BadgesScreen({ locale, uid, nickname, onBack, onTabPress
 
       {unlocked ? (
         <>
-          <KText style={{ marginHorizontal: s(18), marginTop: s(10), fontFamily: fonts.condHeavy, fontSize: s(24), color: kk.yellow }}>{count}/{BADGES.length}</KText>
+          <KText style={{ marginHorizontal: s(18), marginTop: s(10), fontFamily: fonts.condHeavy, fontSize: s(24), color: kk.yellow }}>{count}/{TOTAL_BADGE_LEVELS}</KText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: s(11), marginTop: s(6) }}>
             {BADGES.map((badge) => {
               const level = unlocked[badge.id];

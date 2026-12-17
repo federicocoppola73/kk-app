@@ -103,3 +103,12 @@ export const badgeTier = (badge: BadgeDef, level: number): BadgeTier | null => (
 export const badgeGoal = (badge: BadgeDef, level: number): number | null => (badge.thresholds ? badge.thresholds[clampLevel(badge, level) - 1] : null);
 /** Quanti livelli (0..3) corrispondono a un conteggio. */
 export const levelForCount = (badge: BadgeDef, count: number): number => (badge.thresholds ? badge.thresholds.filter((goal) => count >= goal).length : count > 0 ? 1 : 0);
+
+/** Totale dei traguardi: un badge singolo vale 1, uno a livelli vale 3 (bronzo, argento, oro). */
+export const TOTAL_BADGE_LEVELS: number = BADGES.reduce((sum, badge) => sum + maxLevel(badge), 0);
+/** Traguardi ottenuti: per ogni badge sbloccato, il suo livello (1 per i singoli, da 1 a 3 per gli altri). */
+export const badgeLevelsDone = (unlocked: Partial<Record<string, number>>): number =>
+  BADGES.reduce((sum, badge) => {
+    const level = unlocked[badge.id];
+    return level === undefined ? sum : sum + Math.min(maxLevel(badge), Math.max(1, Math.floor(level) || 1));
+  }, 0);
