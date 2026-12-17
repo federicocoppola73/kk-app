@@ -108,4 +108,4 @@ Pubblicazione, dal PC: `npm --prefix functions install`, poi `firebase login` e 
 - I file si rigenerano con `python3 scripts/generate_audio.py` (numpy e scipy; tutto sintetizzato, nessun campione esterno, nessuna licenza da rispettare). Dipendenza: `expo-audio`, quindi per gli store serve una build nativa nuova (in Expo Go funziona).
 
 ## Titoli di livello
-- Ogni fascia di livelli ha un titolo (1-5, 6-10, 11-30, 31-50, 51-70, 71-90, oltre 90) in `src/utils/levelTitle.ts`, nelle cinque lingue. Si calcola dal livello, non si salva su Firestore. Si vede nella Home (sopra gli XP) e nel Profilo (sopra la riga del livello).
+- Ogni fascia di livelli ha un titolo (1-5, 6-10, 11-30, 31-50, 51-70, 71-90, oltre 90) in `src/utils/levelTitle.ts`, nelle cinque lingue. Si calcola dal livello, non si salva su Firestore. Si vede nella Home (sopra gli XP) e nel Profilo (sopra la riga del livello). Toccando la scheda degli XP nella Home si apre il riepilogo `LevelsModal` con le fasce e gli XP totali per raggiungerle (calcolati da `levelStartXp`).

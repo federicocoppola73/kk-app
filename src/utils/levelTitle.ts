@@ -25,3 +25,8 @@ export function levelTier(level: number): number {
 export function levelTitle(level: number, locale: SupportedLocale): string {
   return TITLES[levelTier(level)][LANG_INDEX[locale] ?? 1];
 }
+
+/** Titolo di una fascia (0 = la prima). */
+export function levelTierTitle(tier: number, locale: SupportedLocale): string {
+  return TITLES[Math.max(0, Math.min(TITLES.length - 1, tier))][LANG_INDEX[locale] ?? 1];
+}

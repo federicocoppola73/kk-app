@@ -13,6 +13,7 @@ import { img } from '../components/kk/images';
 import { Art, Chevron, DailyBadge, DoneButton, KText, PlayButton, Star } from '../components/kk/parts';
 import type { TabKey } from '../components/kk/TabBar';
 import TodayModal from '../components/kk/TodayModal';
+import LevelsModal from '../components/kk/LevelsModal';
 
 export type HintCounts = { fiftyFifty: number; revealAnswer: number };
 
@@ -33,6 +34,7 @@ type Props = {
 export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, dailyDone = false, onPlayDaily, onOpenSettings, onTabPress }: Props) {
   const s = useS();
   const [showToday, setShowToday] = useState(false);
+  const [showLevels, setShowLevels] = useState(false);
   const t = kkCopy[locale];
   const { shownLevel, nextLevel, xpToNext, fraction } = levelProgress(xp, level);
   const xpLabel = xp === null ? '—' : formatNumber(xp, locale);
@@ -62,6 +64,7 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, d
 
       {/* XP / LEVEL */}
       <View style={{ marginHorizontal: s(15), marginTop: s(4) }}>
+        <Pressable onPress={() => setShowLevels(true)} accessibilityRole="button">
         <LinearGradient colors={['#0B315C', '#07244B']} style={[styles.card, { height: s(78), borderRadius: s(20) }]}>
           <View style={{ paddingLeft: s(95), paddingRight: s(12), flex: 1, justifyContent: 'center' }}>
             <KText numberOfLines={1} style={{ fontFamily: fonts.heavy, fontSize: s(13), lineHeight: s(16), letterSpacing: 0.6, color: kk.yellow }}>{levelTitle(shownLevel, locale).toUpperCase()}</KText>
@@ -75,6 +78,7 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, d
             <KText style={{ fontFamily: fonts.semi, fontSize: s(15), lineHeight: s(19), color: '#9FB4D0' }}>{t.toLevel} {nextLevel}</KText>
           </View>
         </LinearGradient>
+        </Pressable>
         <Pressable onPress={() => onTabPress('profile')} accessibilityRole="button" accessibilityLabel={t.tabProfile} style={{ position: 'absolute', left: s(6), top: s(-5), width: s(65), height: s(78), alignItems: 'center', justifyContent: 'center' }}>
           <Image source={img.shield} resizeMode="contain" style={{ width: s(65), height: s(78) }} />
           <KText style={{ position: 'absolute', fontFamily: fonts.heavy, fontSize: s(33), color: kk.white }}>{String(shownLevel).padStart(2, '0')}</KText>
@@ -120,6 +124,7 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, d
           <Chevron size={s(14)} thickness={s(3.4)} />
         </LinearGradient>
       </Pressable>
+      <LevelsModal visible={showLevels} locale={locale} level={shownLevel} onClose={() => setShowLevels(false)} />
       <TodayModal visible={showToday} locale={locale} onClose={() => setShowToday(false)} />
     </KKScreen>
   );
