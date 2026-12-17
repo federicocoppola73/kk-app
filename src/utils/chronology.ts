@@ -20,8 +20,11 @@ export type ChronoMode = 'player' | 'venue';
 export type ChronoKind = 'player' | 'club' | 'stadium';
 
 export const CHRONO_CARDS = 4;
+/** Tentativi massimi in assoluto (livello difficile); gli altri livelli ne hanno 3, vedi `chronoMaxAttempts`. */
 export const CHRONO_MAX_ATTEMPTS = 4;
-/** Punti di un round risolto al primo, secondo, terzo, quarto tentativo. */
+/** Tentativi a disposizione in un round: 4 nel livello difficile, 3 negli altri. */
+export const chronoMaxAttempts = (level: ChronoLevel): number => (level === 'hard' ? 4 : 3);
+/** Punti di un round risolto al primo, secondo, terzo, quarto tentativo (il quarto esiste solo nel difficile). */
 export const CHRONO_POINTS = [100, 70, 45, 25];
 
 /** Anni tra una carta e la successiva (minimo e massimo). */

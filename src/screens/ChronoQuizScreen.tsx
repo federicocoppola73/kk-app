@@ -30,7 +30,7 @@ import { getSeen, markSeen, resetSeen, type SeenMode } from '../services/seenIte
 import { cityName, countryName, fameTier, type ClubItem, type StadiumItem } from '../utils/clubFormat';
 import { flagEmoji } from '../utils/footballFormat';
 import {
-  CHRONO_CARDS, CHRONO_GAME_LENGTH, CHRONO_MAX_ATTEMPTS, checkChronoGuess, chronoCountsAsCorrect, chronoPoints, createChronoGame,
+  CHRONO_CARDS, CHRONO_GAME_LENGTH, checkChronoGuess, chronoCountsAsCorrect, chronoMaxAttempts, chronoPoints, createChronoGame,
   pickChronoLock, pickChronoReveal, type ChronoEntry, type ChronoLevel, type ChronoMode, type ChronoRound, type ChronoSources,
 } from '../utils/chronology';
 
@@ -187,6 +187,7 @@ function ChronoGame({ mode, locale, onBack, sources, football, clubs }: Props & 
   // L'ordine in cui l'aiuto 50/50 scopre gli anni: due carte a caso per ogni round.
   const revealOrder = useMemo(() => (round ? pickChronoReveal(round, CHRONO_CARDS) : []), [round]);
   const done = status !== 'playing';
+  const maxAttempts = round ? chronoMaxAttempts(round.level) : 3;
   const allPlaced = placed.every(Boolean);
 
   const resetRoundState = () => {
@@ -224,7 +225,7 @@ function ChronoGame({ mode, locale, onBack, sources, football, clubs }: Props & 
       if (chronoCountsAsCorrect(attempt)) setSolvedCount((v) => v + 1);
       setLocked(Array<boolean>(CHRONO_CARDS).fill(true));
       setStatus('solved');
-    } else if (attempt >= CHRONO_MAX_ATTEMPTS) {
+    } else if (attempt >= chronoMaxAttempts(round.level)) {
       setPlaced(round.solution);
       setLocked(Array<boolean>(CHRONO_CARDS).fill(true));
       setStatus('failed');
@@ -274,7 +275,7 @@ function ChronoGame({ mode, locale, onBack, sources, football, clubs }: Props & 
         {!showResult && round ? (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: s(18), marginTop: s(12) }}>
-              <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), letterSpacing: 0.8, color: kk.soft }}>{text(CHRONO_TEXT.attempt).toUpperCase()} {Math.min(attempts + (done ? 0 : 1), CHRONO_MAX_ATTEMPTS)} / {CHRONO_MAX_ATTEMPTS}</KText>
+              <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), letterSpacing: 0.8, color: kk.soft }}>{text(CHRONO_TEXT.attempt).toUpperCase()} {Math.min(attempts + (done ? 0 : 1), maxAttempts)} / {maxAttempts}</KText>
               <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), letterSpacing: 0.8, color: LEVEL_COLORS[round.level] }}>{text(CHRONO_LEVEL[round.level])}</KText>
             </View>
             <KText style={{ marginHorizontal: s(18), marginTop: s(4), fontFamily: fonts.semi, fontSize: s(14.5), color: kk.soft }}>
