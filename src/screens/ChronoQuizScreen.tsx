@@ -17,7 +17,7 @@ import QuizCountdown from '../components/QuizCountdown';
 import QuizHelpControls from '../components/QuizHelpControls';
 import { kk, fonts, useS } from '../theme/kk';
 import { kkCopy } from '../i18n/kkCopy';
-import { CHRONO_LEVEL, CHRONO_QUESTION, CHRONO_TEXT } from '../i18n/chronoCopy';
+import { CHRONO_LEVEL, CHRONO_ORDER, CHRONO_QUESTION, CHRONO_TEXT } from '../i18n/chronoCopy';
 import { translations } from '../i18n/translations';
 import type { SupportedLocale } from '../i18n/locales';
 import { useQuizExitConfirmation } from '../hooks/useQuizExitConfirmation';
@@ -279,9 +279,9 @@ function ChronoGame({ mode, locale, onBack, sources, football, clubs }: Props & 
               <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), letterSpacing: 0.8, color: LEVEL_COLORS[round.level] }}>{text(CHRONO_LEVEL[round.level])}</KText>
             </View>
             <KText style={{ marginHorizontal: s(18), marginTop: s(4), fontFamily: fonts.semi, fontSize: s(14.5), color: kk.soft }}>
-              {status === 'playing' && lastCorrect !== null ? `${lastCorrect} / ${CHRONO_CARDS} ${text(CHRONO_TEXT.inPlace)} · ` : ''}{text(CHRONO_TEXT.hint)}
+              {status === 'playing' && lastCorrect !== null ? `${lastCorrect} / ${CHRONO_CARDS} ${text(CHRONO_TEXT.inPlace)} · ` : ''}{round ? text(CHRONO_ORDER[round.kind].hint) : ''}
             </KText>
-            <KText style={{ ...small, marginHorizontal: s(18), marginTop: s(8) }}>↑ {text(CHRONO_TEXT.oldest)}</KText>
+            <KText style={{ ...small, marginHorizontal: s(18), marginTop: s(8) }}>↑ {round ? text(CHRONO_ORDER[round.kind].first) : ''}</KText>
             <View style={{ marginTop: s(4) }}>
               {cards.map((card) => {
                 const info = cardInfo(round.kind, card.id, football, clubs, locale);
@@ -309,7 +309,7 @@ function ChronoGame({ mode, locale, onBack, sources, football, clubs }: Props & 
                 );
               })}
             </View>
-            <KText style={{ ...small, marginHorizontal: s(18), marginTop: s(10), textAlign: 'right' }}>{text(CHRONO_TEXT.newest)} ↓</KText>
+            <KText style={{ ...small, marginHorizontal: s(18), marginTop: s(10), textAlign: 'right' }}>{round ? text(CHRONO_ORDER[round.kind].last) : ''} ↓</KText>
             <QuizHelpControls key={roundIndex} locale={locale} optionIds={revealOrder} correctAnswerId="" disabled={done} onFiftyFifty={(ids) => setRevealed(ids)} onRevealAnswer={lockOne} />
             {!done ? (
               <View style={{ marginHorizontal: s(15), marginTop: s(14), opacity: allPlaced ? 1 : 0.4 }} pointerEvents={allPlaced ? 'auto' : 'none'}>
