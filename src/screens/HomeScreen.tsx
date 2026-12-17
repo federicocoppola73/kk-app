@@ -6,6 +6,7 @@ import type { SupportedLocale } from '../i18n/locales';
 import { kkCopy } from '../i18n/kkCopy';
 import { pickText, type DailyChallenge, type QuizMode } from '../data/challenges';
 import { levelProgress } from '../utils/level';
+import { levelTitle } from '../utils/levelTitle';
 import { formatNumber } from '../utils/format';
 import KKScreen from '../components/kk/KKScreen';
 import { img } from '../components/kk/images';
@@ -61,8 +62,9 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, d
 
       {/* XP / LEVEL */}
       <View style={{ marginHorizontal: s(15), marginTop: s(4) }}>
-        <LinearGradient colors={['#0B315C', '#07244B']} style={[styles.card, { height: s(69), borderRadius: s(20) }]}>
+        <LinearGradient colors={['#0B315C', '#07244B']} style={[styles.card, { height: s(78), borderRadius: s(20) }]}>
           <View style={{ paddingLeft: s(95), paddingRight: s(12), flex: 1, justifyContent: 'center' }}>
+            <KText numberOfLines={1} style={{ fontFamily: fonts.heavy, fontSize: s(13), lineHeight: s(16), letterSpacing: 0.6, color: kk.yellow }}>{levelTitle(shownLevel, locale).toUpperCase()}</KText>
             <KText style={{ fontFamily: fonts.heavy, fontSize: s(27), lineHeight: s(30), color: kk.white }}>{xpLabel} XP</KText>
             <View style={{ marginTop: s(4), width: s(187), height: s(11), borderRadius: s(6), backgroundColor: kk.track, overflow: 'hidden' }}>
               <LinearGradient colors={[kk.yellowTop, kk.yellowBottom]} style={{ width: `${Math.round(fraction * 100)}%`, height: '100%', borderRadius: s(6) }} />

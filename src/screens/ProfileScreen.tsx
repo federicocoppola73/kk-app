@@ -11,6 +11,7 @@ import { img } from '../components/kk/images';
 import type { TabKey } from '../components/kk/TabBar';
 import { kkCopy } from '../i18n/kkCopy';
 import { levelProgress } from '../utils/level';
+import { levelTitle } from '../utils/levelTitle';
 import { formatNumber } from '../utils/format';
 import type { SupportedLocale } from '../i18n/locales';
 import { db } from '../services/firebase';
@@ -331,7 +332,8 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
             {userProfile?.countryCode ? `${getCountryName(userProfile.countryCode, locale)} · ` : ''}{authUser.isAnonymous ? labels.guest : labels.registered}
           </KText>
           {!!email && <KText numberOfLines={1} style={{ fontFamily: fonts.semi, fontSize: s(13), color: '#8FB0D6' }}>{email}</KText>}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: s(6) }}>
+          <KText numberOfLines={1} style={{ fontFamily: fonts.heavy, fontSize: s(15), letterSpacing: 0.4, color: kk.yellow, marginTop: s(6) }}>{levelTitle(shownLevel, locale)}</KText>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: s(2) }}>
             <KText style={{ fontFamily: fonts.heavy, fontSize: s(15), color: kk.white }}>{k.level} {shownLevel}</KText>
             <KText numberOfLines={1} style={{ flexShrink: 1, marginLeft: s(8), textAlign: 'right', fontFamily: fonts.bold, fontSize: s(13), color: '#8FB0D6' }}>{userProfile ? `${num(userProfile.xp)} XP · ${xpToNext} ${k.toLevel} ${nextLevel}` : '—'}</KText>
           </View>
