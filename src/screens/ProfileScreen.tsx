@@ -27,6 +27,8 @@ import { getCountryName } from '../data/countries';
 import { collectionsCopy } from '../i18n/collectionsCopy';
 import { badgesCopy } from '../i18n/badgesCopy';
 import { isAlbumComplete, ownedCount, setAvatarChoice, subscribeAlbums } from '../services/collections';
+import { subscribeBadges } from '../services/badges';
+import { TOTAL_BADGE_LEVELS, badgeLevelsDone } from '../data/badges';
 import { ALBUMS, AVATAR_IMAGES, TOTAL_CARDS, type AlbumId, type AvatarChoice } from '../data/collections';
 import AvatarModal from '../components/kk/AvatarModal';
 import { setUserCountry } from '../services/userProfile';
@@ -74,6 +76,8 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [cards, setCards] = useState<{ owned: number; avatar: AvatarChoice; completed: Record<AlbumId, boolean> }>({ owned: 0, avatar: 'none', completed: { undici: false, paesi: false, tornei: false } });
   const [avatarOpen, setAvatarOpen] = useState(false);
+  const [badgesDone, setBadgesDone] = useState(0);
+  useEffect(() => subscribeBadges(authUser.uid, (unlocked) => setBadgesDone(badgeLevelsDone(unlocked)), (error) => console.warn('Unable to load badges:', error)), [authUser.uid]);
   useEffect(() => subscribeAlbums(authUser.uid, (counts, avatar) => setCards({
     owned: ALBUMS.reduce((sum, album) => sum + ownedCount(counts[album.id], album), 0),
     avatar,
@@ -355,7 +359,7 @@ export default function ProfileScreen({ locale, authUser, userProfile, onBack, o
       <Pressable onPress={onViewBadges} accessibilityRole="button">
         <KCard style={{ marginHorizontal: s(15), marginTop: s(10), padding: s(14), flexDirection: 'row', justifyContent: 'space-between' }}>
           <KText style={{ fontFamily: fonts.condHeavyItalic, fontSize: s(22), color: kk.white }}>{badgesCopy(locale).open}</KText>
-          <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(22), color: kk.yellow }}>›</KText>
+          <KText style={{ fontFamily: fonts.condHeavy, fontSize: s(22), color: kk.yellow }}>{badgesDone}/{TOTAL_BADGE_LEVELS}  ›</KText>
         </KCard>
       </Pressable>
 
