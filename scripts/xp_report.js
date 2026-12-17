@@ -49,6 +49,9 @@ const inRange = (ts) => {
     duelliPersi: { xp: 0, count: 0 },
   };
   const users = new Set();
+  const perUser = {};
+  const perKind = {};
+  const addUser = (uid, xp) => { if (uid) perUser[uid] = (perUser[uid] || 0) + xp; };
 
   const results = await db.collectionGroup('results').get();
   for (const doc of results.docs) {
@@ -58,6 +61,7 @@ const inRange = (ts) => {
     if (uid) users.add(uid);
     const xp = quizXp(d.correctAnswers);
     sources.partite.xp += xp;
+    addUser(uid, xp);
     sources.partite.count += 1;
     const m = (sources.partite.perMode[d.mode] ||= { xp: 0, count: 0 });
     m.xp += xp;
@@ -75,6 +79,9 @@ const inRange = (ts) => {
     else bucket = sources.altriBonus;
     bucket.xp += d.xp;
     bucket.count += 1;
+    addUser(doc.ref.parent.parent && doc.ref.parent.parent.id, d.xp);
+    const k = (perKind[d.kind || '(senza tipo)'] ||= { xp: 0, count: 0, valori: {} });
+    k.xp += d.xp; k.count += 1; k.valori[d.xp] = (k.valori[d.xp] || 0) + 1;
     if (bucket.perPlace && bucket.perPlace[d.place] !== undefined) bucket.perPlace[d.place] += d.xp;
   }
 
@@ -87,7 +94,8 @@ const inRange = (ts) => {
   }
 
   const total = Object.values(sources).reduce((sum, s) => sum + (s.xp > 0 ? s.xp : 0), 0);
-  const report = { da: since ? since.toISOString().slice(0, 10) : 'sempre', giocatoriConPartite: users.size, xpGuadagnatiTotali: total, fonti: sources };
+  const earners = Object.values(perUser).sort((a, b) => b - a);
+  const report = { perTipoDiBonus: perKind, xpPerGiocatore: earners, da: since ? since.toISOString().slice(0, 10) : 'sempre', giocatoriConPartite: users.size, xpGuadagnatiTotali: total, fonti: sources };
   if (asJson) { console.log(JSON.stringify(report, null, 2)); return; }
 
   const pct = (xp) => (total > 0 && xp > 0 ? `${((xp / total) * 100).toFixed(1)}%` : '-');
@@ -99,6 +107,13 @@ const inRange = (ts) => {
   console.log('\nPartite per modalita\':');
   for (const [mode, m] of Object.entries(sources.partite.perMode).sort((a, b) => b[1].xp - a[1].xp)) console.log(' ', mode.padEnd(16), String(m.xp).padStart(8), `XP in ${m.count} partite (media ${(m.xp / m.count).toFixed(1)})`);
   if (users.size > 0) console.log(`\nMedia per giocatore: ${(total / users.size).toFixed(0)} XP. Media per partita: ${(sources.partite.xp / Math.max(1, sources.partite.count)).toFixed(1)} XP.`);
+  console.log('\nBonus per tipo (xp: quante volte):');
+  for (const [kind, k] of Object.entries(perKind)) console.log(' ', kind.padEnd(14), String(k.xp).padStart(7), `XP in ${k.count} bonus ->`, Object.entries(k.valori).map(([v, n]) => `${v}x${n}`).join(' '));
+  if (earners.length) {
+    const median = earners[Math.floor(earners.length / 2)];
+    console.log(`\nXP per giocatore (partite + bonus): massimo ${earners[0]}, mediana ${median}, minimo ${earners[earners.length - 1]}. Primi 5: ${earners.slice(0, 5).join(', ')}.`);
+    console.log(`Il primo giocatore ha il ${((earners[0] / Math.max(1, earners.reduce((a, b) => a + b, 0))) * 100).toFixed(0)}% degli XP.`);
+  }
   console.log('\nTornei, XP per posizione (1°/2°/3°):');
   console.log('  weekend  ', Object.values(sources.torneoWeekend.perPlace).join(' / '));
   console.log('  settimana', Object.values(sources.torneoSettimana.perPlace).join(' / '));
