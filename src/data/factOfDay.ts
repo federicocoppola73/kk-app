@@ -42,7 +42,7 @@ function autoText(a: AutoFact, m: number, d: number, l: SupportedLocale): { titl
   const n = a.n[l] || a.n.en || a.q;
   const when = dateText(a.y, m, d, l);
   const text = {
-    it: `Il ${when} nasce ${n}.`, en: `On ${when}, ${n} is born.`, es: `El ${when} nace ${n}.`,
+    it: `${d === 8 || d === 11 ? 'L’' : 'Il '}${when} nasce ${n}.`, en: `On ${when}, ${n} is born.`, es: `El ${when} nace ${n}.`,
     fr: `Le ${when} naît ${n}.`, de: `Am ${when} wird ${n} geboren.`,
   }[l];
   return { title: TITLE[l](n), text };
