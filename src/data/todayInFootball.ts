@@ -1,11 +1,13 @@
 import type { Localized } from './challenges';
+import { pickFactByDate, type AutoFacts } from './factOfDay';
+import OGGI from './oggi.json';
 
-export type FootballFact = { year: number; title: Localized; text: Localized };
+export type FootballFact = { year: number; md?: string; title: Localized; text: Localized };
 
 /** "Oggi nel calcio": one fact per day, picked by day of the year (see pickFactOfTheDay). */
 export const FOOTBALL_FACTS: FootballFact[] = [
   {
-    year: 1930,
+    year: 1930, md: '07-30',
     title: { it: 'Nasce la Coppa del Mondo', en: 'The World Cup is born', es: 'Nace la Copa del Mundo', fr: 'Naissance de la Coupe du monde', de: 'Die Weltmeisterschaft beginnt' },
     text: {
       it: 'In Uruguay si gioca la prima Coppa del Mondo. I padroni di casa battono l’Argentina 4-2 nella finale di Montevideo e vincono il torneo.',
@@ -16,7 +18,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1863,
+    year: 1863, md: '10-26',
     title: { it: 'Nasce la Football Association', en: 'The Football Association is founded', es: 'Nace la Football Association', fr: 'Création de la Football Association', de: 'Die Football Association wird gegründet' },
     text: {
       it: 'Il 26 ottobre 1863, a Londra, viene fondata la Football Association. Da lì parte la scrittura delle prime regole comuni del gioco.',
@@ -27,7 +29,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1904,
+    year: 1904, md: '05-21',
     title: { it: 'Nasce la FIFA', en: 'FIFA is founded', es: 'Nace la FIFA', fr: 'Création de la FIFA', de: 'Die FIFA wird gegründet' },
     text: {
       it: 'Il 21 maggio 1904, a Parigi, sette federazioni nazionali fondano la FIFA, l’organismo che oggi governa il calcio nel mondo.',
@@ -38,7 +40,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1966,
+    year: 1966, md: '07-30',
     title: { it: 'L’Inghilterra campione del mondo', en: 'England win the World Cup', es: 'Inglaterra, campeona del mundo', fr: 'L’Angleterre championne du monde', de: 'England wird Weltmeister' },
     text: {
       it: 'A Wembley l’Inghilterra batte la Germania Ovest 4-2 dopo i tempi supplementari. Geoff Hurst segna una tripletta in finale.',
@@ -49,7 +51,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1970,
+    year: 1970, md: '06-21',
     title: { it: 'Il Brasile si prende la Coppa Rimet', en: 'Brazil keep the Jules Rimet Trophy', es: 'Brasil se queda con la Copa Jules Rimet', fr: 'Le Brésil garde le trophée Jules Rimet', de: 'Brasilien behält den Jules-Rimet-Pokal' },
     text: {
       it: 'In Messico il Brasile batte l’Italia 4-1 in finale e conquista il terzo Mondiale: la Coppa Rimet resta per sempre ai brasiliani.',
@@ -60,7 +62,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1888,
+    year: 1888, md: '09-08',
     title: { it: 'Parte il primo campionato', en: 'The first league kicks off', es: 'Arranca la primera liga', fr: 'Le premier championnat démarre', de: 'Die erste Liga startet' },
     text: {
       it: 'In Inghilterra comincia la Football League, il primo campionato professionistico, con 12 club. Il Preston North End vince senza perdere una partita.',
@@ -82,7 +84,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1872,
+    year: 1872, md: '11-30',
     title: { it: 'La prima partita internazionale', en: 'The first international match', es: 'El primer partido internacional', fr: 'Le premier match international', de: 'Das erste Länderspiel' },
     text: {
       it: 'Il 30 novembre 1872 a Glasgow Scozia e Inghilterra giocano la prima partita internazionale ufficiale: finisce 0-0.',
@@ -93,7 +95,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1934,
+    year: 1934, md: '06-10',
     title: { it: 'L’Italia campione del mondo', en: 'Italy world champions', es: 'Italia, campeona del mundo', fr: 'L’Italie championne du monde', de: 'Italien wird Weltmeister' },
     text: {
       it: 'Il 10 giugno 1934 a Roma l’Italia batte la Cecoslovacchia 2-1 ai supplementari e vince il suo primo Mondiale, giocato in casa.',
@@ -104,7 +106,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1954,
+    year: 1954, md: '07-04',
     title: { it: 'Il miracolo di Berna', en: 'The Miracle of Bern', es: 'El milagro de Berna', fr: 'Le miracle de Berne', de: 'Das Wunder von Bern' },
     text: {
       it: 'Il 4 luglio 1954 la Germania Ovest batte 3-2 la grande Ungheria di Puskás nella finale del Mondiale, a Berna. Gli ungheresi erano imbattuti da quattro anni.',
@@ -115,7 +117,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1956,
+    year: 1956, md: '06-13',
     title: { it: 'La prima Coppa dei Campioni', en: 'The first European Cup', es: 'La primera Copa de Europa', fr: 'La première Coupe des clubs champions', de: 'Der erste Europapokal der Landesmeister' },
     text: {
       it: 'Il 13 giugno 1956 a Parigi il Real Madrid batte 4-3 il Reims nella prima finale della Coppa dei Campioni. Ne vincerà cinque di fila.',
@@ -126,7 +128,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1960,
+    year: 1960, md: '07-10',
     title: { it: 'Il primo Europeo', en: 'The first European Championship', es: 'La primera Eurocopa', fr: 'Le premier Championnat d’Europe', de: 'Die erste Europameisterschaft' },
     text: {
       it: 'Il 10 luglio 1960 a Parigi l’Unione Sovietica batte la Jugoslavia 2-1 ai supplementari e vince il primo Campionato europeo.',
@@ -137,7 +139,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1974,
+    year: 1974, md: '07-07',
     title: { it: 'Il calcio totale in finale', en: 'Total football in the final', es: 'El fútbol total en la final', fr: 'Le football total en finale', de: 'Totaler Fußball im Finale' },
     text: {
       it: 'Il 7 luglio 1974 a Monaco la Germania Ovest batte 2-1 l’Olanda di Cruijff, che era passata in vantaggio dopo due minuti senza che i tedeschi toccassero palla.',
@@ -148,7 +150,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1978,
+    year: 1978, md: '06-25',
     title: { it: 'L’Argentina vince in casa', en: 'Argentina win at home', es: 'Argentina gana en casa', fr: 'L’Argentine gagne à domicile', de: 'Argentinien gewinnt zu Hause' },
     text: {
       it: 'Il 25 giugno 1978 a Buenos Aires l’Argentina batte 3-1 l’Olanda ai supplementari e vince il suo primo Mondiale. Kempes segna due gol.',
@@ -159,7 +161,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1982,
+    year: 1982, md: '07-11',
     title: { it: 'Il Mundial di Paolo Rossi', en: 'Paolo Rossi’s World Cup', es: 'El Mundial de Paolo Rossi', fr: 'La Coupe du monde de Paolo Rossi', de: 'Paolo Rossis Weltmeisterschaft' },
     text: {
       it: 'L’11 luglio 1982 a Madrid l’Italia batte 3-1 la Germania Ovest e vince il suo terzo Mondiale, con i gol di Rossi, Tardelli e Altobelli.',
@@ -170,7 +172,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1986,
+    year: 1986, md: '06-22',
     title: { it: 'Maradona contro l’Inghilterra', en: 'Maradona against England', es: 'Maradona contra Inglaterra', fr: 'Maradona contre l’Angleterre', de: 'Maradona gegen England' },
     text: {
       it: 'Il 22 giugno 1986 a Città del Messico, nei quarti, l’Argentina batte 2-1 l’Inghilterra: Maradona segna prima la “mano de Dios”, poi dopo una corsa di oltre 60 metri.',
@@ -181,7 +183,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1994,
+    year: 1994, md: '07-17',
     title: { it: 'Il rigore di Baggio', en: 'Baggio’s penalty', es: 'El penalti de Baggio', fr: 'Le penalty de Baggio', de: 'Baggios Elfmeter' },
     text: {
       it: 'Il 17 luglio 1994 a Pasadena la finale del Mondiale tra Brasile e Italia finisce 0-0. Si decide ai rigori: il Brasile vince 3-2 dopo l’errore di Roberto Baggio.',
@@ -192,7 +194,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 1998,
+    year: 1998, md: '07-12',
     title: { it: 'La Francia campione del mondo', en: 'France world champions', es: 'Francia, campeona del mundo', fr: 'La France championne du monde', de: 'Frankreich wird Weltmeister' },
     text: {
       it: 'Il 12 luglio 1998 allo Stade de France la Francia batte 3-0 il Brasile e vince il suo primo Mondiale. Zidane segna due gol di testa.',
@@ -203,7 +205,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 2005,
+    year: 2005, md: '05-25',
     title: { it: 'Il miracolo di Istanbul', en: 'The Miracle of Istanbul', es: 'El milagro de Estambul', fr: 'Le miracle d’Istanbul', de: 'Das Wunder von Istanbul' },
     text: {
       it: 'Il 25 maggio 2005 a Istanbul il Liverpool, sotto 3-0 all’intervallo contro il Milan, pareggia 3-3 in sei minuti e vince la Champions League ai rigori.',
@@ -214,7 +216,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 2006,
+    year: 2006, md: '07-09',
     title: { it: 'L’Italia vince il quarto Mondiale', en: 'Italy win a fourth World Cup', es: 'Italia gana su cuarto Mundial', fr: 'L’Italie remporte sa quatrième Coupe du monde', de: 'Italien holt den vierten WM-Titel' },
     text: {
       it: 'Il 9 luglio 2006 a Berlino l’Italia batte la Francia 5-3 ai rigori dopo l’1-1 e vince il suo quarto Mondiale. Nei supplementari Zidane viene espulso.',
@@ -225,7 +227,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 2014,
+    year: 2014, md: '07-08',
     title: { it: 'Il 7-1 del Mineirão', en: 'The 7-1 at the Mineirão', es: 'El 7-1 del Mineirão', fr: 'Le 7-1 du Mineirão', de: 'Das 7:1 im Mineirão' },
     text: {
       it: 'L’8 luglio 2014 a Belo Horizonte la Germania batte 7-1 il Brasile in semifinale: cinque gol nei primi 29 minuti, la sconfitta più pesante della storia della Seleção.',
@@ -236,7 +238,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 2021,
+    year: 2021, md: '07-11',
     title: { it: 'L’Italia campione d’Europa', en: 'Italy European champions', es: 'Italia, campeona de Europa', fr: 'L’Italie championne d’Europe', de: 'Italien ist Europameister' },
     text: {
       it: 'L’11 luglio 2021 a Wembley l’Italia batte l’Inghilterra ai rigori dopo l’1-1 e vince il suo secondo Europeo, 53 anni dopo il primo.',
@@ -247,7 +249,7 @@ export const FOOTBALL_FACTS: FootballFact[] = [
     },
   },
   {
-    year: 2022,
+    year: 2022, md: '12-18',
     title: { it: 'Messi campione del mondo', en: 'Messi, world champion', es: 'Messi, campeón del mundo', fr: 'Messi champion du monde', de: 'Messi ist Weltmeister' },
     text: {
       it: 'Il 18 dicembre 2022 a Lusail l’Argentina batte la Francia ai rigori dopo un 3-3 e vince il Mondiale. Mbappé segna una tripletta in finale.',
@@ -260,7 +262,5 @@ export const FOOTBALL_FACTS: FootballFact[] = [
 ];
 
 export function pickFactOfTheDay(now: Date = new Date()): FootballFact {
-  const start = new Date(now.getFullYear(), 0, 0);
-  const dayOfYear = Math.floor((now.getTime() - start.getTime()) / 86400000);
-  return FOOTBALL_FACTS[dayOfYear % FOOTBALL_FACTS.length];
+  return pickFactByDate(FOOTBALL_FACTS, OGGI as unknown as AutoFacts, now) as FootballFact;
 }
