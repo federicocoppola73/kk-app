@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, Image, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { setTabBadge } from './src/services/tabBadges';
+import { prepareFacts } from './src/services/factsData';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { collection, doc, getCountFromServer, getDoc, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import { useFonts } from 'expo-font';
@@ -91,6 +92,7 @@ function AppContent() {
     BarlowSemiCondensed_800ExtraBold, BarlowSemiCondensed_800ExtraBold_Italic,
     BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold, BarlowCondensed_800ExtraBold_Italic, BarlowCondensed_900Black_Italic,
   });
+  useEffect(() => { prepareFacts(); }, []);   // fatti del giorno: carica quelli sul telefono e scarica i nuovi
   const [hints, setHints] = useState<HintInventory>({ fiftyFifty: 0, revealAnswer: 0 });
   const [screen, setScreen] = useState<Screen>('splash');
   const [chronoMode, setChronoMode] = useState<ChronoMode>('player');

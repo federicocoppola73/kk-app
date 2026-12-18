@@ -5,6 +5,7 @@ import { syncLeaderboardEntry } from './userProfile';
 import { DAILY_FACTS, type DailyFact } from '../data/dailyFacts';
 import { pickDailyFactByDate, type AutoFacts } from '../data/factOfDay';
 import OGGI from '../data/oggi.json';
+import { getFacts } from './factsData';
 
 export type DailyHintKind = 'fiftyFifty' | 'revealAnswer';
 export type DailyRewardResult = {
@@ -37,7 +38,7 @@ function previousDateKey(dateKey: string): string {
 
 function factForDate(dateKey: string): DailyFact {
   const [year, month, day] = dateKey.split('-').map(Number);
-  return pickDailyFactByDate(DAILY_FACTS, OGGI as unknown as AutoFacts, 'players', month, day, year) as DailyFact;
+  return pickDailyFactByDate(getFacts()?.daily ?? DAILY_FACTS, getFacts()?.auto ?? (OGGI as unknown as AutoFacts), 'players', month, day, year) as DailyFact;
 }
 
 /**

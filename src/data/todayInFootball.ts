@@ -1,6 +1,7 @@
 import type { Localized } from './challenges';
 import { pickFactByDate, type AutoFacts } from './factOfDay';
 import OGGI from './oggi.json';
+import { getFacts } from '../services/factsData';
 
 export type FootballFact = { year: number; md?: string; title: Localized; text: Localized };
 
@@ -262,5 +263,6 @@ export const FOOTBALL_FACTS: FootballFact[] = [
 ];
 
 export function pickFactOfTheDay(now: Date = new Date()): FootballFact {
-  return pickFactByDate(FOOTBALL_FACTS, OGGI as unknown as AutoFacts, now) as FootballFact;
+  const f = getFacts();   // fatti scaricati, se ci sono
+  return pickFactByDate((f?.hand as FootballFact[] | undefined) ?? FOOTBALL_FACTS, f?.auto ?? (OGGI as unknown as AutoFacts), now) as FootballFact;
 }
