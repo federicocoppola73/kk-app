@@ -3,6 +3,8 @@ import { auth, db } from './firebase';
 import { calculateLevel } from './quizResults';
 import { syncLeaderboardEntry } from './userProfile';
 import { DAILY_FACTS, type DailyFact } from '../data/dailyFacts';
+import { pickDailyFactByDate, type AutoFacts } from '../data/factOfDay';
+import OGGI from '../data/oggi.json';
 
 export type DailyHintKind = 'fiftyFifty' | 'revealAnswer';
 export type DailyRewardResult = {
@@ -35,8 +37,7 @@ function previousDateKey(dateKey: string): string {
 
 function factForDate(dateKey: string): DailyFact {
   const [year, month, day] = dateKey.split('-').map(Number);
-  const dayOfYear = Math.floor((Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 1)) / 86400000);
-  return DAILY_FACTS[dayOfYear % DAILY_FACTS.length];
+  return pickDailyFactByDate(DAILY_FACTS, OGGI as unknown as AutoFacts, 'players', month, day, year) as DailyFact;
 }
 
 /**
