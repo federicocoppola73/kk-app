@@ -124,7 +124,7 @@ function PopNumber({ value, size, delay }: { value: number; size: number; delay:
     return () => cancelAnimation(sc);
   }, [sc, delay, value]);
   const style = useAnimatedStyle(() => ({ opacity: sc.value > 0 ? 1 : 0, transform: [{ scale: sc.value }] }));
-  return <Animated.Text style={[{ fontFamily: fonts.condHeavyItalic, fontSize: size, lineHeight: size * 1.05, color: kk.navyText, textAlign: 'center', includeFontPadding: false }, style]}>{value}</Animated.Text>;
+  return <Animated.Text style={[{ fontFamily: fonts.condHeavyItalic, fontSize: size, lineHeight: size * 1.05, color: kk.white, textAlign: 'center', includeFontPadding: false, textShadowColor: 'rgba(0,10,30,0.85)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 6 }, style]}>{value}</Animated.Text>;
 }
 
 export default function LevelUpCelebration({ celebration, locale, onClose }: { celebration: Celebration; locale: SupportedLocale; onClose: () => void }) {
