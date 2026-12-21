@@ -81,7 +81,7 @@ export default function HomeScreen({ locale, xp, level, hints, dailyChallenge, d
         </Pressable>
         <Pressable onPress={() => onTabPress('profile')} accessibilityRole="button" accessibilityLabel={t.tabProfile} style={{ position: 'absolute', left: s(6), top: s(-5), width: s(65), height: s(78), alignItems: 'center', justifyContent: 'center' }}>
           <Image source={img.shield} resizeMode="contain" style={{ width: s(65), height: s(78) }} />
-          <KText style={{ position: 'absolute', fontFamily: fonts.heavy, fontSize: s(33), color: kk.white }}>{String(shownLevel).padStart(2, '0')}</KText>
+          <KText style={{ position: 'absolute', fontFamily: fonts.heavy, fontSize: s(33), color: kk.white, includeFontPadding: false, transform: [{ translateY: -s(5) }, { translateX: -s(1) }] }}>{String(shownLevel).padStart(2, '0')}</KText>
         </Pressable>
       </View>
 
