@@ -169,7 +169,7 @@ export default function LevelUpCelebration({ celebration, locale, onClose }: { c
           {big ? <Ring delay={1200} size={stage * 0.8} color="#FFFFFF" /> : null}
           <Animated.View style={[{ width: s(150), height: s(180), alignItems: 'center', justifyContent: 'center' }, shieldStyle]}>
             <Art source={img.shield} resizeMode="contain" style={{ position: 'absolute', width: '100%', height: '100%' }} />
-            <View><PopNumber value={celebration.level} size={s(70)} delay={500} /></View>
+            <View style={{ transform: [{ translateY: -s(5) }] }}><PopNumber value={celebration.level} size={s(70)} delay={500} /></View>
           </Animated.View>
           {Array.from({ length: confettiCount }, (_, i) => (
             <Confetti key={i} index={i} count={confettiCount} spread={stage * (big ? 0.62 : 0.5)} size={s(big ? 11 : 10)} />
