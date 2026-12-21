@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, Image, StatusBar, StyleSheet, Text, View } from 'react-native';
+import LevelUpCelebration, { useLevelCelebration } from './src/components/kk/LevelUpCelebration';
 import { setTabBadge } from './src/services/tabBadges';
 import { prepareFacts } from './src/services/factsData';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
@@ -103,6 +104,7 @@ function AppContent() {
   const [updateRequired, setUpdateRequired] = useState<UpdateRequired | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [dailyReward, setDailyReward] = useState<DailyRewardResult | null>(null);
+  const levelCelebration = useLevelCelebration(authUser?.uid, userProfile?.xp);
   const [cardDrop, setCardDrop] = useState<CardDrop | null>(null);
   const [dailyClaimAttemptedUid, setDailyClaimAttemptedUid] = useState<string | null>(null);
   const [globalRank, setGlobalRank] = useState<number | null>(null);
@@ -520,6 +522,7 @@ function AppContent() {
       {updateRequired ? <UpdateRequiredModal locale={activeLocale} storeUrl={updateRequired.storeUrl} /> : null}
       {/* Mai insieme alla finestra del risultato del duello: su iPhone due finestre sovrapposte bloccano i tocchi. La ricompensa arriva appena si esce dal quiz. */}
       {badgeQueue.length > 0 && missionRewards.length === 0 && !dailyReward && !cardDrop && !(screen in quizScreenNames) ? <BadgeModal badgeId={badgeQueue[0].id} level={badgeQueue[0].level} locale={activeLocale} nickname={userProfile?.nickname ?? ''} isNew onClose={() => setBadgeQueue((queue) => queue.slice(1))} /> : null}
+      {levelCelebration.celebration && missionRewards.length === 0 && badgeQueue.length === 0 && !dailyReward && !cardDrop && !(screen in quizScreenNames) ? <LevelUpCelebration celebration={levelCelebration.celebration} locale={activeLocale} onClose={levelCelebration.dismiss} /> : null}
       {missionRewards.length > 0 && !(screen in quizScreenNames) ? <MissionRewardModal reward={missionRewards[0]} locale={activeLocale} onClose={() => setMissionRewards((queue) => queue.slice(1))} /> : null}
     </>
   );

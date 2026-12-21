@@ -21,6 +21,7 @@ const EFFECTS = {
   wrong: require('../../assets/audio/wrong.wav'),
   badge: require('../../assets/audio/badge.wav'),
   card: require('../../assets/audio/card.wav'),
+  levelup: require('../../assets/audio/levelup.wav'),
 } as const;
 export type SoundName = keyof typeof EFFECTS;
 const MUSIC = require('../../assets/audio/music.wav');
